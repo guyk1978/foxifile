@@ -1,0 +1,547 @@
+
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4rem;
+}
+
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+}
+
+.uploadEmpty {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 2.5rem;
+}
+
+.uploadHidden {
+  display: none !important;
+}
+
+/* Main workspace layout */
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  align-items: start;
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border, #dbe2ea);
+  padding-top: 1.75rem;
+}
+
+.fileColumn,
+.previewColumn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-sizing: border-box;
+}
+
+.previewColumn {
+  position: sticky;
+  top: 1rem;
+}
+
+/* File list panel */
+
+.fileColumn :global(.flip-image-file-panel),
+.previewColumn :global(.flip-image-preview-panel) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.fileColumn :global(.flip-image-section-heading),
+.previewColumn :global(.flip-image-section-heading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 1rem 1.15rem;
+  min-height: 52px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border, #dbe2ea);
+  background: var(--surface-hover, #f6f9fe);
+  color: var(--foreground, #172033);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fileColumn :global(.flip-image-section-heading) > span:last-child,
+.previewColumn :global(.flip-image-section-heading) > span:last-child {
+  color: var(--muted-foreground, #64748b);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Individual book rows */
+
+.fileColumn :global(.flip-image-file-list) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0.45rem;
+}
+
+.fileColumn :global(.flip-image-file-row) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border, #e2e8f0);
+  border-radius: 8px;
+  box-sizing: border-box;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.fileColumn :global(.flip-image-file-row:last-child) {
+  border-bottom-color: transparent;
+}
+
+.fileColumn :global(.flip-image-file-row:hover) {
+  background: var(--surface-hover, #f6f9fe);
+}
+
+.fileColumn :global(.flip-image-file-row.is-selected) {
+  background: rgba(37, 99, 235, 0.055);
+  border-color: rgba(37, 99, 235, 0.2);
+}
+
+.fileColumn :global(.flip-image-file-select) {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 0.85rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fileColumn :global(.flip-image-file-select):disabled {
+  cursor: default;
+}
+
+.fileColumn :global(.flip-image-file-details) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+/* EPUB icon */
+
+.fileIcon {
+  width: 42px;
+  height: 46px;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* File information */
+
+.fileName {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--foreground, #172033);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fileMetadata {
+  display: block;
+  color: var(--muted-foreground, #64748b);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* File actions */
+
+.fileActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 0.45rem;
+}
+
+.fileActions :global(.add-text-to-image-secondary-button) {
+  min-height: 34px;
+  padding: 0.4rem 0.8rem;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.fileActions :global(.flip-image-remove-button) {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  border-radius: 7px;
+  font-size: 19px;
+}
+
+/* Main actions */
+
+.groupActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+}
+
+.groupActions :global(.action-button.pdf-action-button) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.8rem 1.2rem;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.secondaryActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.secondaryActions > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Book details panel */
+
+.previewContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  width: 100%;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  background: var(--surface, #ffffff);
+}
+
+.previewDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.previewDetail:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.previewLabel {
+  color: var(--muted-foreground, #64748b);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.previewFilename {
+  color: var(--foreground, #172033);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.statusCompleted {
+  color: #16a34a;
+}
+
+.statusFailed {
+  color: #dc2626;
+}
+
+/* Errors */
+
+.fileError {
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.07);
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Export area */
+
+.exportPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.15rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border, #dbe2ea);
+}
+
+.exportPanel :global(.watermark-image-export-button) {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Global message */
+
+.workspace > :global(.pdf-error) {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+/* Related tools */
+
+.relatedSection {
+  padding: 2.5rem 1rem 1.5rem;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.relatedHeading {
+  margin-bottom: 1.1rem;
+  text-align: center;
+}
+
+.relatedHeading h2 {
+  margin: 0;
+  color: var(--foreground, #172033);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Dark theme */
+
+:global(html[data-theme="dark"]) .fileIcon {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .fileColumn :global(.flip-image-file-panel),
+:global(html[data-theme="dark"]) .previewColumn :global(.flip-image-preview-panel),
+:global(html[data-theme="dark"]) .groupActions {
+  background: var(--surface, #0a1425);
+  border-color: var(--border, #334155);
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .fileColumn :global(.flip-image-section-heading),
+:global(html[data-theme="dark"]) .previewColumn :global(.flip-image-section-heading) {
+  background: var(--surface-hover, #172338);
+  border-color: var(--border, #334155);
+  color: var(--foreground, #f1f5f9);
+}
+
+:global(html[data-theme="dark"]) .fileColumn :global(.flip-image-file-row) {
+  border-bottom-color: var(--border, #26364d);
+}
+
+:global(html[data-theme="dark"]) .fileColumn :global(.flip-image-file-row:last-child) {
+  border-bottom-color: transparent;
+}
+
+:global(html[data-theme="dark"]) .fileColumn :global(.flip-image-file-row:hover) {
+  background: rgba(148, 163, 184, 0.07);
+}
+
+:global(html[data-theme="dark"]) .fileColumn :global(.flip-image-file-row.is-selected) {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(96, 165, 250, 0.3);
+}
+
+:global(html[data-theme="dark"]) .fileName,
+:global(html[data-theme="dark"]) .previewFilename {
+  color: var(--foreground, #f1f5f9);
+}
+
+:global(html[data-theme="dark"]) .previewContent {
+  background: var(--surface, #0a1425);
+}
+
+:global(html[data-theme="dark"]) .previewDetail {
+  border-color: var(--border, #334155);
+}
+
+:global(html[data-theme="dark"]) .exportPanel {
+  border-color: var(--border, #334155);
+}
+
+:global(html[data-theme="dark"]) .fileError {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(248, 113, 113, 0.25);
+  color: #fca5a5;
+}
+
+:global(html[data-theme="dark"]) .statusCompleted {
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .statusFailed {
+  color: #fca5a5;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .previewColumn {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .workspace {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .content {
+    padding-top: 1.25rem;
+    gap: 1rem;
+  }
+
+  .fileColumn,
+  .previewColumn {
+    gap: 1rem;
+  }
+
+  .fileColumn :global(.flip-image-section-heading),
+  .previewColumn :global(.flip-image-section-heading) {
+    padding: 0.85rem;
+  }
+
+  .fileColumn :global(.flip-image-file-list) {
+    padding: 0.3rem;
+  }
+
+  .fileColumn :global(.flip-image-file-row) {
+    gap: 0.5rem;
+    padding: 0.65rem 0.45rem;
+  }
+
+  .fileColumn :global(.flip-image-file-select) {
+    gap: 0.55rem;
+  }
+
+  .fileIcon {
+    width: 36px;
+    height: 40px;
+    flex-basis: 36px;
+    font-size: 10px;
+  }
+
+  .fileName {
+    font-size: 12px;
+  }
+
+  .fileMetadata {
+    font-size: 10px;
+  }
+
+  .fileActions {
+    gap: 0.3rem;
+  }
+
+  .fileActions :global(.add-text-to-image-secondary-button) {
+    min-height: 32px;
+    padding: 0.35rem 0.55rem;
+    font-size: 11px;
+  }
+
+  .fileActions :global(.flip-image-remove-button) {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+  }
+
+  .groupActions {
+    padding: 0.8rem;
+  }
+
+  .groupActions :global(.action-button.pdf-action-button) {
+    min-height: 46px;
+    font-size: 14px;
+  }
+
+  .secondaryActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previewContent {
+    padding: 1rem;
+  }
+
+  .relatedHeading h2 {
+    font-size: 1.3rem;
+  }
+}

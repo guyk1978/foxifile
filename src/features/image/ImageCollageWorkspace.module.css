@@ -1,0 +1,729 @@
+
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 48px;
+  color: #111111;
+  box-sizing: border-box;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.emptyState {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.editor > .canvasPanel {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.editor > .panel {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.panel,
+.canvasPanel,
+.toolbar,
+.imageStrip {
+  background: #FFFFFF;
+  border: 1px solid #E1E5EB;
+  border-radius: 8px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.panelHeading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.count {
+  color: #666666;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.toolbarGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.button,
+.primaryButton,
+.secondaryButton,
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #E1E5EB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #111111;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.button:hover,
+.secondaryButton:hover,
+.iconButton:hover {
+  background: #F4F7FB;
+  border-color: #C8D0DC;
+}
+
+.primaryButton {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.primaryButton:hover {
+  background: #1D4ED8;
+  border-color: #1D4ED8;
+}
+
+.button:disabled,
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.iconButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.activeButton {
+  background: #EFF6FF;
+  border-color: #2563EB;
+  color: #1D4ED8;
+}
+
+.canvasPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 480px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.canvasViewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 400px;
+  overflow: auto;
+  background-color: #F4F7FB;
+  background-image:
+    linear-gradient(45deg, #E9EDF3 25%, transparent 25%),
+    linear-gradient(-45deg, #E9EDF3 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #E9EDF3 75%),
+    linear-gradient(-45deg, transparent 75%, #E9EDF3 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+  border-radius: 6px;
+}
+
+.canvasWrapper {
+  position: relative;
+  flex: 0 0 auto;
+  line-height: 0;
+  box-shadow: 0 2px 12px rgb(17 24 39 / 12%);
+}
+
+.canvas {
+  display: block;
+  max-width: none;
+  touch-action: none;
+}
+
+.canvasOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.imageStrip {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+
+.imageStripHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.imageList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.imageItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 104px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #E1E5EB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #111111;
+  cursor: pointer;
+}
+
+.imageItem:hover {
+  border-color: #AAB6C7;
+}
+
+.selectedImageItem {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 1px #2563EB;
+}
+
+.imageThumbnail {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #F4F7FB;
+}
+
+.imageName {
+  overflow: hidden;
+  color: #666666;
+  font-size: 11px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imageActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.imageActionButton {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px;
+  border: 1px solid #E1E5EB;
+  border-radius: 4px;
+  background: #FFFFFF;
+  color: #111111;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.imageActionButton:hover {
+  background: #F4F7FB;
+}
+
+.settingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.settingLabel {
+  color: #333333;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.settingHint {
+  color: #666666;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #E1E5EB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #111111;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: 2px solid rgb(37 99 235 / 22%);
+  border-color: #2563EB;
+}
+
+.colorControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.colorInput {
+  width: 42px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid #E1E5EB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+
+.rangeControl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rangeInput {
+  width: 100%;
+  accent-color: #2563EB;
+}
+
+.rangeValue {
+  color: #666666;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shapeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.shapeButton {
+  min-height: 36px;
+  padding: 6px 4px;
+  border: 1px solid #E1E5EB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #333333;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.shapeButton:hover {
+  background: #F4F7FB;
+}
+
+.selectedShapeButton {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.exportSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #E1E5EB;
+}
+
+.exportGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.status {
+  margin: 0;
+  color: #666666;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  margin: 0;
+  color: #B42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.relatedTools {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 3rem 1rem 1.5rem;
+  box-sizing: border-box;
+}
+
+.relatedHeading {
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.relatedHeading h2 {
+  color: var(--ff-text, #111111);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+      .editor > .canvasPanel,
+  .editor > .panel {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .canvasPanel {
+    min-height: 360px;
+  }
+
+  .canvasViewport {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 16px 10px 32px;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbarGroup {
+    width: 100%;
+  }
+
+  .toolbarGroup > * {
+    flex: 1;
+  }
+
+  .canvasPanel {
+    min-height: 280px;
+    padding: 10px;
+  }
+
+  .canvasViewport {
+    min-height: 240px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .exportGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shapeGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+
+
+/* IMAGE COLLAGE — FOXIFILE THEME ALIGNMENT */
+
+.page {
+  color: var(--ff-text, #111111);
+}
+
+/* Workspace surfaces: transparent with thin borders and square corners */
+.panel,
+.canvasPanel,
+.toolbar,
+.imageStrip {
+  background: transparent;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 0;
+  color: var(--ff-text, #111111);
+}
+
+/* Preview area with light theme checkerboard */
+.canvasViewport {
+  background-color: var(--ff-surface-soft, #F6F9FE);
+  background-image:
+    linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--ff-text) 7%, transparent) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--ff-text) 7%, transparent) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      45deg,
+      transparent 75%,
+      color-mix(in srgb, var(--ff-text) 7%, transparent) 75%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 75%,
+      color-mix(in srgb, var(--ff-text) 7%, transparent) 75%
+    );
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 0;
+}
+
+/* Typography */
+.panelHeading h2 {
+  color: var(--ff-text, #111111);
+}
+
+.count,
+.imageName,
+.settingHint,
+.rangeValue,
+.status {
+  color: var(--ff-text-muted, #666666);
+}
+
+.settingLabel {
+  color: var(--ff-text, #111111);
+}
+
+/* Buttons */
+.button,
+.secondaryButton,
+.iconButton,
+.imageActionButton,
+.shapeButton {
+  background: transparent;
+  color: var(--ff-text, #111111);
+  border-color: var(--ff-border, #E1E5EB);
+  border-radius: 0;
+}
+
+.button:hover,
+.secondaryButton:hover,
+.iconButton:hover,
+.imageActionButton:hover,
+.shapeButton:hover {
+  background: var(--ff-surface-soft, #F6F9FE);
+  border-color: var(--ff-border, #E1E5EB);
+}
+
+.primaryButton {
+  background: var(--ff-primary, #2563EB);
+  color: #FFFFFF;
+  border-color: var(--ff-primary, #2563EB);
+  border-radius: 0;
+}
+
+.primaryButton:hover {
+  background: var(--ff-primary-hover, #1D4ED8);
+  border-color: var(--ff-primary-hover, #1D4ED8);
+}
+
+.activeButton,
+.selectedShapeButton {
+  background: var(--ff-primary-soft, #F6F9FE);
+  color: var(--ff-primary, #2563EB);
+  border-color: var(--ff-primary, #2563EB);
+  border-radius: 0;
+}
+
+/* Image list */
+.imageItem {
+  background: transparent;
+  color: var(--ff-text, #111111);
+  border-color: var(--ff-border, #E1E5EB);
+  border-radius: 0;
+}
+
+.imageItem:hover {
+  border-color: var(--ff-primary, #2563EB);
+}
+
+.selectedImageItem {
+  border-color: var(--ff-primary, #2563EB);
+  box-shadow: inset 0 0 0 1px var(--ff-primary, #2563EB);
+}
+
+.imageThumbnail {
+  background: var(--ff-surface-soft, #F6F9FE);
+  border-radius: 0;
+}
+
+/* Inputs */
+.input,
+.select,
+.textarea,
+.colorInput {
+  background: transparent;
+  color: var(--ff-text, #111111);
+  border-color: var(--ff-border, #E1E5EB);
+  border-radius: 0;
+  color-scheme: light;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--ff-primary, #2563EB);
+  outline-color: var(--ff-primary, #2563EB);
+}
+
+.select option {
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111111);
+}
+
+.rangeInput {
+  accent-color: var(--ff-primary, #2563EB);
+}
+
+.colorInput {
+  cursor: pointer;
+}
+
+/* Export separator and status */
+.exportSection {
+  border-top-color: var(--ff-border, #E1E5EB);
+}
+
+.error {
+  color: var(--ff-danger, #D64545);
+}
+
+/* Remove rounded corners throughout the workspace */
+.page,
+.page * {
+  border-radius: 0;
+}
+
+/* Dark theme preview */
+:global(html[data-theme="dark"]) .canvasViewport {
+  background-color: var(--ff-surface, #22252A);
+  background-image:
+    linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--ff-text) 9%, transparent) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--ff-text) 9%, transparent) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      45deg,
+      transparent 75%,
+      color-mix(in srgb, var(--ff-text) 9%, transparent) 75%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 75%,
+      color-mix(in srgb, var(--ff-text) 9%, transparent) 75%
+    );
+  border-color: var(--ff-border, #3A3F46);
+}
+
+/* Dark theme native controls */
+:global(html[data-theme="dark"]) .input,
+:global(html[data-theme="dark"]) .select,
+:global(html[data-theme="dark"]) .textarea,
+:global(html[data-theme="dark"]) .colorInput {
+  color-scheme: dark;
+}
+
+:global(html[data-theme="dark"]) .select option {
+  background: var(--ff-surface, #22252A);
+  color: var(--ff-text, #FFFFFF);
+}

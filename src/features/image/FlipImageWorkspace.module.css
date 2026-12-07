@@ -1,0 +1,604 @@
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4rem;
+  color: var(--ff-text, #111111);
+}
+
+.workspace {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.emptyState {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.toolHeader {
+  margin: 0 0 22px;
+}
+
+.uploadArea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 28px;
+  box-sizing: border-box;
+  border: 1px dashed var(--ff-border, #CBD2DC);
+  background: var(--ff-surface, #FFFFFF);
+  text-align: center;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.uploadArea:hover,
+.dragging {
+  border-color: var(--ff-primary, #FF4D00);
+  background: var(--ff-surface-soft, #F7F8FA);
+}
+
+.uploadArea :global(.upload-source-menu) {
+  width: 100%;
+}
+
+.uploadArea :global(.upload-source-cloud) {
+  color: var(--ff-primary, #FF4D00);
+}
+
+.uploadArea :global(.upload-source-primary) {
+  min-height: 44px;
+}
+
+.supportNote {
+  margin: 12px 0 0;
+  color: var(--ff-muted, #667085);
+  font-size: 13px;
+  text-align: center;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.editorDragging {
+  outline: 2px dashed var(--ff-primary, #FF4D00);
+  outline-offset: 5px;
+}
+
+.filePanel,
+.previewPanel,
+.settingsPanel {
+  min-width: 0;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  background: var(--ff-surface, #FFFFFF);
+}
+
+.filePanel {
+  align-self: start;
+  overflow: hidden;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--ff-border, #E1E5EB);
+  box-sizing: border-box;
+}
+
+.panelHeading h2,
+.settingsGroup h2 {
+  margin: 0;
+  color: var(--ff-text, #111111);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 7px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  color: var(--ff-muted, #667085);
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 520px;
+  padding: 9px;
+  overflow-y: auto;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid transparent;
+}
+
+.selected {
+  border-color: var(--ff-primary, #FF4D00);
+  background: var(--ff-surface-soft, #F7F8FA);
+}
+
+.fileSelect {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ff-text, #111111);
+  text-align: left;
+  cursor: pointer;
+}
+
+.thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--ff-surface-soft, #F6F8FA);
+}
+
+.thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fileDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.fileDetails strong {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fileDetails small,
+.fileHint {
+  color: var(--ff-muted, #667085);
+  font-size: 11px;
+}
+
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-muted, #667085);
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.removeButton:hover:not(:disabled) {
+  border-color: var(--ff-danger, #D64545);
+  color: var(--ff-danger, #D64545);
+}
+
+.fileHint {
+  margin: 0;
+  padding: 0 14px 13px;
+  line-height: 1.5;
+}
+
+.mainPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.previewPanel {
+  overflow: hidden;
+}
+
+.dimensions {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 4px;
+  background: var(--ff-surface-soft, #F6F9FE);
+  color: var(--ff-text, #111111);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.previewStage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  max-height: 540px;
+  padding: 20px;
+  overflow: hidden;
+  box-sizing: border-box;
+  --preview-checker-color: var(--ff-border, #E1E5EB);
+  background-color: var(--ff-surface-soft, #F6F8FA);
+  background-image: linear-gradient(45deg, var(--preview-checker-color, #E1E5EB) 25%, transparent 25%), linear-gradient(-45deg, var(--preview-checker-color, #E1E5EB) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--preview-checker-color, #E1E5EB) 75%), linear-gradient(-45deg, transparent 75%, var(--preview-checker-color, #E1E5EB) 75%);
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  background-size: 20px 20px;
+}
+
+.previewCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 500px;
+  object-fit: contain;
+}
+
+.previewPlaceholder {
+  color: var(--ff-muted, #667085);
+  font-size: 13px;
+}
+
+.previewName {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--ff-border, #E1E5EB);
+  color: var(--ff-muted, #667085);
+  font-size: 12px;
+}
+
+.settingsPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 17px;
+}
+
+.settingsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modeOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.modeButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 94px;
+  padding: 10px 7px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111111);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.modeButton:hover:not(:disabled) {
+  border-color: var(--ff-primary, #FF4D00);
+}
+
+.modeButton.active {
+  border-color: var(--ff-primary, #FF4D00);
+  background: var(--ff-surface-soft, #F7F8FA);
+}
+.resetButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 0;
+  background: var(--ff-surface-soft, #F6F9FE);
+  color: var(--ff-text, #111111);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.resetButton:hover:not(:disabled) {
+  border-color: var(--ff-primary, #FF4D00);
+}
+
+.resetButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.modeIcon {
+  color: var(--ff-primary, #FF4D00);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.modeButton strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.modeButton small {
+  color: var(--ff-muted, #667085);
+  font-size: 10px;
+  text-align: center;
+}
+
+.outputSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ff-border, #E1E5EB);
+}
+
+.formatControl,
+.qualityControl {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  color: var(--ff-text, #111111);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formatControl select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 0;
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111111);
+  font: inherit;
+  font-weight: 400;
+}
+
+.qualityControl span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qualityControl output {
+  color: var(--ff-muted, #667085);
+  font-variant-numeric: tabular-nums;
+}
+
+.qualityControl input {
+  width: 100%;
+  accent-color: var(--ff-primary, #FF4D00);
+}
+
+.exportArea {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.exportButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid var(--ff-primary, #FF4D00);
+  border-radius: 0;
+  background: var(--ff-primary, #FF4D00);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: opacity 140ms ease, background-color 140ms ease;
+}
+
+.exportButton:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.exportButton:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.progress {
+  color: var(--ff-muted, #667085);
+  font-size: 13px;
+}
+
+.error,
+.status {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  border-color: var(--ff-danger, #D64545);
+  color: var(--ff-danger, #D64545);
+}
+
+.status {
+  color: var(--ff-text, #111111);
+}
+
+.relatedTools {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 3rem 1rem 1.5rem;
+  box-sizing: border-box;
+}
+
+.relatedHeading {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.relatedHeading h2 {
+  color: var(--ff-text, #111111);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.workspace :global(button:focus-visible),
+.workspace :global(select:focus-visible),
+.workspace :global(input:focus-visible) {
+  outline: 2px solid var(--ff-primary, #FF4D00);
+  outline-offset: 3px;
+}
+
+.workspace :global(button:disabled),
+.workspace :global(input:disabled),
+.workspace :global(select:disabled) {
+  cursor: not-allowed;
+}
+
+:global(html[data-theme="dark"]) .filePanel,
+:global(html[data-theme="dark"]) .previewPanel,
+:global(html[data-theme="dark"]) .settingsPanel,
+:global(html[data-theme="dark"]) .uploadArea {
+  background-color: var(--ff-surface, #0A1425);
+  border-color: var(--ff-border, #303B4B);
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .panelHeading,
+:global(html[data-theme="dark"]) .previewName,
+:global(html[data-theme="dark"]) .outputSettings {
+  border-color: var(--ff-border, #303B4B);
+}
+
+:global(html[data-theme="dark"]) .panelHeading h2,
+:global(html[data-theme="dark"]) .settingsGroup h2,
+:global(html[data-theme="dark"]) .fileSelect,
+:global(html[data-theme="dark"]) .formatControl,
+:global(html[data-theme="dark"]) .qualityControl,
+:global(html[data-theme="dark"]) .relatedHeading h2 {
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .selected,
+:global(html[data-theme="dark"]) .modeButton.active {
+  background: var(--ff-surface-soft, #172337);
+}
+
+:global(html[data-theme="dark"]) .modeButton,
+:global(html[data-theme="dark"]) .formatControl select,
+:global(html[data-theme="dark"]) .removeButton {
+  background: var(--ff-surface, #0A1425);
+  border-color: var(--ff-border, #303B4B);
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .previewStage {
+  --preview-checker-color: #3A3F46;
+  background-color: #22252A;
+}
+
+:global(html[data-theme="dark"]) .dimensions {
+  border-color: var(--ff-border, #3A3F46);
+  background: var(--ff-surface-soft, #2A2E34);
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .fileDetails small {
+  color: var(--ff-muted, #A0A6B0);
+}
+
+:global(html[data-theme="dark"]) .resetButton {
+  border-color: var(--ff-border, #3A3F46);
+  background: var(--ff-surface-soft, #2A2E34);
+  color: var(--ff-text, #FFFFFF);
+}
+
+@media (max-width: 820px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fileList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 560px) {
+  .uploadArea {
+    min-height: 230px;
+    padding: 18px 12px;
+  }
+
+  .modeOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modeButton {
+    min-height: 66px;
+  }
+
+  .outputSettings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previewStage {
+    min-height: 220px;
+    padding: 12px;
+  }
+
+  .exportButton {
+    width: 100%;
+  }
+
+
+}

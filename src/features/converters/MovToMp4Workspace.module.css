@@ -1,0 +1,474 @@
+
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4rem;
+}
+
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+  color: var(--foreground, inherit);
+}
+
+.workspaceHeader {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.uploadEmpty {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 2rem;
+}
+
+.uploadHidden {
+  display: none !important;
+}
+
+.editorLayout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border, #dbe2ea);
+  padding-top: 2rem;
+}
+
+.fileColumn {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-sizing: border-box;
+}
+
+.filePanel,
+.previewPanel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  color: var(--foreground, #172033);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.fileCount,
+.previewSize {
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--background, #f8fafc);
+  color: var(--foreground, #172033);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.fileRowSelected {
+  border-color: var(--primary, #2563eb);
+  background: rgba(37, 99, 235, 0.07);
+}
+
+.fileSelect {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground, #172033);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fileSelect:disabled {
+  cursor: default;
+}
+
+.movIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--primary, #2563eb);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.fileDetails {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.fileDetails strong {
+  overflow: hidden;
+  color: var(--foreground, #172033);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileDetails small {
+  color: var(--muted-foreground, #64748b);
+  font-size: 11px;
+}
+
+.fileActions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.4rem;
+}
+
+.secondaryButton {
+  min-height: 30px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 6px;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--primary, #2563eb);
+  background: var(--surface-hover, #f6f9fe);
+}
+
+.removeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 6px;
+  background: var(--surface, #ffffff);
+  color: var(--muted-foreground, #64748b);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.removeButton:hover:not(:disabled) {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.06);
+  color: #dc2626;
+}
+
+.secondaryButton:disabled,
+.removeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.convertAllButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--primary, #2563eb);
+  border-radius: 8px;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
+}
+
+.convertAllButton:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+.convertAllButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.previewColumn {
+  position: sticky;
+  top: 1rem;
+  flex: 1 1 450px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.previewPanel {
+  margin: 0;
+}
+
+.videoFrame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0f172a;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+}
+
+.videoInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 1rem;
+}
+
+.videoInfo h4 {
+  margin: 0;
+  color: var(--foreground, #172033);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.videoInfo p {
+  margin: 0;
+  color: var(--muted-foreground, #64748b);
+  font-size: 13px;
+}
+
+.fileError {
+  color: #dc2626 !important;
+}
+
+.downloadButton {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 0.5rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--primary, #2563eb);
+  border-radius: 8px;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.downloadButton:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+.error {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.06);
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.message {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 8px;
+  background: var(--background, #f8fafc);
+  color: var(--foreground, #334155);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.relatedSection {
+  width: 100%;
+  max-width: 1600px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 3rem 1rem 1.5rem;
+}
+
+.relatedTitle {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.relatedTitle h2 {
+  margin: 0;
+  color: var(--foreground, #172033);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Dark theme */
+:global(html[data-theme="dark"]) .filePanel,
+:global(html[data-theme="dark"]) .previewPanel {
+  background: var(--surface, #0a1425);
+  border-color: var(--border, #263449);
+  color: var(--foreground, #f1f5f9);
+}
+
+:global(html[data-theme="dark"]) .sectionHeading,
+:global(html[data-theme="dark"]) .fileRow,
+:global(html[data-theme="dark"]) .fileSelect,
+:global(html[data-theme="dark"]) .fileDetails strong,
+:global(html[data-theme="dark"]) .videoInfo h4,
+:global(html[data-theme="dark"]) .relatedTitle h2 {
+  color: var(--foreground, #f1f5f9);
+}
+
+:global(html[data-theme="dark"]) .fileRow {
+  background: var(--background, #050b16);
+  border-color: var(--border, #263449);
+}
+
+:global(html[data-theme="dark"]) .fileRowSelected {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: var(--primary, #3b82f6);
+}
+
+:global(html[data-theme="dark"]) .fileCount,
+:global(html[data-theme="dark"]) .previewSize,
+:global(html[data-theme="dark"]) .fileDetails small,
+:global(html[data-theme="dark"]) .videoInfo p {
+  color: var(--muted-foreground, #a3b1c2);
+}
+
+:global(html[data-theme="dark"]) .secondaryButton,
+:global(html[data-theme="dark"]) .removeButton {
+  background: var(--surface, #0a1425);
+  border-color: var(--border, #334155);
+  color: var(--foreground, #e2e8f0);
+}
+
+:global(html[data-theme="dark"]) .secondaryButton:hover:not(:disabled),
+:global(html[data-theme="dark"]) .removeButton:hover:not(:disabled) {
+  background: var(--surface-hover, #142238);
+}
+
+:global(html[data-theme="dark"]) .movIcon {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .message {
+  background: var(--surface, #0a1425);
+  border-color: var(--border, #334155);
+  color: var(--foreground, #e2e8f0);
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    padding: 1rem 0.75rem;
+  }
+
+  .editorLayout {
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+  }
+
+  .fileColumn,
+  .previewColumn {
+    flex: 1 1 100%;
+  }
+
+  .previewColumn {
+    position: static;
+  }
+
+  .filePanel,
+  .previewPanel {
+    padding: 0.85rem;
+  }
+
+  .relatedSection {
+    padding: 2rem 0.75rem 1rem;
+  }
+
+  .relatedTitle h2 {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fileRow,
+  .secondaryButton,
+  .removeButton,
+  .convertAllButton,
+  .downloadButton {
+    transition: none;
+  }
+}

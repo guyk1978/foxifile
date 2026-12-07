@@ -1,0 +1,363 @@
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4rem;
+  color: var(--text-primary, inherit);
+}
+
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+}
+
+.uploadArea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 1.5rem;
+  border: 1px dashed var(--border-color, rgba(128, 128, 128, 0.3));
+  border-radius: 16px;
+  background: var(--card-bg, rgba(128, 128, 128, 0.035));
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.uploadArea:hover {
+  border-color: var(--ff-primary, #2563EB);
+}
+
+.dragging {
+  border: 2px dashed var(--ff-primary, #2563EB);
+  background: rgba(37, 99, 235, 0.06);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.thumbnail {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.15));
+  border-radius: 10px;
+  background: var(--card-bg, rgba(128, 128, 128, 0.08));
+  object-fit: contain;
+}
+
+.fileRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+
+.controls {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.18));
+  border-radius: 14px;
+  background: var(--card-bg, rgba(128, 128, 128, 0.035));
+}
+
+.controlGroup {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.14));
+}
+
+.controlGroup:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.controlHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+}
+
+.controlHeading output,
+.qualityControl output {
+  color: var(--ff-primary, #2563EB);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.quickActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.secondaryButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 13px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 9px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text-primary, #172033);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--ff-primary, #2563EB);
+  background: var(--surface-hover, rgba(37, 99, 235, 0.06));
+}
+
+.secondaryButton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondaryButton:focus-visible,
+.controls input:focus-visible,
+.controls select:focus-visible {
+  outline: 2px solid var(--ff-primary, #2563EB);
+  outline-offset: 2px;
+}
+
+.angleControl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: 12px;
+}
+
+.angleControl input[type="range"],
+.qualityControl input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--ff-primary, #2563EB);
+}
+
+.angleControl input[type="number"],
+.controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text-primary, #172033);
+  font: inherit;
+}
+
+.controlGroup select {
+  max-width: 100%;
+}
+
+.colorControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.colorControl input[type="color"] {
+  width: 48px;
+  height: 38px;
+  padding: 3px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: var(--card-bg, #FFFFFF);
+  cursor: pointer;
+}
+
+.exportSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.exportSettings > label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.qualityControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qualityControl output {
+  min-width: 42px;
+  text-align: end;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.previewWrap {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.18));
+  border-radius: 14px;
+  background: var(--card-bg, rgba(128, 128, 128, 0.035));
+}
+
+.previewStage {
+  display: flex;
+  width: 100%;
+  min-height: 300px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background-color: var(--surface-secondary, rgba(128, 128, 128, 0.045));
+  background-image: linear-gradient(45deg, rgba(128,128,128,.07) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,.07) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,.07) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,.07) 75%);
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-size: 16px 16px;
+}
+
+.preview {
+  display: block;
+  max-width: 100%;
+  max-height: 680px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.dimensions {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-color, rgba(128, 128, 128, 0.18));
+  color: var(--text-secondary, #667085);
+  font-size: 0.875rem;
+}
+
+.dimensions strong {
+  color: var(--text-primary, inherit);
+  font-variant-numeric: tabular-nums;
+}
+
+.error,
+.status {
+  margin: 1rem 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.2));
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.error {
+  border-color: rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.06);
+  color: var(--error-color, #DC2626);
+}
+
+.status {
+  background: var(--card-bg, rgba(128, 128, 128, 0.04));
+  color: var(--text-secondary, inherit);
+}
+
+@media (max-width: 760px) {
+  .workspace {
+  padding: 1.5rem 1rem;
+  }
+
+  .controls {
+    padding: 1rem;
+  }
+
+  .previewStage {
+    min-height: 220px;
+    padding: 0.75rem;
+  }
+
+  .preview {
+    max-height: 480px;
+  }
+
+  .exportSettings {
+    grid-template-columns: 1fr;
+  }
+
+  .actions > button {
+    flex: 1 1 100%;
+  }
+
+  .quickActions > button {
+    flex: 1 1 auto;
+  }
+
+  .fileRow > button {
+    flex: 1 1 100%;
+  }
+}
+
+:global(html[data-theme="dark"]) .uploadArea,
+:global(html[data-theme="dark"]) .controls,
+:global(html[data-theme="dark"]) .previewWrap {
+  border-color: var(--border-color, #3A3F46);
+  background-color: var(--card-bg, #171C25);
+}
+
+:global(html[data-theme="dark"]) .secondaryButton,
+:global(html[data-theme="dark"]) .angleControl input[type="number"],
+:global(html[data-theme="dark"]) .controls select,
+:global(html[data-theme="dark"]) .colorControl input[type="color"] {
+  border-color: var(--border-color, #3A3F46);
+  background: var(--card-bg, #22252A);
+  color: var(--text-primary, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .previewStage {
+  background-color: #171C25;
+}
+
+:global(html[data-theme="dark"]) .dimensions {
+  border-color: var(--border-color, #3A3F46);
+}
+
+
+
+/* Rotate Image: outer panel spacing */

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 100" role="img" aria-label="FoxiFile">
+  <g transform="translate(0 0)">
+    <path fill="#D66B32" d="M10 8 42 29Q50 25 58 29L90 8 82 62Q77 83 50 96 23 83 18 62Z"/>
+    <path fill="#F3E9D7" d="M20 25 42 38 50 34 58 38 80 25 75 61Q70 77 50 87 30 77 25 61Z"/>
+    <path fill="#101B30" d="M29 49 43 54 39 59Z"/>
+    <path fill="#101B30" d="M71 49 57 54 61 59Z"/>
+    <path fill="#D66B32" d="M39 62 50 57 61 62 50 75Z"/>
+    <path fill="#101B30" d="M45 65 50 62 55 65 50 70Z"/>
+  </g>
+  <text x="112" y="66" font-family="Arial, Helvetica, sans-serif" font-size="49" font-weight="800" letter-spacing="-2">
+    <tspan fill="#F3E9D7">Foxi</tspan><tspan fill="#D66B32">File</tspan>
+  </text>
+</svg>

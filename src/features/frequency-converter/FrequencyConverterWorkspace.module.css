@@ -1,0 +1,749 @@
+
+.workspace {
+  --time-accent: #2563eb;
+  --time-accent-hover: #1d4ed8;
+  --time-border: #7d8795 !important;
+  --time-surface: var(--surface, #ffffff);
+  --time-background: var(--background, #f8fafc);
+  --time-muted: var(--muted-foreground, #64748b);
+  --time-text: var(--foreground, #172033);
+
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 1.75rem;
+  color: var(--time-text);
+  text-align: start;
+}
+.workspace :global(.weight-converter-panel),
+.workspace :global(.weight-library-panel) {
+  min-width: 0;
+  padding: 1.5rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.workspace :global(.weight-converter-heading),
+.workspace :global(.weight-section-heading) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.workspace :global(.weight-converter-heading h2),
+.workspace :global(.weight-section-heading h2) {
+  margin: 0;
+  color: var(--time-text);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.workspace :global(.weight-converter-heading p),
+.workspace :global(.weight-section-heading p) {
+  margin: 0.4rem 0 0;
+  color: var(--time-muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.workspace :global(.weight-live-indicator) {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #15803d;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workspace :global(.weight-live-indicator i) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.workspace :global(.weight-converter-fields) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.workspace :global(.weight-value-card) {
+  position: relative;
+  min-width: 0;
+  padding: 1rem 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.workspace :global(.weight-field-label) {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: var(--time-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.workspace :global(.weight-unit-picker) {
+  position: relative;
+  min-width: 0;
+}
+
+.workspace :global(.weight-unit-trigger) {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-text);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.18s ease;
+}
+
+.workspace :global(.weight-unit-trigger:hover) {
+  border-bottom-color: var(--time-accent);
+}
+
+.workspace :global(.weight-unit-trigger > span:first-child) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.workspace :global(.weight-unit-trigger strong) {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.workspace :global(.weight-unit-trigger small) {
+  overflow: hidden;
+  color: var(--time-muted);
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace :global(.weight-chevron) {
+  flex-shrink: 0;
+  color: var(--time-muted);
+  font-size: 1.3rem;
+}
+
+.workspace :global(.weight-unit-menu) {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.45rem);
+  inset-inline: 0;
+  min-width: 240px;
+  max-height: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--time-border);
+  border-radius: 10px;
+  background: var(--time-surface);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 14%);
+}
+
+.workspace :global(.weight-unit-search) {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-text);
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+
+.workspace :global(.weight-unit-search:focus) {
+  border-bottom-color: var(--time-accent);
+  box-shadow: none;
+}
+
+.workspace :global(.weight-unit-categories) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.workspace :global(.weight-unit-categories button) {
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.workspace :global(.weight-unit-categories button.is-active) {
+  border-bottom-color: var(--time-accent);
+  background: transparent;
+  color: var(--time-accent);
+  font-weight: 700;
+}
+
+.workspace :global(.weight-unit-options) {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+}
+
+.workspace :global(.weight-unit-options button) {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.workspace :global(.weight-unit-options button:hover),
+.workspace :global(.weight-unit-options button.is-selected) {
+  border-bottom-color: var(--time-accent);
+  background: transparent;
+}
+
+.workspace :global(.weight-unit-options button > span) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.workspace :global(.weight-unit-options button strong) {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.workspace :global(.weight-unit-options button small) {
+  color: var(--time-muted);
+  font-size: 0.9rem;
+}
+
+.workspace :global(.weight-unit-options button b) {
+  flex-shrink: 0;
+  color: var(--time-muted);
+  font-size: 0.95rem;
+}
+
+.workspace :global(.weight-no-units) {
+  margin: 0;
+  padding: 1rem 0.5rem;
+  color: var(--time-muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.workspace :global(.weight-value-input) {
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  margin-top: 0.75rem;
+  padding: 0.65rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-text);
+  font: inherit;
+  font-size: 2rem;
+  font-weight: 700;
+  direction: ltr;
+  text-align: start;
+  outline: none;
+}
+
+.workspace :global(.weight-value-input:focus) {
+  border-bottom-color: var(--time-accent);
+  box-shadow: none;
+}
+
+.workspace :global(.weight-swap-button) {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--time-accent);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.workspace :global(.weight-swap-button:hover) {
+  background: transparent;
+  transform: rotate(180deg);
+}
+
+.workspace :global(.weight-converter-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.workspace :global(.weight-primary-button),
+.workspace :global(.weight-secondary-button) {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.workspace :global(.weight-primary-button) {
+  border-color: var(--time-accent);
+  background: var(--time-accent);
+  color: #ffffff;
+}
+
+.workspace :global(.weight-primary-button:hover:not(:disabled)) {
+  border-color: var(--time-accent-hover);
+  background: var(--time-accent-hover);
+}
+
+.workspace :global(.weight-secondary-button) {
+  border-color: var(--time-border);
+  background: var(--time-surface);
+  color: var(--time-text);
+}
+
+.workspace :global(.weight-secondary-button:hover:not(:disabled)) {
+  border-color: var(--time-accent);
+  background: var(--time-background);
+}
+
+.workspace :global(.weight-primary-button:disabled),
+.workspace :global(.weight-secondary-button:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.workspace :global(.weight-save-form) {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.workspace :global(.weight-save-form label) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--time-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.workspace :global(.weight-save-form label input) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  outline: none;
+}
+
+.workspace :global(.weight-save-form label input:focus) {
+  border-bottom-color: var(--time-accent);
+  box-shadow: none;
+}
+
+.workspace :global(.weight-save-colors) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.workspace :global(.weight-save-colors button) {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.workspace :global(.weight-save-colors button.is-selected) {
+  outline: 2px solid var(--time-accent);
+  outline-offset: 3px;
+}
+
+.workspace :global(.weight-save-form-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.workspace :global(.weight-library-layout) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem;
+}
+
+.workspace :global(.weight-library-panel) {
+  height: 100%;
+}
+
+.workspace :global(.weight-section-heading) {
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--time-border);
+}
+
+.workspace :global(.weight-section-heading h2) {
+  font-size: 1.3rem;
+}
+
+.workspace :global(.weight-section-heading p) {
+  font-size: 1rem;
+}
+
+.workspace :global(.weight-section-heading > span) {
+  min-width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--time-muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.workspace :global(.weight-empty-state) {
+  margin: 0;
+  padding: 1.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  color: var(--time-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.workspace :global(.weight-saved-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+
+.workspace :global(.weight-saved-card) {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-top: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.workspace :global(.weight-saved-load) {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.85rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--time-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.workspace :global(.weight-saved-load:hover) {
+  background: transparent;
+}
+
+.workspace :global(.weight-saved-load strong) {
+  width: 100%;
+  overflow: hidden;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspace :global(.weight-saved-load span) {
+  color: var(--time-muted);
+  font-size: 0.95rem;
+  direction: ltr;
+}
+
+.workspace :global(.weight-saved-tools) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.5rem 0;
+  border-top: 0;
+}
+
+.workspace :global(.weight-saved-tools button) {
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.workspace :global(.weight-saved-tools button:hover:not(:disabled)) {
+  background: transparent;
+  color: var(--time-accent);
+}
+
+.workspace :global(.weight-saved-tools button:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.workspace :global(.weight-recent-list) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.workspace :global(.weight-recent-item) {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--time-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--time-text);
+  text-align: start;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.workspace :global(.weight-recent-item:hover) {
+  border-bottom-color: var(--time-accent);
+  background: transparent;
+}
+
+.workspace :global(.weight-recent-item > span:first-child),
+.workspace :global(.weight-recent-item > strong) {
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.workspace :global(.weight-recent-item > strong) {
+  font-weight: 700;
+}
+
+.workspace :global(.weight-recent-arrow) {
+  color: var(--time-muted);
+}
+
+.workspace :global(.weight-recent-item time) {
+  grid-column: 1 / -1;
+  color: var(--time-muted);
+  font-size: 0.85rem;
+  direction: ltr;
+  text-align: start;
+}
+
+.workspace :global(.weight-feedback) {
+  margin: 0;
+  padding: 0.85rem 0;
+  border: 0;
+  border-bottom: 1px solid #bfdbfe;
+  border-radius: 0;
+  background: transparent;
+  color: #1e40af;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.workspace :global(.weight-feedback.is-error) {
+  border-bottom-color: #fecaca;
+  background: transparent;
+  color: #b91c1c;
+}
+
+:global(html[data-theme="dark"]) .workspace {
+  --time-border: #454950;
+  --time-surface: #17191d;
+  --time-background: transparent;
+  --time-muted: #b0b5bf;
+  --time-text: #f1f3f5;
+}
+
+:global(html[data-theme="dark"]) .workspace :global(.weight-converter-panel),
+:global(html[data-theme="dark"]) .workspace :global(.weight-library-panel) {
+  box-shadow: none;
+}
+
+:global(html[data-theme="dark"]) .workspace :global(.weight-live-indicator) {
+  color: #86efac;
+}
+
+:global(html[data-theme="dark"]) .workspace :global(.weight-unit-menu) {
+  background: #17191d;
+}
+
+:global(html[data-theme="dark"]) .workspace :global(.weight-unit-categories button.is-active),
+:global(html[data-theme="dark"]) .workspace :global(.weight-unit-options button:hover),
+:global(html[data-theme="dark"]) .workspace :global(.weight-unit-options button.is-selected) {
+  border-bottom-color: #7aa7e8;
+  background: transparent;
+  color: #bfdbfe;
+}
+
+:global(html[data-theme="dark"]) .workspace :global(.weight-feedback) {
+  border-bottom-color: #315b91;
+  background: transparent;
+  color: #bfdbfe;
+}
+
+:global(html[data-theme="dark"]) .workspace :global(.weight-feedback.is-error) {
+  border-bottom-color: #7f1d1d;
+  background: transparent;
+  color: #fca5a5;
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    gap: 1rem;
+  }
+
+  .workspace :global(.weight-converter-panel),
+  .workspace :global(.weight-library-panel) {
+    padding: 1rem 0;
+  }
+
+  .workspace :global(.weight-converter-fields) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .workspace :global(.weight-swap-button) {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .workspace :global(.weight-swap-button:hover) {
+    transform: rotate(270deg);
+  }
+
+  .workspace :global(.weight-library-layout) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace :global(.weight-converter-heading) {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .workspace :global(.weight-saved-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace :global(.weight-converter-actions) {
+    flex-direction: column;
+  }
+
+  .workspace :global(.weight-converter-actions button) {
+    width: 100%;
+  }
+
+  .workspace :global(.weight-save-form-actions) {
+    flex-direction: column-reverse;
+  }
+
+  .workspace :global(.weight-save-form-actions button) {
+    width: 100%;
+  }
+  :global(html[data-theme="dark"]) .workspace {
+  --time-border: #737d8b;
+}
+
+:global(html[data-theme="dark"]) .workspace :global(.weight-unit-trigger),
+:global(html[data-theme="dark"]) .workspace :global(.weight-save-form),
+:global(html[data-theme="dark"]) .workspace :global(.weight-saved-card),
+:global(html[data-theme="dark"]) .workspace :global(.weight-recent-item) {
+  border-bottom-color: var(--time-border);
+}
+}

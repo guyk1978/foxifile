@@ -1,0 +1,689 @@
+"use client";
+
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from "react";
+import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadedFileName from "@/components/UploadedFileName";
+import { getImageSourceBlob } from "./imageFileDecoder";
+import { recognizeImageText } from "./imageOcr";
+import JSZip from "jszip";
+import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import { getRelatedTools } from "@/config/tools";
+import styles from "./ImageToTextWorkspace.module.css";
+import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+
+
+const LANGUAGES = [
+  { code: "eng", label: "English" },
+  { code: "heb", label: "Hebrew" },
+  { code: "ara", label: "Arabic" },
+  { code: "spa", label: "Spanish" },
+  { code: "fra", label: "French" },
+  { code: "deu", label: "German" },
+  { code: "ita", label: "Italian" },
+  { code: "por", label: "Portuguese" },
+  { code: "rus", label: "Russian" },
+  { code: "chi_sim", label: "Chinese (Simplified)" },
+  { code: "jpn", label: "Japanese" },
+] as const;
+
+const MAX_FILE_SIZE = 40 * 1024 * 1024;
+const MAX_IMAGE_PIXELS = 100_000_000;
+const MAX_OCR_PIXELS = 16_000_000;
+const MAX_OCR_DIMENSION = 4096;
+
+type ImageEntry = {
+  id: number;
+  file: File;
+  blob: Blob;
+  previewUrl: string;
+  width: number;
+  height: number;
+  result?: string;
+};
+
+function isSupportedImage(file: File): boolean {
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return [
+    "jpg",
+    "jpeg",
+    "png",
+    "webp",
+    "bmp",
+    "heic",
+    "heif",
+  ].includes(extension);
+}
+
+function getProgressLabel(status: string): string {
+  if (status.includes("loading tesseract core")) return "Loading OCR engine...";
+  if (status.includes("initializing tesseract")) return "Initializing OCR...";
+  if (status.includes("loading language")) return "Loading language data...";
+  if (status.includes("initializing api")) return "Preparing recognition...";
+  if (status.includes("recognizing text")) return "Recognizing text...";
+  return "Preparing OCR...";
+}
+
+function formatNumber(value: number): string {
+  return value.toLocaleString();
+}
+
+function getBaseName(filename: string): string {
+  const lastDot = filename.lastIndexOf(".");
+  return lastDot > 0 ? filename.slice(0, lastDot) : filename;
+}
+
+function safeFilename(filename: string): string {
+  return filename
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
+    .replace(/[. ]+$/g, "")
+    .trim() || "image";
+}
+
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export default function ImageToTextWorkspace() {
+  const {
+    header,
+    setHasFiles,
+    setOpenFilePicker,
+  } = useToolFileState();
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const addFilesInputRef = useRef<HTMLInputElement>(null);
+  const nextIdRef = useRef(0);
+  const objectUrlsRef = useRef(new Set<string>());
+
+  const [files, setFiles] = useState<ImageEntry[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [languages, setLanguages] = useState<string[]>(["eng"]);
+
+  const [loading, setLoading] = useState(false);
+  const [processing, setProcessing] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [progressPercent, setProgressPercent] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  const relatedTools = getRelatedTools("image-to-text", "image", 12) ?? [];
+
+  const busy = loading || processing;
+  const selectedImage =
+    files.find((item) => item.id === selectedId) ?? files[0] ?? null;
+
+  useEffect(() => {
+    setHasFiles(files.length > 0);
+  }, [files.length, setHasFiles]);
+
+  useEffect(() => {
+    setOpenFilePicker(() => () => inputRef.current?.click());
+
+    return () => {
+      setOpenFilePicker(null);
+    };
+  }, [setOpenFilePicker]);
+
+  useEffect(() => {
+    return () => {
+      for (const url of objectUrlsRef.current) {
+        URL.revokeObjectURL(url);
+      }
+      objectUrlsRef.current.clear();
+    };
+  }, []);
+
+  async function addFiles(selected: File[]) {
+    if (busy || selected.length === 0) return;
+
+    setError("");
+    setMessage("");
+    setLoading(true);
+
+    const added: ImageEntry[] = [];
+    let rejected = 0;
+
+    try {
+      for (const file of selected) {
+        if (!isSupportedImage(file) || file.size > MAX_FILE_SIZE || file.size === 0) {
+          rejected += 1;
+          continue;
+        }
+
+        let bitmap: ImageBitmap | null = null;
+        try {
+          const blob = await getImageSourceBlob(file);
+          bitmap = await createImageBitmap(blob);
+          const pixels = bitmap.width * bitmap.height;
+
+          if (!bitmap.width || !bitmap.height || pixels > MAX_IMAGE_PIXELS) {
+            rejected += 1;
+            bitmap.close();
+            continue;
+          }
+
+          const previewUrl = URL.createObjectURL(blob);
+          objectUrlsRef.current.add(previewUrl);
+
+          added.push({
+            id: ++nextIdRef.current,
+            file,
+            blob,
+            previewUrl,
+            width: bitmap.width,
+            height: bitmap.height,
+            result: "",
+          });
+        } catch {
+          rejected += 1;
+        } finally {
+          bitmap?.close();
+        }
+      }
+
+      if (added.length > 0) {
+        setFiles((current) => [...current, ...added]);
+        setSelectedId((current) => current ?? added[0].id);
+      }
+
+      if (added.length === 0 && rejected > 0) {
+        setError("No valid images could be loaded.");
+      } else if (rejected > 0) {
+        setMessage(`${added.length} image(s) added. ${rejected} file(s) failed or were skipped.`);
+      } else if (added.length > 0) {
+        setMessage(`${added.length} image(s) added successfully.`);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
+    const selected = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    void addFiles(selected);
+  }
+
+  
+
+  function removeFile(id: number) {
+    if (busy) return;
+
+    const removed = files.find((item) => item.id === id);
+    if (removed) {
+      URL.revokeObjectURL(removed.previewUrl);
+      objectUrlsRef.current.delete(removed.previewUrl);
+    }
+
+    const remaining = files.filter((item) => item.id !== id);
+    setFiles(remaining);
+
+    if (selectedId === id) {
+      setSelectedId(remaining[0]?.id ?? null);
+    }
+
+    setError("");
+    setMessage("");
+  }
+
+  function toggleLanguage(code: string) {
+    setLanguages((current) =>
+      current.includes(code)
+        ? current.filter((language) => language !== code)
+        : [...current, code],
+    );
+    setError("");
+    setMessage("");
+  }
+
+  async function processSingleOCR(entry: ImageEntry): Promise<string> {
+    let bitmap: ImageBitmap | null = null;
+    let canvas: HTMLCanvasElement | null = null;
+
+    try {
+      bitmap = await createImageBitmap(entry.blob);
+
+      const scale = Math.min(
+        1,
+        MAX_OCR_DIMENSION / bitmap.width,
+        MAX_OCR_DIMENSION / bitmap.height,
+        Math.sqrt(MAX_OCR_PIXELS / (bitmap.width * bitmap.height)),
+      );
+
+      const width = Math.max(1, Math.round(bitmap.width * scale));
+      const height = Math.max(1, Math.round(bitmap.height * scale));
+
+      canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) {
+        throw new Error("Your browser could not prepare the image for OCR.");
+      }
+
+      context.fillStyle = "#FFFFFF";
+      context.fillRect(0, 0, width, height);
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(bitmap, 0, 0, width, height);
+
+      const text = await recognizeImageText(
+        canvas,
+        languages,
+        (event) => {
+          setProgress(getProgressLabel(event.status));
+          if (event.status.includes("recognizing text") && typeof event.progress === "number") {
+            setProgressPercent(Math.max(0, Math.min(100, Math.round(event.progress * 100))));
+          }
+        },
+      );
+
+      return text.trim();
+    } finally {
+      bitmap?.close();
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+    }
+  }
+
+  async function handleExtractText() {
+    if (files.length === 0 || busy) return;
+
+    if (!languages.length) {
+      setError("Please select at least one language.");
+      return;
+    }
+
+    setProcessing(true);
+    setError("");
+    setMessage("");
+    setProgress("Preparing image...");
+    setProgressPercent(null);
+
+    const snapshot = [...files];
+    const zip = snapshot.length > 1 ? new JSZip() : null;
+    const usedNames = new Set<string>();
+
+    try {
+      for (let i = 0; i < snapshot.length; i++) {
+        const item = snapshot[i];
+        const text = await processSingleOCR(item);
+
+        item.result = text;
+
+        const base = safeFilename(getBaseName(item.file.name));
+        let filename = `${base}-text.txt`;
+        let suffix = 2;
+
+        while (usedNames.has(filename.toLowerCase())) {
+          filename = `${base}-text-${suffix}.txt`;
+          suffix += 1;
+        }
+        usedNames.add(filename.toLowerCase());
+
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+
+        if (zip) {
+          zip.file(filename, blob, { compression: "STORE" });
+        } else {
+          downloadBlob(blob, filename);
+        }
+      }
+
+      setFiles([...snapshot]);
+
+      if (zip) {
+        const archive = await zip.generateAsync({ type: "blob", compression: "STORE" });
+        downloadBlob(archive, "extracted-texts.zip");
+      }
+
+      setMessage(
+        snapshot.length === 1
+          ? "Text successfully extracted and downloaded."
+          : `${snapshot.length} images processed and texts exported successfully.`,
+      );
+
+      setProgress("");
+      setProgressPercent(null);
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Something went wrong while extracting text.",
+      );
+      setProgress("");
+      setProgressPercent(null);
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  async function handleCopy() {
+    if (!selectedImage?.result?.trim()) return;
+
+    try {
+      await navigator.clipboard.writeText(selectedImage.result);
+      setMessage("Text copied to clipboard.");
+      setError("");
+    } catch {
+      setError("Could not copy the text. Please select and copy it manually.");
+    }
+  }
+
+  function handleDownloadSingle() {
+    if (!selectedImage?.result?.trim()) return;
+
+    const blob = new Blob([selectedImage.result], {
+      type: "text/plain;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    const baseName = getBaseName(selectedImage.file.name) || "image";
+
+    anchor.href = url;
+    anchor.download = `${baseName}-text.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  
+
+
+
+
+
+return (
+  <main className={styles.page}>
+    <section
+      className={`${styles.workspace} tool-workspace image-to-text-workspace`}
+      aria-label="Image to text workspace"
+    >
+      {/* אזור פתיחה – הכותרת ואזור ההעלאה באותו קונטיינר */}
+      {files.length === 0 && (
+        <div className="circle-crop-empty-state">
+          <div className="tool-page-header">
+            {header}
+          </div>
+
+          <GlobalToolUploadArea
+            inputRef={inputRef}
+            onChange={handleInputChange}
+            onFilesDrop={(selectedFiles) => void addFiles(Array.from(selectedFiles))}
+            disabled={busy}
+            showTrigger
+            accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp,.heic,.heif"
+            multiple
+            emptyState
+            triggerLabel={loading ? "Loading images..." : "Upload images"}
+            instructionText="Drag and drop your images here"
+            helperText="Extract text from images using advanced OCR securely right in your browser."
+            icon={
+              <svg
+                width="48"
+                height="48"
+                viewBox="0 0 64 64"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect x="5" y="16" width="25" height="32" rx="4" stroke="#FF713D" strokeWidth="2" />
+                <circle cx="12.5" cy="24" r="2.8" fill="#8CC4FF" />
+                <path d="M7 43L14 33L19 38L24 30L28 37V45H7V43Z" fill="#1768C4" stroke="#8CC4FF" strokeWidth="1.2" strokeLinejoin="round" />
+                <path d="M34 23H57M34 31H53M34 39H57M34 47H49" stroke="#8CC4FF" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M33 17V13H39M52 13H58V19M33 49V53H39M52 53H58V47" stroke="#FF713D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M31 10V54" stroke="#FF5722" strokeWidth="1.5" strokeDasharray="2.5 3" />
+              </svg>
+            }
+            wrapperClassName="clean-upload-area"
+          />
+        </div>
+      )}
+
+      {/* אזור התפעול */}
+      {files.length > 0 && (
+        <div className={styles.editor}>
+          <div className={styles.sidebar}>
+            <section className={styles.filePanel}>
+              <div className={styles.panelHeading}>
+                <h2>Images</h2>
+                <span className={styles.count}>{files.length}</span>
+              </div>
+
+              <div className={styles.fileList}>
+                {files.map((entry) => (
+                  <div
+                    className={`${styles.fileRow}${selectedImage?.id === entry.id ? ` ${styles.selected}` : ""}`}
+                    key={entry.id}
+                  >
+                    <button
+                      type="button"
+                      className={styles.fileSelect}
+                      onClick={() => setSelectedId(entry.id)}
+                      disabled={busy}
+                      aria-pressed={selectedImage?.id === entry.id}
+                    >
+                      <span className={styles.thumbnail}>
+                        <img src={entry.previewUrl} alt="" />
+                      </span>
+
+                      <span className={styles.fileDetails}>
+                        <strong title={entry.file.name}>
+                          <UploadedFileName
+                            value={entry.file.name}
+                            focusable={false}
+                          />
+                        </strong>
+                        <small>
+                          {formatNumber(entry.width)} × {formatNumber(entry.height)} px
+                        </small>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.removeButton}
+                      onClick={() => removeFile(entry.id)}
+                      disabled={busy}
+                      aria-label={`Remove ${entry.file.name}`}
+                      title="Remove image"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <p className={styles.fileHint}>
+                Select an image to view and edit its extracted text.
+              </p>
+            </section>
+
+            <section className={styles.settingsPanel}>
+              <div className={styles.panelHeading}>
+                <h2>Recognition languages</h2>
+              </div>
+
+              <p className={styles.languageHint}>
+                Select one or more languages for OCR recognition.
+              </p>
+
+              <div className={styles.languageGrid}>
+                {LANGUAGES.map((language) => (
+                  <label className={styles.languageOption} key={language.code}>
+                    <input
+                      type="checkbox"
+                      checked={languages.includes(language.code)}
+                      onChange={() => toggleLanguage(language.code)}
+                      disabled={busy}
+                    />
+                    <span>{language.label}</span>
+                  </label>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <div className={styles.mainPanel}>
+            <section className={styles.previewPanel}>
+              <div className={styles.panelHeading}>
+                <h2>Preview & Result</h2>
+                {selectedImage && (
+                  <span className={styles.dimensions}>
+                    {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
+                  </span>
+                )}
+              </div>
+
+              <div className={styles.previewStage}>
+                {selectedImage && (
+                  <img
+                    src={selectedImage.previewUrl}
+                    alt="Selected image preview"
+                    className={styles.previewImage}
+                  />
+                )}
+              </div>
+
+              {selectedImage && (
+                <p className={styles.previewName}>
+                  <UploadedFileName
+                    value={selectedImage.file.name}
+                    focusable={false}
+                  />
+                </p>
+              )}
+
+              {progress && (
+                <div
+                  className={styles.progress}
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className={styles.progressHeader}>
+                    <span>{progress}</span>
+                    {progressPercent !== null && (
+                      <span className={styles.progressPercent}>
+                        {progressPercent}%
+                      </span>
+                    )}
+                  </div>
+
+                  {progressPercent !== null && (
+                    <div className={styles.progressTrack}>
+                      <div
+                        className={styles.progressFill}
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className={styles.resultArea}>
+                <div className={styles.resultHeading}>
+                  <h3>Extracted text</h3>
+                  <span>
+                    {selectedImage?.result
+                      ? selectedImage.result.length.toLocaleString()
+                      : 0}{" "}
+                    characters
+                  </span>
+                </div>
+
+                <textarea
+                  className={styles.textarea}
+                  value={selectedImage?.result ?? ""}
+                  onChange={(event) => {
+                    if (!selectedImage) return;
+
+                    const updated = files.map((file) =>
+                      file.id === selectedImage.id
+                        ? { ...file, result: event.target.value }
+                        : file
+                    );
+
+                    setFiles(updated);
+                  }}
+                  dir="auto"
+                  spellCheck={false}
+                  placeholder="Extracted text will appear here after clicking Extract Text..."
+                  aria-label="Extracted text"
+                />
+              </div>
+            </section>
+
+            <div className={styles.exportArea}>
+              <button
+                type="button"
+                className={styles.primaryButton}
+                onClick={() => void handleExtractText()}
+                disabled={busy || languages.length === 0 || files.length === 0}
+              >
+                {processing
+                  ? "Extracting text..."
+                  : files.length > 1
+                    ? `Extract text from ${files.length} images`
+                    : "Extract Text"}
+              </button>
+
+              {selectedImage?.result?.trim() && (
+                <>
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={() => void handleCopy()}
+                  >
+                    Copy Text
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.secondaryButton}
+                    onClick={handleDownloadSingle}
+                  >
+                    Download TXT
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      {message && (
+        <p className={styles.status} role="status">
+          {message}
+        </p>
+      )}
+    </section>
+
+    <section className={styles.relatedTools}>
+      <RelatedToolsSection items={relatedTools} headingClassName={styles.relatedHeading} />
+    </section>
+  </main>
+);
+
+
+}

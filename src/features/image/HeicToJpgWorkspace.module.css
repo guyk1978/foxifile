@@ -1,0 +1,299 @@
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4rem;
+}
+
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+  color: var(--ff-text, #111111);
+  --heic-primary: #17365D;
+  --heic-primary-hover: #214A79;
+}
+
+.batchToolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 16px;
+  background: var(--ff-surface, #FFFFFF);
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.batchSummary {
+  color: var(--ff-text, #111111);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.batchSummary span {
+  color: var(--ff-text-muted, #666666);
+  opacity: 0.6;
+  font-weight: normal;
+}
+
+.batchActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primaryButton,
+.secondaryButton,
+.downloadButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.primaryButton {
+  color: #FFFFFF;
+  background: var(--heic-primary);
+  border: 1px solid var(--heic-primary);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--heic-primary-hover);
+  border-color: var(--heic-primary-hover);
+}
+
+.secondaryButton {
+  color: var(--ff-text, #111111);
+  background: var(--ff-surface-soft, #F6F9FE);
+  border: 1px solid var(--ff-border, #E1E5EB);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: var(--ff-page, #F4F7FB);
+  border-color: var(--ff-text-muted, #666666);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.downloadButton:focus-visible,
+.removeButton:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 2px;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.fileCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  box-sizing: border-box;
+  background: var(--ff-surface, #FFFFFF);
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.cardHeader,
+.qualityRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.fileIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.previewFrame {
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  flex: 0 0 56px;
+  background: var(--ff-surface-soft, #F6F9FE);
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 9px;
+}
+
+.previewImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fileName {
+  margin: 0;
+  color: var(--ff-text, #111111);
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.fileDetails {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--ff-text-muted, #666666);
+  font-size: 12px;
+}
+
+.removeButton {
+  padding: 6px 11px;
+  color: var(--ff-danger, #D64545);
+  background: transparent;
+  border: 1px solid rgba(214, 69, 69, 0.4);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  background: rgba(214, 69, 69, 0.08);
+  border-color: var(--ff-danger, #D64545);
+}
+
+.qualityControl {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: min(200px, 100%);
+}
+
+.qualityLabel {
+  color: var(--ff-text, #111111);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.qualitySlider {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  accent-color: #2563EB;
+  cursor: pointer;
+}
+
+.qualitySlider:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.fileActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.downloadButton {
+  color: #FFFFFF;
+  background: var(--ff-success, #16845B);
+  border: 1px solid var(--ff-success, #16845B);
+}
+
+.downloadButton:hover {
+  filter: brightness(0.94);
+}
+
+.statusMessage {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.errorMessage {
+  color: var(--ff-danger, #D64545);
+}
+
+.successMessage {
+  color: var(--ff-success, #16845B);
+}
+
+@media (max-width: 640px) {
+  .workspace {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .batchToolbar {
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .batchActions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .batchActions > button {
+    width: 100%;
+  }
+
+  .fileCard {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .cardHeader {
+    align-items: flex-start;
+  }
+
+  .qualityRow {
+    align-items: stretch;
+  }
+
+  .qualityControl {
+    min-width: 100%;
+  }
+
+  .fileActions,
+  .fileActions > button,
+  .fileActions > a {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .secondaryButton,
+  .downloadButton {
+    transition: none;
+  }
+}

@@ -1,0 +1,267 @@
+
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4rem;
+}
+
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+}
+
+.uploadEmpty {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 2.5rem;
+}
+
+.uploadHidden {
+  display: none !important;
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border, #dbe2ea);
+  padding-top: 2rem;
+}
+
+.fileColumn {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-sizing: border-box;
+}
+
+.previewColumn {
+  flex: 1 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-sizing: border-box;
+  position: sticky;
+  top: 1rem;
+}
+
+.fileIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.fileActions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.sheetSelect {
+  width: 100%;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--foreground, #172033);
+  font-size: 13px;
+}
+
+.groupActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.emptyPreview {
+  padding: 2rem;
+  text-align: center;
+  color: var(--muted-foreground, #64748b);
+  font-size: 13px;
+}
+
+.fileError {
+  padding: 1.25rem;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  max-height: 340px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #dbe2ea);
+  background: var(--surface, #ffffff);
+}
+
+.previewTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.previewTable tr {
+  border-bottom: 1px solid var(--border, #dbe2ea);
+}
+
+.previewTable tr:last-child {
+  border-bottom: none;
+}
+
+.previewHeaderRow {
+  background: var(--surface-hover, #f6f9fe);
+  font-weight: 600;
+}
+
+.previewCell {
+  padding: 6px 10px;
+  border-inline-end: 1px solid var(--border, #dbe2ea);
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.outputPanel {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--surface-hover, #f6f9fe);
+  border-radius: 8px;
+  border: 1px solid var(--border, #dbe2ea);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.outputHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.outputTitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.outputFilename {
+  font-size: 12px;
+  color: var(--muted-foreground, #64748b);
+  overflow-wrap: anywhere;
+}
+
+.relatedSection {
+  padding: 2.5rem 1rem 1.5rem;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.relatedHeading {
+  margin-bottom: 1.1rem;
+  text-align: center;
+}
+
+.relatedHeading h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--foreground, #172033);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    padding: 1.5rem 1rem;
+  }
+
+  .content {
+    gap: 1.5rem;
+  }
+
+  .fileColumn,
+  .previewColumn {
+    flex-basis: 100%;
+  }
+
+  .previewColumn {
+    position: static;
+  }
+
+  .relatedHeading h2 {
+    font-size: 1.3rem;
+  }
+}
+
+:global(html[data-theme="dark"]) .fileIcon {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .sheetSelect {
+  background: var(--surface, #0a1425);
+  color: var(--foreground, #f8fafc);
+  border-color: var(--border, #334155);
+}
+
+:global(html[data-theme="dark"]) .tableWrapper {
+  background: var(--surface, #0a1425);
+  border-color: var(--border, #334155);
+}
+
+:global(html[data-theme="dark"]) .previewTable tr {
+  border-color: var(--border, #334155);
+}
+
+:global(html[data-theme="dark"]) .previewHeaderRow {
+  background: var(--surface-hover, #172338);
+}
+
+:global(html[data-theme="dark"]) .previewCell {
+  border-color: var(--border, #334155);
+}
+
+:global(html[data-theme="dark"]) .outputPanel {
+  background: var(--surface-hover, #172338);
+  border-color: var(--border, #334155);
+}
+
+:global(html[data-theme="dark"]) .fileError {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(248, 113, 113, 0.25);
+  color: #fca5a5;
+}

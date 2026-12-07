@@ -1,0 +1,468 @@
+.operationLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.settingsColumn,
+.previewColumn {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+.previewColumn {
+  position: sticky;
+  top: 1rem;
+}
+
+.settingsCard {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color, #D9DEE7);
+  border-radius: 12px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text-primary, #172033);
+}
+
+.settingsCard :global(.watermark-image-control-group) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color, #E5E7EB);
+}
+
+.settingsCard :global(.watermark-image-control-group:last-child) {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.settingsCard :global(.watermark-image-control-title),
+.settingsCard :global(.watermark-image-control-heading) {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.settingsCard :global(.watermark-image-control-heading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settingsCard :global(.watermark-image-control-heading output),
+.settingsCard :global(.watermark-image-control-heading output) {
+  color: var(--ff-primary, #2563EB);
+  font-variant-numeric: tabular-nums;
+}
+
+.settingsCard :global(input[type="range"]) {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--ff-primary, #2563EB);
+}
+
+.settingsCard :global(input[type="text"]),
+.settingsCard :global(select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text-primary, #172033);
+  font: inherit;
+}
+
+.settingsCard :global(.watermark-image-inline-fields) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.settingsCard :global(.watermark-image-inline-fields label),
+.settingsCard :global(.watermark-image-export-settings label) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settingsCard :global(.watermark-image-inline-fields input[type="color"]) {
+  width: 100%;
+  height: 40px;
+  padding: 3px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: var(--card-bg, #FFFFFF);
+}
+
+.settingsCard :global(.watermark-image-segmented) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.settingsCard :global(.watermark-image-segmented button) {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: var(--surface-secondary, #F5F6F8);
+  color: var(--text-primary, #172033);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settingsCard :global(.watermark-image-segmented button.is-active) {
+  border-color: var(--ff-primary, #2563EB);
+  background: color-mix(in srgb, var(--ff-primary, #2563EB) 10%, transparent);
+  color: var(--ff-primary, #2563EB);
+}
+
+.settingsCard :global(button:disabled),
+.actions :global(button:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.settingsCard :global(.watermark-image-position-grid) {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  gap: 7px;
+}
+
+.settingsCard :global(.watermark-image-position-grid button) {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: var(--surface-secondary, #F5F6F8);
+  cursor: pointer;
+}
+
+.settingsCard :global(.watermark-image-position-grid button.is-active) {
+  border-color: var(--ff-primary, #2563EB);
+  background: color-mix(in srgb, var(--ff-primary, #2563EB) 12%, transparent);
+}
+
+.settingsCard :global(.watermark-image-position-grid button span) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.settingsCard :global(.watermark-image-logo-row) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settingsCard :global(.watermark-image-secondary-button) {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text-primary, #172033);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settingsCard :global(.watermark-image-export-settings) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.settingsCard :global(.watermark-image-export-settings label) {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.settingsCard :global(.watermark-image-export-settings label > div) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.settingsCard :global(.watermark-image-export-settings output) {
+  min-width: 42px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.settingsColumn :global(.flip-image-file-panel) {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--border-color, #D9DEE7);
+  border-radius: 12px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text-primary, #172033);
+}
+
+.settingsColumn :global(.flip-image-section-heading),
+.previewPanel :global(.watermark-image-section-heading) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color, #E5E7EB);
+  font-weight: 700;
+}
+
+.settingsColumn :global(.flip-image-file-list) {
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 8px 12px;
+}
+
+.settingsColumn :global(.flip-image-file-row) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 9px;
+}
+
+.settingsColumn :global(.flip-image-file-row.is-selected) {
+  background: var(--surface-secondary, #F3F5F8);
+}
+
+.settingsColumn :global(.flip-image-file-select) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.settingsColumn :global(.flip-image-file-select img) {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 1px solid var(--border-color, #E5E7EB);
+  border-radius: 7px;
+  object-fit: contain;
+}
+
+.settingsColumn :global(.flip-image-file-details) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settingsColumn :global(.flip-image-file-details strong) {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.settingsColumn :global(.flip-image-file-details small) {
+  color: var(--text-secondary, #667085);
+  font-size: 0.75rem;
+}
+
+.settingsColumn :global(.flip-image-download-button) {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #667085);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.settingsColumn :global(.flip-image-download-button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.settingsColumn :global(.flip-image-remove-button) {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid var(--border-color, #D5DAE2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #667085);
+  cursor: pointer;
+}
+
+.previewPanel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #D9DEE7);
+  border-radius: 12px;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text-primary, #172033);
+}
+
+.previewStage {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 320px;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--surface-secondary, #F5F6F8);
+  background-image: linear-gradient(45deg, rgba(128,128,128,.07) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,.07) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,.07) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,.07) 75%);
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-size: 16px 16px;
+}
+
+.previewStage :global(.watermark-image-preview) {
+  display: block;
+  max-width: 100%;
+  max-height: 680px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.previewPanel :global(.watermark-image-hint),
+.previewPanel :global(.watermark-image-preview-name) {
+  margin: 12px 16px;
+  color: var(--text-secondary, #667085);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions :global(.watermark-image-export-button) {
+  width: auto;
+  min-width: 220px;
+  min-height: 44px;
+  padding: 12px 20px;
+}
+
+.actions :global(.watermark-image-secondary-button) {
+  min-height: 44px;
+}
+
+:global(html[data-theme="dark"]) .settingsCard,
+:global(html[data-theme="dark"]) .previewPanel,
+:global(html[data-theme="dark"]) .settingsColumn :global(.flip-image-file-panel) {
+  border-color: var(--border-color, #3A3F46);
+  background: var(--card-bg, #171C25);
+  color: var(--text-primary, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .settingsCard :global(.watermark-image-inline-fields input[type="color"]) {
+  color-scheme: dark;
+  border-color: var(--border-color, #3A3F46);
+  background: #22252A;
+}
+
+:global(html[data-theme="dark"]) .settingsCard :global(.watermark-image-inline-fields input[type="color"]::-webkit-color-swatch) {
+  border: 1px solid #626B78;
+  border-radius: 5px;
+}
+
+:global(html[data-theme="dark"]) .settingsCard :global(.watermark-image-inline-fields input[type="color"]::-moz-color-swatch) {
+  border: 1px solid #626B78;
+  border-radius: 5px;
+}
+:global(html[data-theme="dark"]) .settingsCard :global(input[type="text"]),
+:global(html[data-theme="dark"]) .settingsCard :global(select),
+:global(html[data-theme="dark"]) .settingsCard :global(.watermark-image-secondary-button),
+:global(html[data-theme="dark"]) .settingsColumn :global(.flip-image-download-button),
+:global(html[data-theme="dark"]) .settingsColumn :global(.flip-image-remove-button) {
+  border-color: var(--border-color, #3A3F46);
+  background: var(--card-bg, #22252A);
+  color: var(--text-primary, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .settingsCard :global(.watermark-image-segmented button),
+:global(html[data-theme="dark"]) .settingsCard :global(.watermark-image-position-grid button),
+:global(html[data-theme="dark"]) .settingsColumn :global(.flip-image-file-row.is-selected) {
+  border-color: var(--border-color, #3A3F46);
+  background: #22252A;
+  color: var(--text-primary, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .previewStage {
+  background-color: #171C25;
+}
+
+@media (max-width: 900px) {
+  .operationLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previewColumn {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .settingsCard {
+    padding: 16px;
+  }
+
+  .previewStage {
+    min-height: 280px;
+    padding: 12px;
+  }
+
+  .actions {
+    align-items: stretch;
+  }
+
+  .actions :global(button) {
+    flex: 1 1 100%;
+  }
+
+  .settingsCard :global(.watermark-image-inline-fields) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

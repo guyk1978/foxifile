@@ -1,0 +1,486 @@
+
+.page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 4rem;
+}
+
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+}
+
+.workspaceHeader {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.uploadEmpty {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 2.5rem;
+}
+
+.uploadHidden {
+  display: none !important;
+}
+
+.editorLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border, #dbe2ea);
+  padding-top: 2rem;
+}
+
+.fileColumn,
+.previewColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 1.25rem;
+}
+
+.previewColumn {
+  position: sticky;
+  top: 1rem;
+}
+
+.filePanel,
+.previewPanel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  color: var(--foreground, #172033);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.fileCount,
+.previewSize {
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 9px;
+  background: var(--background, #f8fafc);
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.fileRowSelected {
+  border-color: var(--primary, #2563eb);
+  background: var(--surface-hover, #eff6ff);
+}
+
+.fileSelect {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground, #172033);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fileSelect:disabled {
+  cursor: default;
+}
+
+.m4aIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.09);
+  color: #2563eb;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.fileDetails {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.fileDetails strong {
+  overflow: hidden;
+  color: var(--foreground, #172033);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileDetails small {
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.72rem;
+}
+
+.fileActions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.4rem;
+}
+
+.secondaryButton,
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 7px;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.secondaryButton:hover:not(:disabled),
+.removeButton:hover:not(:disabled) {
+  border-color: var(--primary, #2563eb);
+  background: var(--surface-hover, #eff6ff);
+}
+
+.secondaryButton:disabled,
+.removeButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.removeButton {
+  width: 32px;
+  padding: 0;
+  color: var(--muted-foreground, #64748b);
+  font-size: 1.2rem;
+}
+
+.convertAllButton,
+.downloadButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--primary, #2563eb);
+  border-radius: 9px;
+  background: var(--primary, #2563eb);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    opacity 150ms ease;
+}
+
+.convertAllButton:hover:not(:disabled),
+.downloadButton:hover {
+  background: var(--primary-hover, #1d4ed8);
+}
+
+.convertAllButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.audioPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 9px;
+  background: var(--background, #f8fafc);
+}
+
+.audioSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.audioSectionConverted {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border, #dbe2ea);
+}
+
+.audioLabel {
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.audioPlayer {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.downloadButton {
+  margin-top: 0.4rem;
+  min-height: 40px;
+  font-size: 0.82rem;
+}
+
+.audioInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+}
+
+.audioInfo h4 {
+  margin: 0;
+  color: var(--foreground, #172033);
+  font-size: 0.95rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.audioInfo p {
+  margin: 0;
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.error,
+.message {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.message {
+  border-color: var(--border, #dbe2ea);
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+}
+
+.relatedSection {
+  width: 100%;
+  max-width: 1600px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 2.5rem 1rem 1.5rem;
+}
+
+.relatedTitle {
+  margin-bottom: 1.1rem;
+  text-align: center;
+}
+
+.relatedTitle h2 {
+  margin: 0;
+  color: var(--foreground, #172033);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Dark theme */
+
+:global(html[data-theme="dark"]) .filePanel,
+:global(html[data-theme="dark"]) .previewPanel {
+  border-color: var(--border, #263449);
+  background: var(--surface, #0a1425);
+  color: var(--foreground, #f1f5f9);
+}
+
+:global(html[data-theme="dark"]) .sectionHeading,
+:global(html[data-theme="dark"]) .fileSelect,
+:global(html[data-theme="dark"]) .fileDetails strong,
+:global(html[data-theme="dark"]) .audioInfo h4,
+:global(html[data-theme="dark"]) .relatedTitle h2 {
+  color: var(--foreground, #f1f5f9);
+}
+
+:global(html[data-theme="dark"]) .fileRow {
+  border-color: var(--border, #263449);
+  background: var(--background, #050b16);
+}
+
+:global(html[data-theme="dark"]) .fileRowSelected {
+  border-color: var(--primary, #3b82f6);
+  background: rgba(37, 99, 235, 0.16);
+}
+
+:global(html[data-theme="dark"]) .fileCount,
+:global(html[data-theme="dark"]) .previewSize,
+:global(html[data-theme="dark"]) .fileDetails small,
+:global(html[data-theme="dark"]) .audioInfo p,
+:global(html[data-theme="dark"]) .audioLabel {
+  color: var(--muted-foreground, #a3b1c2);
+}
+
+:global(html[data-theme="dark"]) .secondaryButton,
+:global(html[data-theme="dark"]) .removeButton {
+  border-color: var(--border, #334155);
+  background: var(--surface, #0a1425);
+  color: var(--foreground, #e2e8f0);
+}
+
+:global(html[data-theme="dark"]) .secondaryButton:hover:not(:disabled),
+:global(html[data-theme="dark"]) .removeButton:hover:not(:disabled) {
+  border-color: var(--primary, #3b82f6);
+  background: var(--surface-hover, #142238);
+}
+
+:global(html[data-theme="dark"]) .m4aIcon {
+  border-color: rgba(96, 165, 250, 0.25);
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+:global(html[data-theme="dark"]) .audioPreview {
+  border-color: var(--border, #263449);
+  background: var(--background, #050b16);
+}
+
+:global(html[data-theme="dark"]) .message {
+  border-color: var(--border, #334155);
+  background: var(--surface, #0a1425);
+  color: var(--foreground, #e2e8f0);
+}
+
+:global(html[data-theme="dark"]) .error {
+  border-color: #7f1d1d;
+  background: #2a1115;
+  color: #fca5a5;
+}
+
+@media (max-width: 850px) {
+  .editorLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .previewColumn {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .workspace {
+    padding: 1rem 0.75rem;
+  }
+
+  .editorLayout {
+    padding-top: 1.25rem;
+  }
+
+  .filePanel,
+  .previewPanel {
+    padding: 0.75rem;
+  }
+
+  .fileRow {
+    gap: 0.4rem;
+    padding: 0.5rem;
+  }
+
+  .fileActions {
+    gap: 0.25rem;
+  }
+
+  .secondaryButton {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.7rem;
+  }
+
+  .m4aIcon {
+    width: 34px;
+    height: 34px;
+    font-size: 0.65rem;
+  }
+
+  .audioPreview {
+    padding: 0.85rem;
+  }
+
+  .relatedSection {
+  padding: 2.5rem 1rem 1.5rem;
+}
+
+  .relatedTitle h2 {
+  font-size: 1.3rem;
+}
+}

@@ -39,3 +39,23 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# FoxiFile local planning and backup archives
+/planning/
+/backups/
+/.foxifile-backups/
+/rebuild-safety/
+
+# Local backup files
+*.bak
+*.backup
+*.old
+*.tmp
+*.tsbuildinfo
+
+# Accidental terminal output files - keep local, exclude from Git
+/src/**/*backup*
+/src/**/*prewrite*
+/pdf-protection-labPdfProtectionLabWorkspace.tsx'*
+/utput ========== TOOL PAGE CHANGE REVIEW ==========
+# Timestamped configuration backups
+/tsconfig.json.backup-*

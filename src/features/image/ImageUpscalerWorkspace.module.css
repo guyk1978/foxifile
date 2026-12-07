@@ -1,0 +1,421 @@
+.operationArea {
+  width: 100%;
+  max-width: 1200px;
+  margin: 24px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--ff-text, #111827);
+}
+
+.batchToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 10px;
+  background: var(--ff-surface, #FFFFFF);
+}
+
+.selectionSummary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.selectedCount {
+  color: var(--ff-text, #111827);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.completedCount {
+  color: var(--ff-muted, #667085);
+  font-size: 13px;
+}
+
+.batchActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.itemList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.itemCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 10px;
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111827);
+}
+
+.itemHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.itemIdentity {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 13px;
+}
+
+.thumbnail {
+  display: flex;
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 8px;
+  background: #F7F8FA;
+}
+
+.thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fileInfo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fileName {
+  margin: 0;
+  color: var(--ff-text, #111827);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dimensions {
+  color: var(--ff-muted, #667085);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.removeButton {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ff-muted, #667085);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.removeButton:hover {
+  border-color: var(--ff-danger, #D64545);
+  color: var(--ff-danger, #D64545);
+}
+
+.itemControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--ff-border, #E1E5EB);
+}
+
+.formatControl {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.formatLabel {
+  color: var(--ff-muted, #667085);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.formatSelect {
+  min-height: 38px;
+  padding: 7px 30px 7px 10px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 6px;
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111827);
+  font: inherit;
+  font-size: 13px;
+}
+
+.itemAction {
+  display: flex;
+  align-items: center;
+}
+
+.primaryButton,
+.secondaryButton,
+.downloadButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.primaryButton {
+  background: var(--ff-primary, #2563EB);
+  color: #FFFFFF;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #1D4ED8;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.secondaryButton {
+  border-color: var(--ff-border, #E1E5EB);
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111827);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: var(--ff-surface-soft, #F6F9FE);
+}
+
+.secondaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.downloadButton {
+  background: #15803D;
+  color: #FFFFFF;
+}
+
+.downloadButton:hover {
+  background: #166534;
+}
+
+.progress {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 6px;
+  background: var(--ff-surface-soft, #F6F9FE);
+  color: var(--ff-text, #111827);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ff-danger, #D64545);
+  border-radius: 6px;
+  color: var(--ff-danger, #D64545);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.downloadButton:focus-visible,
+.removeButton:focus-visible,
+.formatSelect:focus-visible {
+  outline: 2px solid var(--ff-primary, #2563EB);
+  outline-offset: 2px;
+}
+
+:global(html[data-theme="dark"]) .batchToolbar,
+:global(html[data-theme="dark"]) .itemCard {
+  border-color: var(--ff-border, #3A3F46);
+  background: var(--ff-surface, #22252A);
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .selectedCount,
+:global(html[data-theme="dark"]) .fileName {
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .formatSelect,
+:global(html[data-theme="dark"]) .secondaryButton,
+:global(html[data-theme="dark"]) .removeButton {
+  border-color: var(--ff-border, #3A3F46);
+  background: var(--ff-surface, #22252A);
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .progress {
+  border-color: var(--ff-border, #3A3F46);
+  background: var(--ff-surface-soft, #2A2E34);
+  color: var(--ff-text, #FFFFFF);
+}
+
+:global(html[data-theme="dark"]) .thumbnail {
+  background: #FFFFFF;
+}
+
+@media (max-width: 640px) {
+  .batchToolbar {
+    align-items: stretch;
+  }
+
+  .batchActions {
+    width: 100%;
+  }
+
+  .batchActions > button {
+    flex: 1;
+  }
+
+  .itemHeader {
+    align-items: flex-start;
+  }
+
+  .itemControls {
+    align-items: stretch;
+  }
+
+  .formatControl {
+    justify-content: space-between;
+  }
+
+  .itemAction,
+  .itemAction > * {
+    width: 100%;
+  }
+}
+
+/* Enlarged image preview */
+.thumbnailButton {
+  display: flex;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.thumbnailButton:focus-visible {
+  outline: 2px solid var(--ff-primary, #2563EB);
+  outline-offset: 3px;
+}
+
+.previewOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 8, 16, 0.84);
+}
+
+.previewDialog {
+  position: relative;
+  display: flex;
+  width: min(100%, 1200px);
+  height: min(100%, 900px);
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px 16px;
+  border-radius: 12px;
+  background: var(--ff-surface, #FFFFFF);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+
+.previewImage {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.previewClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ff-border, #E1E5EB);
+  border-radius: 50%;
+  background: var(--ff-surface-soft, #F6F9FE);
+  color: var(--ff-text, #111827);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.previewClose:focus-visible {
+  outline: 2px solid var(--ff-primary, #2563EB);
+  outline-offset: 3px;
+}
+
+:global(html[data-theme="dark"]) .previewDialog {
+  background: var(--ff-surface, #22252A);
+}
+
+:global(html[data-theme="dark"]) .previewClose {
+  border-color: var(--ff-border, #3A3F46);
+  background: var(--ff-surface, #22252A);
+  color: var(--ff-text, #FFFFFF);
+}
+
+@media (max-width: 640px) {
+  .previewOverlay {
+    padding: 10px;
+  }
+
+  .previewDialog {
+    width: 100%;
+    height: 100%;
+    padding: 48px 8px 8px;
+  }
+}

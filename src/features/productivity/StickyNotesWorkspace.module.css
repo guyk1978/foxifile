@@ -1,0 +1,448 @@
+
+.workspace {
+  width: 100%;
+  min-width: 0;
+  color: var(--foreground, #172033);
+}
+
+.workspace,
+.workspace * {
+  box-sizing: border-box;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.board,
+.createPanel {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  color: var(--foreground, #172033);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.sectionHeading > span {
+  display: inline-flex;
+  min-width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-hover, #f1f5f9);
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.empty {
+  margin: 0;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--border, #dbe2ea);
+  border-radius: 12px;
+  color: var(--muted-foreground, #64748b);
+  text-align: center;
+}
+
+.notesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 0.9rem;
+}
+
+.noteCard {
+  display: flex;
+  min-height: 125px;
+  align-items: flex-start;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 2px 7px rgb(15 23 42 / 8%);
+  color: #263244;
+  cursor: grab;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: start;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.noteCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 16px rgb(15 23 42 / 13%);
+}
+
+.noteCard:active {
+  cursor: grabbing;
+}
+
+.noteCard:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.noteCardActive {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 15%);
+}
+
+.createButton {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.createButton:hover {
+  transform: translateY(-1px);
+  background: #1d4ed8;
+}
+
+.createButton:disabled,
+.editor button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.createButton > span {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  margin-top: 1.25rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 13px;
+  background: var(--background, #f8fafc);
+}
+
+.createPanel .editor {
+  margin-top: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar button,
+.imagePreview button {
+  min-height: 36px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 8px;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.toolbar button:hover,
+.imagePreview button:hover {
+  background: var(--surface-hover, #f1f5f9);
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.number input {
+  width: 65px;
+  min-height: 36px;
+  padding: 0.4rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 8px;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+  font: inherit;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.fieldLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--foreground, #172033);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.titleInput,
+.contentInput,
+.fieldLabel > input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 9px;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.titleInput:focus,
+.contentInput:focus,
+.fieldLabel > input:focus,
+.number input:focus {
+  border-color: #2563eb;
+  outline: 2px solid rgb(37 99 235 / 15%);
+}
+
+.contentInput {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.hint {
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.imagePreview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.imagePreview img {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.colorPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.25rem 0;
+}
+
+.colorPicker button {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 2px solid rgb(15 23 42 / 12%);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 150ms ease, outline 150ms ease;
+}
+
+.colorPicker button:hover {
+  transform: scale(1.12);
+}
+
+.colorPicker button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.colorPicker button.isSelected {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.created {
+  margin: 0;
+  color: var(--muted-foreground, #64748b);
+  font-size: 0.78rem;
+}
+
+.editorActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding-top: 0.5rem;
+}
+
+.editorActions button {
+  min-height: 40px;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.editorActions button:hover {
+  background: #1d4ed8;
+}
+
+.editorActions .secondary {
+  border: 1px solid var(--border, #dbe2ea);
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+}
+
+.editorActions .secondary:hover {
+  background: var(--surface-hover, #f1f5f9);
+}
+
+.editorActions .danger {
+  margin-inline-end: auto;
+  background: #dc2626;
+}
+
+.editorActions .danger:hover {
+  background: #b91c1c;
+}
+
+.feedback {
+  margin: 1rem 0 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 9px;
+  background: var(--surface, #ffffff);
+  color: var(--foreground, #172033);
+  font-size: 0.9rem;
+}
+
+.feedbackError {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+:global(html[data-theme="dark"]) .board,
+:global(html[data-theme="dark"]) .createPanel {
+  background: var(--surface, #0a1425);
+}
+
+:global(html[data-theme="dark"]) .editor {
+  background: var(--background, #050b16);
+}
+
+:global(html[data-theme="dark"]) .toolbar button,
+:global(html[data-theme="dark"]) .imagePreview button,
+:global(html[data-theme="dark"]) .number input,
+:global(html[data-theme="dark"]) .titleInput,
+:global(html[data-theme="dark"]) .contentInput,
+:global(html[data-theme="dark"]) .fieldLabel > input,
+:global(html[data-theme="dark"]) .editorActions .secondary {
+  background: var(--surface, #0a1425);
+  color: var(--foreground, #f8fafc);
+}
+
+:global(html[data-theme="dark"]) .sectionHeading h2,
+:global(html[data-theme="dark"]) .fieldLabel {
+  color: var(--foreground, #f8fafc);
+}
+
+:global(html[data-theme="dark"]) .noteCard {
+  color: #263244;
+}
+
+:global(html[data-theme="dark"]) .feedback {
+  background: var(--surface, #0a1425);
+  color: var(--foreground, #f8fafc);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .createPanel {
+    order: -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .board,
+  .createPanel {
+    padding: 0.9rem;
+    border-radius: 12px;
+  }
+
+  .notesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .noteCard {
+    min-height: 105px;
+    padding: 0.8rem;
+  }
+
+  .editor {
+    padding: 0.85rem;
+  }
+
+  .toolbar {
+    gap: 0.4rem;
+  }
+
+  .toolbar button {
+    font-size: 0.78rem;
+  }
+
+  .editorActions {
+    justify-content: stretch;
+  }
+
+  .editorActions button {
+    flex: 1 1 auto;
+  }
+}
