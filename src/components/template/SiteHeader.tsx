@@ -6,7 +6,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { allTools, getCategoryUrl, getTagUrl } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
+import { dictionaries, taxonomyTranslations } from "@/features/localization/dictionary";
 import LanguageSelector from "@/features/localization/LanguageSelector";
+import PwaInstallButton from "@/components/template/PwaInstallButton";
 import { translateTag } from "@/features/localization/tool-taxonomy";
 
 const THEME_CHANGE_EVENT = "foxifile-theme-change";
@@ -84,15 +86,66 @@ export default function SiteHeader() {
   };
 
   const searchResults = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const normalize = (value: string) =>
+      value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, "")
+        .toLowerCase();
+
+    const query = normalize(searchQuery.trim());
     if (!query) return [];
 
+    const categoryTranslations = taxonomyTranslations.categories as Record<
+      string,
+      Record<string, string>
+    >;
+    const tagTranslations = taxonomyTranslations.tags as Record<
+      string,
+      Record<string, string>
+    >;
+
     return allTools
-      .filter((tool) =>
-        `${tool.name} ${tool.description} ${tool.category}`
-          .toLowerCase()
-          .includes(query)
-      )
+      .filter((tool) => {
+        const nameKey = `tools.${tool.slug}.name`;
+        const descriptionKey = `tools.${tool.slug}.description`;
+
+        const localizedToolText = Object.values(dictionaries).flatMap(
+          (dictionary) => {
+            const translations = dictionary as Record<string, string>;
+            return [
+              translations[nameKey],
+              translations[descriptionKey],
+            ];
+          }
+        );
+
+        const localizedCategories = [
+          tool.category,
+          ...tool.categories,
+        ].flatMap((category) =>
+          Object.values(categoryTranslations[category] ?? {})
+        );
+
+        const localizedTags = tool.tags.flatMap((tag) =>
+          Object.values(tagTranslations[tag.toLowerCase()] ?? {})
+        );
+
+        const searchableText = [
+          tool.name,
+          tool.description,
+          tool.category,
+          ...tool.categories,
+          ...tool.tags,
+          ...localizedToolText,
+          ...localizedCategories,
+          ...localizedTags,
+        ]
+          .filter((value): value is string => typeof value === "string")
+          .map(normalize);
+
+        return searchableText.some((value) => value.includes(query));
+      })
       .slice(0, 8);
   }, [searchQuery]);
 
@@ -153,7 +206,7 @@ export default function SiteHeader() {
                     key={tool.slug}
                     onClick={() => setSearchQuery("")}
                   >
-                    {tool.name}
+                    {t(`tools.${tool.slug}.name`)}
                   </Link>
                 ))
               ) : (
@@ -197,7 +250,8 @@ export default function SiteHeader() {
 
           <Link href="/favorites" onClick={closeMenus}>
             {t("header.favorites")}
-          </Link>
+          </Link>          <PwaInstallButton />
+
 
           <LanguageSelector
             open={languageOpen}

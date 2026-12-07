@@ -626,6 +626,105 @@ html[data-theme="dark"] .ff-site-brand-logo-dark {
 .ff-site-navigation button:hover {
   color: #356FD5;
 }
+/* PWA installation */
+.ff-pwa-install-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ff-site-navigation .ff-pwa-install {
+  padding: 7px 11px;
+  border: 1px solid #D7E4FA;
+  border-radius: 7px;
+  background: #EEF4FF;
+  color: #2563EB;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.ff-site-navigation .ff-pwa-install:hover {
+  border-color: #BBD0F5;
+  background: #E3EDFF;
+  color: #1D4ED8;
+}
+
+.ff-pwa-install-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 90;
+  width: min(300px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--ff-border);
+  border-radius: 8px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  text-align: start;
+}
+
+.ff-pwa-install-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 15px;
+}
+
+.ff-pwa-install-panel p {
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ff-pwa-install-panel .ff-pwa-install-close {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ff-text-muted);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ff-pwa-install-panel .ff-pwa-install-close:hover {
+  color: var(--ff-text);
+}
+
+.ff-pwa-install:focus-visible,
+.ff-pwa-install-close:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 3px;
+}
+
+html[data-theme="dark"] .ff-site-navigation .ff-pwa-install {
+  border-color: #35558A;
+  background: #263858;
+  color: #BBD2FF;
+}
+
+html[data-theme="dark"] .ff-site-navigation .ff-pwa-install:hover {
+  border-color: #5278B5;
+  background: #30466B;
+  color: #FFFFFF;
+}
+
+@media (max-width: 700px) {
+  .ff-site-navigation .ff-pwa-install {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .ff-pwa-install-panel {
+    width: min(280px, calc(100vw - 24px));
+  }
+}
 
 .ff-site-category-menu {
   position: absolute;

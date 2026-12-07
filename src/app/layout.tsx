@@ -14,6 +14,7 @@ import "@fontsource/heebo/hebrew-700.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://foxifile.com"),
+  manifest: "/manifest.webmanifest",
   title: {
     default: "FoxiFile - File tools, made simple",
     template: "%s",
