@@ -3,6 +3,7 @@ import Script from "next/script";
 import SiteHeader from "@/components/template/SiteHeader";
 import ScrollToTop from "@/components/template/ScrollToTop";
 import SiteFooter from "@/components/template/SiteFooter";
+import CookieConsent from "@/components/template/CookieConsent";
 import LocalizationProvider from "@/features/localization/LocalizationProvider";
 import "./globals.css";
 import "@/styles/foxifile-design-system.css";
@@ -112,6 +113,7 @@ export default function RootLayout({
           <ScrollToTop />
           {children}
           <SiteFooter />
+          <CookieConsent />
         </LocalizationProvider>
 
         <Script

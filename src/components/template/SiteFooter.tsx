@@ -28,6 +28,15 @@ export default function SiteFooter() {
               {t(link.key)}
             </Link>
           ))}
+          <button
+            type="button"
+            className="ff-footer-cookie-settings"
+            onClick={() =>
+              window.dispatchEvent(new Event("foxifile-open-cookie-settings"))
+            }
+          >
+            {t("cookieConsent.settings")}
+          </button>
         </nav>
 
         <span>© {new Date().getFullYear()} FoxiFile</span>
