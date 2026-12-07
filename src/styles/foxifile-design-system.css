@@ -6171,3 +6171,53 @@ html[data-theme="dark"] .ff-scroll-to-top {
     padding: 18px;
   }
 }
+/* Homepage category sections */
+.ff-home-tool-sections {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+}
+
+.ff-home-category {
+  min-width: 0;
+}
+
+.ff-home-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 12px;
+}
+
+.ff-home-category-title {
+  margin: 0;
+  color: var(--ff-text);
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.ff-home-category-link {
+  color: var(--ff-primary);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ff-home-category-link:hover {
+  color: var(--ff-primary-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .ff-home-tool-sections {
+    gap: 22px;
+  }
+
+  .ff-home-category-header {
+    margin-bottom: 10px;
+  }
+}

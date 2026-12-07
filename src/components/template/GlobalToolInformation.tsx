@@ -1,8 +1,7 @@
 
 "use client";
 
-import ToolGrid from "@/components/home/ToolGrid";
-import { allTools } from "@/config/tools";
+import HomeToolSections from "@/components/home/HomeToolSections";
 import useLocalization from "@/features/localization/useLocalization";
 
 export default function GlobalToolInformation() {
@@ -57,7 +56,7 @@ export default function GlobalToolInformation() {
 
       <section className="ff-global-panel" aria-labelledby="ff-tool-selection">
         <h2 id="ff-tool-selection">{t("global.chooseATool")}</h2>
-        <ToolGrid items={allTools} />
+        <HomeToolSections />
       </section>
     </div>
   );
