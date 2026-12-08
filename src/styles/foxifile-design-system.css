@@ -768,29 +768,79 @@ html[data-theme="dark"] .ff-site-navigation .ff-pwa-install:hover {
 
 @media (max-width: 680px) {
   .ff-site-header-inner {
+    display: flex;
     flex-wrap: wrap;
-    gap: 10px 16px;
-    padding: 11px 0;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 0;
   }
 
-    .ff-site-brand-logo {
+  .ff-site-brand {
+    order: 1;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .ff-site-brand-logo {
     width: 156px;
-  }
-
-  .ff-header-search {
-    order: 3;
-    flex-basis: 100%;
-    max-width: none;
+    max-width: 100%;
   }
 
   .ff-site-navigation {
-    margin-inline-start: auto;
-    gap: 14px;
+    order: 2;
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
   }
 
   .ff-site-navigation a,
   .ff-site-navigation button {
-    font-size: 14px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+
+  .ff-site-navigation .ff-pwa-install {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .ff-language-selector,
+  .ff-pwa-install-wrapper {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ff-language-toggle {
+    gap: 5px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .ff-theme-toggle {
+    min-width: 60px;
+  }
+
+  .ff-header-search {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  .ff-header-search input {
+    min-width: 0;
+    width: 100%;
   }
 }
 /* FoxiFile ׳³ג€™׳’ג€ֲ¬׳’ג‚¬ֲ Universal Tool Page Structure */
@@ -6219,5 +6269,331 @@ html[data-theme="dark"] .ff-scroll-to-top {
 
   .ff-home-category-header {
     margin-bottom: 10px;
+  }
+}
+
+
+/* FoxiFile compact mobile header */
+.ff-mobile-header-actions {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .ff-site-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+    min-width: 0;
+    padding: 10px 0;
+  }
+
+  .ff-site-brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .ff-site-brand-logo {
+    width: clamp(112px, 34vw, 142px);
+    max-width: 100%;
+  }
+
+  .ff-mobile-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .ff-mobile-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--ff-border);
+    border-radius: 10px;
+    background: var(--ff-surface);
+    color: var(--ff-text);
+    cursor: pointer;
+  }
+
+  .ff-mobile-icon-button:hover {
+    border-color: var(--ff-primary);
+    background: var(--ff-surface-soft);
+  }
+
+  .ff-mobile-icon-button:focus-visible {
+    outline: 2px solid var(--ff-primary);
+    outline-offset: 3px;
+  }
+
+  .ff-mobile-search-icon {
+    position: relative;
+    display: block;
+    width: 15px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .ff-mobile-search-icon::after {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    width: 7px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    content: "";
+    transform: rotate(45deg);
+    transform-origin: center;
+  }
+
+  .ff-mobile-menu-icon {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 18px;
+  }
+
+  .ff-mobile-menu-icon span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  .ff-mobile-theme-toggle {
+    flex: 0 0 60px;
+    min-width: 60px;
+    min-height: 40px;
+    padding: 4px !important;
+    border-radius: 10px;
+  }
+
+  .ff-header-search {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  .ff-header-search.is-mobile-open {
+    display: block;
+  }
+
+  .ff-header-search input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border-color: var(--ff-border);
+    background: var(--ff-surface);
+    color: var(--ff-text);
+  }
+
+  .ff-header-search input::placeholder {
+    color: var(--ff-text-muted);
+  }
+
+  .ff-header-search .ff-header-search-results {
+    z-index: 70;
+    border-color: var(--ff-border);
+    background: var(--ff-surface);
+    color: var(--ff-text);
+  }
+
+  .ff-site-navigation {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex: initial;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--ff-border);
+    border-radius: 10px;
+    background: var(--ff-surface);
+  }
+
+  .ff-site-navigation.is-mobile-open {
+    display: flex;
+  }
+
+  .ff-site-navigation a,
+  .ff-site-navigation button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 4px;
+    box-sizing: border-box;
+    border: 0;
+    border-bottom: 1px solid var(--ff-border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ff-text);
+    text-align: start;
+    font-size: 14px;
+  }
+
+  .ff-site-navigation a:hover,
+  .ff-site-navigation button:hover {
+    background: var(--ff-surface-soft);
+    color: var(--ff-primary);
+  }
+
+  .ff-site-navigation .ff-theme-toggle {
+    display: none;
+  }
+
+  .ff-site-navigation .ff-pwa-install-wrapper,
+  .ff-site-navigation .ff-language-selector {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .ff-site-navigation .ff-pwa-install-wrapper {
+    padding: 5px 0;
+    border-bottom: 1px solid var(--ff-border);
+  }
+
+  .ff-site-navigation .ff-pwa-install {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 9px 4px;
+    font-size: 14px;
+  }
+
+  .ff-site-navigation .ff-language-toggle {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 9px 4px;
+    font-size: 14px;
+  }
+
+  .ff-site-navigation .ff-site-language-menu {
+    position: static;
+    inset: auto;
+    width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+    box-sizing: border-box;
+    border: 1px solid var(--ff-border);
+    border-radius: 8px;
+    background: var(--ff-surface);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .ff-site-category-menu,
+  .ff-site-tag-menu {
+    position: static;
+    inset: auto;
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--ff-border);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: var(--ff-surface);
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .ff-site-category-menu.is-open,
+  .ff-site-tag-menu.is-open {
+    display: block;
+  }
+
+  .ff-site-category-menu-inner,
+  .ff-site-tag-menu-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    padding: 6px 12px;
+    box-sizing: border-box;
+  }
+
+  .ff-site-category-menu a,
+  .ff-site-tag-menu a {
+    display: block;
+    width: 100%;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--ff-border);
+    color: var(--ff-text);
+    font-size: 14px;
+    text-align: start;
+  }
+
+  .ff-site-category-menu a:last-child,
+  .ff-site-tag-menu a:last-child {
+    border-bottom: 0;
+  }
+
+  .ff-site-category-menu a:hover,
+  .ff-site-tag-menu a:hover {
+    background: var(--ff-surface-soft);
+    color: var(--ff-primary);
+  }
+
+  .ff-site-header,
+  .ff-site-header-inner {
+    max-width: 100%;
+  }
+}
+
+/* FoxiFile mobile theme icon glyphs */
+.ff-mobile-theme-toggle .ff-theme-toggle-track span:first-child::before {
+  content: "\2600";
+}
+
+.ff-mobile-theme-toggle .ff-theme-toggle-track span:last-child::before {
+  content: "\263E";
+}
+
+/* FoxiFile mobile language dropdown spacing fix */
+@media (max-width: 680px) {
+  .ff-site-navigation .ff-language-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ff-site-navigation .ff-site-language-menu {
+    display: none;
+  }
+
+  .ff-site-navigation .ff-site-language-menu.is-open {
+    display: block;
   }
 }

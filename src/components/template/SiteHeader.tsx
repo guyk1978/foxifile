@@ -54,6 +54,8 @@ export default function SiteHeader() {
   const { language, t } = useLocalization();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
@@ -79,10 +81,23 @@ export default function SiteHeader() {
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
+  const toggleMobileMenu = () => {
+    const nextOpen = !mobileMenuOpen;
+    setMobileMenuOpen(nextOpen);
+    setMobileSearchOpen(false);
+    if (!nextOpen) {
+      setCategoriesOpen(false);
+      setTagsOpen(false);
+      setLanguageOpen(false);
+    }
+  };
+
   const closeMenus = () => {
     setCategoriesOpen(false);
     setTagsOpen(false);
     setLanguageOpen(false);
+    setMobileMenuOpen(false);
+    setMobileSearchOpen(false);
   };
 
   const searchResults = useMemo(() => {
@@ -175,7 +190,71 @@ export default function SiteHeader() {
           />
         </Link>
 
-        <div className="ff-header-search">
+                <div className="ff-mobile-header-actions">
+          <button
+            type="button"
+            className="ff-mobile-icon-button ff-mobile-search-toggle"
+            onClick={() => {
+              setMobileSearchOpen((open) => !open);
+              setMobileMenuOpen(false);
+              setCategoriesOpen(false);
+              setTagsOpen(false);
+              setLanguageOpen(false);
+            }}
+            aria-label={t("header.searchPlaceholder")}
+            aria-expanded={mobileSearchOpen}
+            aria-controls="ff-header-search-row"
+          >
+            <span className="ff-mobile-search-icon" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className={`ff-theme-toggle ff-mobile-theme-toggle${
+              theme === null
+                ? " is-unresolved"
+                : theme === "dark"
+                  ? " is-dark"
+                  : " is-light"
+            }`}
+            onClick={toggleTheme}
+            disabled={theme === null}
+            aria-pressed={theme === "dark"}
+            aria-label={
+              theme === null
+                ? "Loading color theme"
+                : theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+            }
+            title={
+              theme === null
+                ? "Loading color theme"
+                : theme === "light"
+                  ? "Switch to dark mode"
+                  : "Switch to light mode"
+            }
+          >
+            <span className="ff-theme-toggle-track" aria-hidden="true"><span /><span />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="ff-mobile-icon-button ff-mobile-menu-toggle"
+            onClick={toggleMobileMenu}
+            aria-label={t("header.mainNavigation")}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="ff-site-navigation"
+          >
+            <span className="ff-mobile-menu-icon" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
+        </div>
+        <div id="ff-header-search-row" className={`ff-header-search${mobileSearchOpen ? " is-mobile-open" : ""}`}>
           <label className="ff-visually-hidden" htmlFor="ff-tool-search">
             {t("header.searchPlaceholder")}
           </label>
@@ -204,7 +283,7 @@ export default function SiteHeader() {
                   <Link
                     href={`/tools/${tool.slug}`}
                     key={tool.slug}
-                    onClick={() => setSearchQuery("")}
+                    onClick={() => { setSearchQuery(""); setMobileSearchOpen(false); }}
                   >
                     {t(`tools.${tool.slug}.name`)}
                   </Link>
@@ -216,8 +295,9 @@ export default function SiteHeader() {
           )}
         </div>
 
-        <nav
-          className="ff-site-navigation"
+                <nav
+          id="ff-site-navigation"
+          className={`ff-site-navigation${mobileMenuOpen ? " is-mobile-open" : ""}`}
           aria-label={t("header.mainNavigation")}
         >
           <button
@@ -232,7 +312,26 @@ export default function SiteHeader() {
             aria-controls="ff-site-category-menu"
           >
             {t("header.categories")}
-          </button>
+          </button>      <div
+        className={`ff-site-category-menu${categoriesOpen ? " is-open" : ""}`}
+        id="ff-site-category-menu"
+        aria-hidden={!categoriesOpen}
+        inert={!categoriesOpen}
+      >
+        <div className="ff-site-category-menu-inner">
+          {categories.map((category) => (
+            <Link
+              href={category.href}
+              key={category.href}
+              onClick={closeMenus}
+              tabIndex={categoriesOpen ? 0 : -1}
+            >
+              {t(category.key)}
+            </Link>
+          ))}
+        </div>
+      </div>
+
 
           <button
             type="button"
@@ -246,7 +345,26 @@ export default function SiteHeader() {
             aria-controls="ff-site-tag-menu"
           >
             {t("header.tags")}
-          </button>
+          </button>      <div
+        className={`ff-site-tag-menu${tagsOpen ? " is-open" : ""}`}
+        id="ff-site-tag-menu"
+        aria-hidden={!tagsOpen}
+        inert={!tagsOpen}
+      >
+        <div className="ff-site-tag-menu-inner">
+          {visitorTags.map((tag) => (
+            <Link
+              href={getTagUrl(tag)}
+              key={tag}
+              onClick={closeMenus}
+              tabIndex={tagsOpen ? 0 : -1}
+            >
+              {translateTag(tag, language)}
+            </Link>
+          ))}
+        </div>
+      </div>
+
 
           <Link href="/favorites" onClick={closeMenus}>
             {t("header.favorites")}
@@ -298,45 +416,9 @@ export default function SiteHeader() {
         </nav>
       </div>
 
-      <div
-        className={`ff-site-category-menu${categoriesOpen ? " is-open" : ""}`}
-        id="ff-site-category-menu"
-        aria-hidden={!categoriesOpen}
-        inert={!categoriesOpen}
-      >
-        <div className="ff-site-category-menu-inner">
-          {categories.map((category) => (
-            <Link
-              href={category.href}
-              key={category.href}
-              onClick={closeMenus}
-              tabIndex={categoriesOpen ? 0 : -1}
-            >
-              {t(category.key)}
-            </Link>
-          ))}
-        </div>
-      </div>
 
-      <div
-        className={`ff-site-tag-menu${tagsOpen ? " is-open" : ""}`}
-        id="ff-site-tag-menu"
-        aria-hidden={!tagsOpen}
-        inert={!tagsOpen}
-      >
-        <div className="ff-site-tag-menu-inner">
-          {visitorTags.map((tag) => (
-            <Link
-              href={getTagUrl(tag)}
-              key={tag}
-              onClick={closeMenus}
-              tabIndex={tagsOpen ? 0 : -1}
-            >
-              {translateTag(tag, language)}
-            </Link>
-          ))}
-        </div>
-      </div>
+
+
     </header>
   );
 }
