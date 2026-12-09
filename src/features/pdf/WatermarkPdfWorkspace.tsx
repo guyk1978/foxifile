@@ -841,7 +841,7 @@ return (
 
           {activeItem && (
             <>
-              <div style={{ display: "grid", gridTemplateColumns: "minmax(300px, 0.85fr) minmax(0, 1.15fr)", gap: 16, alignItems: "start" }}>
+              <div className="watermark-pdf-layout" style={{ display: "grid", gridTemplateColumns: "minmax(300px, 0.85fr) minmax(0, 1.15fr)", gap: 16, alignItems: "start" }}>
                 <section style={{ display: "grid", gap: 12, minWidth: 0 }}>
                   <div style={cardStyle}>
                     <h2 style={{ margin: "0 0 12px", fontSize: 18 }}>Watermark settings</h2>

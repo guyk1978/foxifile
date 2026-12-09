@@ -776,8 +776,8 @@ return (
       )}
 
       {selectedImage && (
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(300px, 420px) minmax(0, 1fr)", gap: "24px", marginTop: "24px", alignItems: "stretch", width: "100%", maxWidth: "100%", boxSizing: "border-box", minWidth: 0 }}>
-          <div style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "20px", background: "var(--card-bg, inherit)", minWidth: 0, height: "100%", boxSizing: "border-box" }}>
+        <div className="crop-image-layout" style={{ display: "grid", gap: "24px", marginTop: "24px", alignItems: "stretch", width: "100%", maxWidth: "100%", boxSizing: "border-box", minWidth: 0 }}>
+          <div className="crop-image-controls" style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "20px", background: "var(--card-bg, inherit)", minWidth: 0, height: "100%", boxSizing: "border-box" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
               <div>
                 <h3 style={{ fontSize: "16px", fontWeight: 600, marginBottom: "8px", color: "var(--text-primary, inherit)" }}>Transformations</h3>
@@ -967,7 +967,7 @@ return (
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "20px", minWidth: 0, height: "100%" }}>
+          <div className="crop-image-preview" style={{ display: "flex", flexDirection: "column", gap: "20px", minWidth: 0, height: "100%" }}>
             <div className="crop-image-editor" style={{ background: "var(--card-bg, rgba(255,255,255,0.02))", border: "1px solid var(--border-color, rgba(125,125,125,0.2))", borderRadius: "12px", padding: "16px", minWidth: 0, height: "100%", display: "flex", flexDirection: "column", boxSizing: "border-box", overflow: "hidden" }}>
               <div className="crop-image-editor-heading" style={{ color: "var(--text-primary, inherit)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
                 <strong style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selectedImage.file.name}</strong>

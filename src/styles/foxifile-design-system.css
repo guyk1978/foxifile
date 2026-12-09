@@ -2905,7 +2905,7 @@ html[data-theme="dark"] .add-page-numbers-workspace .add-page-numbers-field sele
 
 @media (max-width: 900px) {
   .extract-pdf-pages-workspace .extract-pdf-pages-operation {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 
@@ -6595,5 +6595,11 @@ html[data-theme="dark"] .ff-scroll-to-top {
 
   .ff-site-navigation .ff-site-language-menu.is-open {
     display: block;
+  }
+}
+/* Watermark PDF: stack settings above preview on mobile */
+@media (max-width: 680px) {
+  .watermark-pdf-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }

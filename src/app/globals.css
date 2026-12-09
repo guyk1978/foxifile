@@ -288,3 +288,50 @@ html[data-theme="dark"] .pdf-protection-lab-page-tile:not([data-selected="true"]
     padding: 12px;
   }
 }
+
+/* Crop Image workspace: preserve desktop columns, stack on mobile */
+.crop-image-layout {
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+}
+
+@media (max-width: 680px) {
+  .crop-image-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crop-image-preview {
+    order: 1;
+  }
+
+  .crop-image-controls {
+    order: 2;
+  }
+}
+
+/* Compress PDF toolbar: mobile layout only */
+@media (max-width: 680px) {
+  .compress-pdf-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px;
+    padding: 12px !important;
+  }
+
+  .compress-pdf-count {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px !important;
+    font-size: 14px !important;
+  }
+
+  .compress-pdf-toolbar-actions {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px !important;
+  }
+
+  .compress-pdf-toolbar-actions button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
