@@ -912,3 +912,12 @@
     padding: 6px 12px;
   }
 }
+
+/* Image Collage: keep desktop preview visible while editing */
+@media (min-width: 901px) {
+  .editor > .canvasPanel:not(.canvasPanelExpanded) {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}

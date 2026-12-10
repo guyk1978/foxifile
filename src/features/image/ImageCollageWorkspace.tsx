@@ -1002,8 +1002,8 @@ export default function ImageCollageWorkspace() {
   }, [getFitZoom]);
 
   const changeZoom = useCallback((value: number) => {
-    setZoom(clamp(value, 1, fitZoom));
-  }, [fitZoom]);
+    setZoom(clamp(value, 0, isPreviewExpanded ? fitZoom : 400));
+  }, [fitZoom, isPreviewExpanded]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -1016,11 +1016,9 @@ export default function ImageCollageWorkspace() {
       if (nextFitZoom === null) return;
 
       setFitZoom(nextFitZoom);
-      setZoom((currentZoom) =>
-        isPreviewExpanded
-          ? nextFitZoom
-          : Math.min(currentZoom, nextFitZoom),
-      );
+      if (isPreviewExpanded) {
+        setZoom((currentZoom) => Math.min(currentZoom, nextFitZoom));
+      }
     };
 
     const observer = new ResizeObserver(updateFit);
@@ -1304,7 +1302,7 @@ export default function ImageCollageWorkspace() {
                 type="button"
                 className={styles.button}
                 onClick={() => changeZoom(zoom - 10)}
-                disabled={zoom <= 1}
+                disabled={zoom <= 0}
               >
                 −
               </button>
@@ -1317,7 +1315,7 @@ export default function ImageCollageWorkspace() {
                 type="button"
                 className={styles.button}
                 onClick={() => changeZoom(zoom + 10)}
-                disabled={zoom >= fitZoom}
+                disabled={zoom >= 400}
               >
                 +
               </button>
