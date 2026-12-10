@@ -1,0 +1,170 @@
+.workspace {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  color: var(--text, #111111);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e1e5eb);
+  border-radius: 8px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.modeField {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: 360px;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text, #111111);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.modeSelect {
+  width: 100%;
+  min-height: 42px;
+  padding: 0.6rem 0.75rem;
+  color: var(--text, #111111);
+  background: var(--background, #f4f7fb);
+  border: 1px solid var(--border, #e1e5eb);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.editorPanel {
+  min-width: 0;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  padding: 0.85rem;
+  resize: vertical;
+  color: var(--text, #111111);
+  background: var(--background, #f4f7fb);
+  border: 1px solid var(--border, #e1e5eb);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.textarea:focus,
+.modeSelect:focus {
+  outline: 2px solid var(--primary, #2563eb);
+  outline-offset: 1px;
+}
+
+.textarea::placeholder {
+  color: var(--muted, #666666);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.status {
+  min-height: 1.4rem;
+  margin: 0;
+  color: var(--muted, #666666);
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 40px;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.primaryButton {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.primaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.secondaryButton {
+  color: var(--text, #111111);
+  background: var(--surface, #ffffff);
+  border-color: var(--border, #e1e5eb);
+}
+
+.secondaryButton:hover {
+  background: var(--background, #f4f7fb);
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    padding: 1rem;
+  }
+
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .modeField {
+    max-width: none;
+  }
+
+  .editorGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .textarea {
+    min-height: 260px;
+  }
+
+  .footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .primaryButton {
+    width: 100%;
+  }
+}

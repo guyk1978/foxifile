@@ -508,7 +508,62 @@ export const productivityTools: ToolDefinition[] = [
     tags: ["sticky-notes", "notes", "organize", "productivity"],
     description: "Create, organize, and save personal notes in your browser.",
   },
-];
+  {
+    slug: "qr-code-generator",
+    name: "QR Code Generator",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["qr-code", "qr-generator", "barcode", "url", "wifi", "contact", "productivity"],
+    description: "Create QR codes for websites, text, Wi-Fi networks and contact details.",
+  },
+  {
+    slug: "word-counter",
+    name: "Word Counter",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["word-counter", "word-count", "character-count", "writing", "text", "productivity"],
+    description: "Count words, characters, sentences and paragraphs, and estimate reading and speaking time.",
+  },
+  {
+    slug: "text-case-converter",
+    name: "Text Case Converter",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["text-case", "uppercase", "lowercase", "camel-case", "snake-case", "kebab-case", "text", "productivity"],
+    description: "Convert text between uppercase, lowercase, title case and programming naming formats.",
+  },
+  {
+    slug: "json-formatter",
+    name: "JSON Formatter",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["json", "json-formatter", "json-beautifier", "json-minifier", "json-validator", "developer", "productivity"],
+    description: "Format, minify and validate JSON data directly in your browser.",
+  },
+  {
+    slug: "remove-duplicate-lines",
+    name: "Remove Duplicate Lines",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["remove-duplicate-lines", "duplicate-lines", "text-cleaner", "deduplicate", "text", "productivity"],
+    description: "Remove repeated lines from text, choose which occurrence to keep, and customize matching options.",
+  },
+  {
+    slug: "text-diff-checker",
+    name: "Text Diff Checker",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["text-diff", "diff-checker", "text-comparison", "compare-text", "added-lines", "removed-lines", "productivity"],
+    description: "Compare two versions of text and identify added, removed, and unchanged lines.",
+  },
+  {
+    slug: "markdown-editor",
+    name: "Markdown Editor",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["markdown", "editor", "text", "formatting", "writing", "document", "productivity"],
+    description: "Write, format, and preview Markdown in real time. Copy your Markdown or download it as a file.",
+  },];
 export const pdfTools = tools.filter((tool) => tool.category === "pdf");
 export const imageTools = tools.filter((tool) => tool.category === "image");
 export const allTools = [...tools, ...converterTools, ...productivityTools];

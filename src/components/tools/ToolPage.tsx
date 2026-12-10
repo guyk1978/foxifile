@@ -48,6 +48,13 @@ import WatermarkPdfWorkspace from "@/features/pdf/WatermarkPdfWorkspace";
 import FillPdfFormsWorkspace from "@/features/pdf/FillPdfFormsWorkspace";
 import type { ReactNode } from "react";
 import StickyNotesWorkspace from "@/features/productivity/StickyNotesWorkspace";
+import QrCodeGeneratorWorkspace from "@/features/productivity/qr-code-generator/QrCodeGeneratorWorkspace";
+import WordCounterWorkspace from "@/features/productivity/word-counter/WordCounterWorkspace";
+import TextCaseConverterWorkspace from "@/features/productivity/text-case-converter/TextCaseConverterWorkspace";
+import JsonFormatterWorkspace from "@/features/productivity/json-formatter/JsonFormatterWorkspace";
+import MarkdownEditorWorkspace from "@/features/productivity/markdown-editor/MarkdownEditorWorkspace";
+import RemoveDuplicateLinesWorkspace from "@/features/productivity/remove-duplicate-lines/RemoveDuplicateLinesWorkspace";
+import TextDiffCheckerWorkspace from "@/features/productivity/text-diff-checker/TextDiffCheckerWorkspace";
 import WeightConverterWorkspace from "@/features/weight-converter/WeightConverterWorkspace";
 import LengthConverterWorkspace from "@/features/length-converter/LengthConverterWorkspace";
 import VolumeConverterWorkspace from "@/features/volume-converter/VolumeConverterWorkspace";
@@ -368,6 +375,30 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       break;
     case "sticky-notes":
       workspace = <StickyNotesWorkspace />;
+      break;
+    case "qr-code-generator":
+      workspace = <QrCodeGeneratorWorkspace />;
+      break;
+    case "word-counter":
+      workspace = <WordCounterWorkspace />;
+      break;
+    case "text-case-converter":
+      workspace = <TextCaseConverterWorkspace />;
+      break;
+
+    case "json-formatter":
+      workspace = <JsonFormatterWorkspace />;
+      break;
+    case "markdown-editor":
+      headerPlacement = "workspace";
+      workspace = <MarkdownEditorWorkspace />;
+      break;    case "text-diff-checker":
+      headerPlacement = "workspace";
+      workspace = <TextDiffCheckerWorkspace />;
+      break;
+    case "remove-duplicate-lines":
+      headerPlacement = "workspace";
+      workspace = <RemoveDuplicateLinesWorkspace />;
       break;
   }
 

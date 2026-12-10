@@ -1,0 +1,275 @@
+.workspace {
+  --tdc-text: var(--text, #111111);
+  --tdc-muted: var(--muted, #666666);
+  --tdc-border: var(--border, #E1E5EB);
+  --tdc-surface: var(--surface, #FFFFFF);
+  --tdc-background: var(--background, #F4F7FB);
+  --tdc-primary: #2563EB;
+  --tdc-primary-hover: #1D4ED8;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: var(--tdc-text);
+  font-family: inherit;
+}
+
+.intro {
+  margin-bottom: 1.25rem;
+}
+
+.intro h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--tdc-muted);
+  line-height: 1.6;
+}
+
+.panel,
+.options,
+.stat,
+.resultPanel {
+  background: var(--tdc-surface);
+  border: 1px solid var(--tdc-border);
+  border-radius: 8px;
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.panelTitle,
+.resultTitle {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 280px;
+  resize: vertical;
+  padding: 0.85rem;
+  border: 1px solid var(--tdc-border);
+  border-radius: 6px;
+  background: var(--tdc-background);
+  color: var(--tdc-text);
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  direction: auto;
+}
+
+.textarea:focus {
+  outline: 2px solid var(--tdc-primary);
+  outline-offset: 1px;
+}
+
+.textarea::placeholder {
+  color: var(--tdc-muted);
+  opacity: 0.8;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  padding: 0.9rem 1rem;
+  margin-top: 1rem;
+}
+
+.checkOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--tdc-text);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.checkOption input {
+  accent-color: var(--tdc-primary);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 40px;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.primaryButton {
+  background: var(--tdc-primary);
+  color: #FFFFFF;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--tdc-primary-hover);
+}
+
+.secondaryButton {
+  background: var(--tdc-surface);
+  border-color: var(--tdc-border);
+  color: var(--tdc-text);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: var(--tdc-background);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+}
+
+.stat span {
+  color: var(--tdc-muted);
+  font-size: 0.85rem;
+}
+
+.stat strong {
+  font-size: 1.35rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultPanel {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.resultTitle {
+  margin-bottom: 0.85rem;
+}
+
+.diffList {
+  overflow-x: auto;
+  border: 1px solid var(--tdc-border);
+  border-radius: 6px;
+}
+
+.diffLine {
+  display: flex;
+  align-items: flex-start;
+  min-height: 32px;
+  border-bottom: 1px solid var(--tdc-border);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.diffLine:last-child {
+  border-bottom: 0;
+}
+
+.diffLine pre {
+  min-width: 0;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: inherit;
+}
+
+.marker {
+  flex: 0 0 32px;
+  padding: 0.35rem 0;
+  text-align: center;
+  font-weight: 700;
+  user-select: none;
+}
+
+.added {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.added .marker {
+  color: #2563EB;
+}
+
+.removed {
+  background: var(--tdc-background);
+}
+
+.removed .marker {
+  color: var(--tdc-muted);
+}
+
+.unchanged .marker {
+  color: var(--tdc-muted);
+}
+
+.emptyResult {
+  margin: 0;
+  padding: 1rem;
+  color: var(--tdc-muted);
+}
+
+.status {
+  margin: 0.75rem 0 0;
+  color: var(--tdc-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .editorGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .textarea {
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .actions > button {
+    flex: 1 1 calc(50% - 0.65rem);
+  }
+}

@@ -1,0 +1,378 @@
+.workspace {
+  --time-text: var(--text, #111111);
+  --time-muted: var(--muted, #666666);
+  --time-border: var(--border, #E1E5EB);
+  --time-surface: var(--surface, #FFFFFF);
+  --time-background: var(--background, #F4F7FB);
+
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: var(--time-text);
+  font-family: inherit;
+}
+
+.intro {
+  margin-bottom: 1.25rem;
+}
+
+.intro h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--time-muted, #666666);
+  line-height: 1.6;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.editor,
+.previewColumn {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.panel {
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid var(--time-border, #E1E5EB);
+  border-radius: 10px;
+  background: var(--time-surface, #FFFFFF);
+}
+
+.panel h3 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.typeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1.15rem;
+}
+
+.typeButton,
+.resetButton,
+.primaryButton,
+.secondaryButton {
+  min-height: 40px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--time-border, #E1E5EB);
+  border-radius: 7px;
+  background: var(--time-surface, #FFFFFF);
+  color: var(--time-text, #111111);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.typeButton:hover,
+.secondaryButton:hover,
+.resetButton:hover {
+  border-color: #2563EB;
+  background: var(--time-background, #F4F7FB);
+}
+
+.activeType {
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+.activeType:hover {
+  background: #1D4ED8;
+  color: #FFFFFF;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-bottom: 0.9rem;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.field input:not([type="color"]):not([type="checkbox"]):not([type="range"]),
+.field textarea,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--time-border, #E1E5EB);
+  border-radius: 7px;
+  background: var(--time-background, #F4F7FB);
+  color: var(--time-text, #111111);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: 2px solid #2563EB;
+  outline-offset: 1px;
+}
+
+.contactGrid,
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 0.85rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: #2563EB;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.panelHeading h3 {
+  margin-bottom: 1rem;
+}
+
+.resetButton {
+  min-height: 32px;
+  padding: 0.35rem 0.65rem;
+  margin-top: -0.8rem;
+}
+
+.colorControl {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 42px;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--time-border, #E1E5EB);
+  border-radius: 7px;
+  background: var(--time-background, #F4F7FB);
+  direction: ltr;
+}
+
+.colorControl input[type="color"] {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.colorControl .hexInput {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--time-border, #E1E5EB);
+  border-radius: 5px;
+  background: var(--time-surface, #FFFFFF);
+  color: var(--time-text, #111111);
+  font: inherit;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.colorControl .hexInput:focus {
+  outline: 2px solid #2563EB;
+  outline-offset: 1px;
+}
+
+.colorControl span {
+  color: var(--time-text, #111111);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.validation {
+  margin: 0.7rem 0 0;
+  color: var(--time-muted, #666666);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.previewArea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: 1rem;
+  border: 1px dashed var(--time-border, #E1E5EB);
+  border-radius: 8px;
+  background: var(--time-background, #F4F7FB);
+  text-align: center;
+}
+
+.previewArea p {
+  max-width: 260px;
+  color: var(--time-muted, #666666);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.qrImage {
+  display: block;
+  width: min(100%, 280px);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.privacy {
+  margin: 0.9rem 0;
+  color: var(--time-muted, #666666);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.downloadActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.primaryButton {
+  grid-column: 1 / -1;
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.primaryButton:hover:not(:disabled) {
+  border-color: #1D4ED8;
+  background: #1D4ED8;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.feedback {
+  margin: 0.8rem 0 0;
+  color: var(--time-muted, #666666);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .previewColumn {
+    order: 2;
+  }
+
+  .typeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel {
+    padding: 0.9rem;
+  }
+
+  .previewArea {
+    min-height: 250px;
+  }
+}
+
+@media (max-width: 420px) {
+  .contactGrid,
+  .colorGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .downloadActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .primaryButton {
+    grid-column: auto;
+  }
+}
+
+:global(html[data-theme="dark"]) .panel {
+  background: #22252A;
+  border-color: #3A3F46;
+}
+
+:global(html[data-theme="dark"]) .field input:not([type="color"]):not([type="checkbox"]):not([type="range"]),
+:global(html[data-theme="dark"]) .field textarea,
+:global(html[data-theme="dark"]) .field select,
+:global(html[data-theme="dark"]) .colorControl,
+:global(html[data-theme="dark"]) .previewArea {
+  background: #17191D;
+  border-color: #3A3F46;
+  color: #FFFFFF;
+}
+
+:global(html[data-theme="dark"]) .colorControl .hexInput {
+  background: #22252A;
+  border-color: #3A3F46;
+  color: #FFFFFF;
+}
+
+:global(html[data-theme="dark"]) .typeButton,
+:global(html[data-theme="dark"]) .secondaryButton,
+:global(html[data-theme="dark"]) .resetButton {
+  background: #22252A;
+  border-color: #3A3F46;
+  color: #FFFFFF;
+}
+
+:global(html[data-theme="dark"]) .activeType {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+:global(html[data-theme="dark"]) .typeButton:hover,
+:global(html[data-theme="dark"]) .secondaryButton:hover,
+:global(html[data-theme="dark"]) .resetButton:hover {
+  border-color: #2563EB;
+}
