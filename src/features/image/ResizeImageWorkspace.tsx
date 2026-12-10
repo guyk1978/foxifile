@@ -518,7 +518,7 @@ return (
 
       {/* אזור העבודה המלא מופיע מיד מתחת להעלאה ברגע שיש קבצים */}
       {items.length > 0 && (
-        <div className="resize-image-workspace-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 420px) minmax(0, 1fr)", gridTemplateRows: "auto", width: "100%", gap: "24px", marginTop: "24px", alignItems: "start", minWidth: 0 }}>
+        <div className="resize-image-workspace-grid resize-image-mobile-layout" style={{ display: "grid", gridTemplateColumns: "minmax(0, 420px) minmax(0, 1fr)", gridTemplateRows: "auto", width: "100%", gap: "24px", marginTop: "24px", alignItems: "start", minWidth: 0 }}>
 
           {/* צד שמאל: תצוגה מקדימה ראשית ורשימת הקבצים */}
           <div style={{ display: "flex", flexDirection: "column", gap: "20px", minWidth: 0, gridColumn: "2", gridRow: "1", alignSelf: "start" }}>

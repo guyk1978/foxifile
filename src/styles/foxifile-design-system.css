@@ -6603,3 +6603,21 @@ html[data-theme="dark"] .ff-scroll-to-top {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+/* Resize Image workspace: stack controls above preview on mobile */
+@media (max-width: 680px) {
+  .resize-image-mobile-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .resize-image-mobile-layout > div {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+}
+
+/* Convert Image workspace: stack settings above preview on mobile */
+@media (max-width: 680px) {
+  .convert-image-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

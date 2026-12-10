@@ -206,6 +206,8 @@ export default function ImageCollageWorkspace() {
   >([]);
 
   const [zoom, setZoom] = useState(65);
+  const [fitZoom, setFitZoom] = useState(65);
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
   const [format, setFormat] =
     useState<CollageOutputFormat>("png");
 
@@ -555,6 +557,7 @@ export default function ImageCollageWorkspace() {
   useEffect(() => {
     if (loadedImages.length === 0) {
       setZoom(65);
+      setIsPreviewExpanded(false);
     }
   }, [loadedImages.length]);
 
@@ -972,20 +975,13 @@ export default function ImageCollageWorkspace() {
     [],
   );
 
-  const fitCanvas = useCallback(() => {
+  const getFitZoom = useCallback(() => {
     const viewport = viewportRef.current;
 
-    if (!viewport) return;
+    if (!viewport) return null;
 
-    const availableWidth = Math.max(
-      100,
-      viewport.clientWidth - 48,
-    );
-
-    const availableHeight = Math.max(
-      100,
-      viewport.clientHeight - 48,
-    );
+    const availableWidth = Math.max(1, viewport.clientWidth - 32);
+    const availableHeight = Math.max(1, viewport.clientHeight - 32);
 
     const fit = Math.min(
       availableWidth / snapshot.canvasWidth,
@@ -993,12 +989,60 @@ export default function ImageCollageWorkspace() {
       1,
     );
 
-    setZoom(Math.round(fit * 100));
+    return Math.max(1, Math.floor(fit * 100));
   }, [snapshot.canvasHeight, snapshot.canvasWidth]);
 
+  const fitCanvas = useCallback(() => {
+    const nextFitZoom = getFitZoom();
+
+    if (nextFitZoom === null) return;
+
+    setFitZoom(nextFitZoom);
+    setZoom(nextFitZoom);
+  }, [getFitZoom]);
+
   const changeZoom = useCallback((value: number) => {
-    setZoom(clamp(value, 10, 200));
-  }, []);
+    setZoom(clamp(value, 1, fitZoom));
+  }, [fitZoom]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+
+    if (!viewport) return;
+
+    const updateFit = () => {
+      const nextFitZoom = getFitZoom();
+
+      if (nextFitZoom === null) return;
+
+      setFitZoom(nextFitZoom);
+      setZoom((currentZoom) =>
+        isPreviewExpanded
+          ? nextFitZoom
+          : Math.min(currentZoom, nextFitZoom),
+      );
+    };
+
+    const observer = new ResizeObserver(updateFit);
+    observer.observe(viewport);
+    updateFit();
+
+    return () => observer.disconnect();
+  }, [getFitZoom, isPreviewExpanded]);
+
+  useEffect(() => {
+    if (!isPreviewExpanded) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsPreviewExpanded(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isPreviewExpanded]);
 
   const handleUndo = useCallback(() => {
     undo();
@@ -1260,7 +1304,7 @@ export default function ImageCollageWorkspace() {
                 type="button"
                 className={styles.button}
                 onClick={() => changeZoom(zoom - 10)}
-                disabled={zoom <= 10}
+                disabled={zoom <= 1}
               >
                 −
               </button>
@@ -1273,7 +1317,7 @@ export default function ImageCollageWorkspace() {
                 type="button"
                 className={styles.button}
                 onClick={() => changeZoom(zoom + 10)}
-                disabled={zoom >= 200}
+                disabled={zoom >= fitZoom}
               >
                 +
               </button>
@@ -1309,7 +1353,13 @@ export default function ImageCollageWorkspace() {
           </div>
 
           <div className={styles.editor}>
-            <section className={styles.canvasPanel}>
+            <section
+              className={
+                isPreviewExpanded
+                  ? `${styles.canvasPanel} ${styles.canvasPanelExpanded}`
+                  : styles.canvasPanel
+              }
+            >
               <div className={styles.panelHeading}>
                 <strong>{t("imageCollage.canvas")}</strong>
                 <span className={styles.count}>
@@ -1326,6 +1376,15 @@ export default function ImageCollageWorkspace() {
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={handleImageDrop}
               >
+                <button
+                  type="button"
+                  className={styles.previewExpandButton}
+                  onClick={() => setIsPreviewExpanded(true)}
+                  aria-label={t("imageCollage.expandPreview")}
+                  title={t("imageCollage.expandPreview")}
+                >
+                  ↗
+                </button>
                 <div
                   className={styles.canvasWrapper}
                   style={{
@@ -1348,6 +1407,33 @@ export default function ImageCollageWorkspace() {
                   />
                 </div>
               </div>
+
+              {isPreviewExpanded && (
+                <div className={styles.previewExpandedToolbar}>
+                  <label className={styles.previewZoomControl}>
+                    <span>{t("imageCollage.previewZoom")}</span>
+                    <input
+                      type="range"
+                      min={1}
+                      max={fitZoom}
+                      step={1}
+                      value={Math.min(zoom, fitZoom)}
+                      onChange={(event) =>
+                        changeZoom(Number(event.target.value))
+                      }
+                    />
+                    <span className={styles.rangeValue}>{zoom}%</span>
+                  </label>
+
+                  <button
+                    type="button"
+                    className={styles.previewCloseButton}
+                    onClick={() => setIsPreviewExpanded(false)}
+                  >
+                    {t("common.close")}
+                  </button>
+                </div>
+              )}
 
               <div className={styles.imageStrip}>
                 <div className={styles.imageStripHeader}>

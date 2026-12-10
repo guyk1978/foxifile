@@ -1005,7 +1005,7 @@ export default function AddTextToImageWorkspace() {
         width="52"
         height="44"
         rx="5"
-        stroke="#FF713D"
+        stroke="#2563EB"
         strokeWidth="2.2"
       />
       <circle
@@ -1028,12 +1028,12 @@ export default function AddTextToImageWorkspace() {
         height="19"
         rx="3"
         fill="#25354D"
-        stroke="#FF9A73"
+        stroke="#2563EB"
         strokeWidth="1.5"
       />
       <path
         d="M35 29L41.5 19L48 29M37.5 25H45.5"
-        stroke="#FF713D"
+        stroke="#2563EB"
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"

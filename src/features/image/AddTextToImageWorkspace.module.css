@@ -82,8 +82,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255, 87, 34, 0.15);
-  color: #ff713d;
+  background: rgba(37, 99, 235, 0.15);
+  color: #2563EB;
   font-size: 15px;
   font-weight: 700;
 }
@@ -161,8 +161,8 @@
   height: 25px;
   padding: 0 7px;
   border-radius: 20px;
-  background: rgba(255, 113, 61, 0.13);
-  color: #ff713d;
+  background: rgba(37, 99, 235, 0.13);
+  color: #2563EB;
   font-size: 12px;
   font-weight: 700;
 }
@@ -191,8 +191,8 @@
 }
 
 .fileRowSelected {
-  border-color: rgba(255, 113, 61, 0.7);
-  background: rgba(255, 113, 61, 0.09);
+  border-color: rgba(37, 99, 235, 0.7);
+  background: rgba(37, 99, 235, 0.09);
 }
 
 .fileSelect {
@@ -256,14 +256,14 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #ff713d;
+  color: #2563EB;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
 
 .removeButton:hover:not(:disabled) {
-  background: rgba(255, 87, 34, 0.13);
+  background: rgba(37, 99, 235, 0.13);
 }
 
 .removeButton:disabled {
@@ -315,8 +315,8 @@
 }
 
 .secondaryButton:hover:not(:disabled) {
-  border-color: #ff713d;
-  background: rgba(255, 113, 61, 0.1);
+  border-color: #2563EB;
+  background: rgba(37, 99, 235, 0.1);
 }
 
 .secondaryButton:disabled {
@@ -325,7 +325,7 @@
 }
 
 .deleteButton {
-  color: #ff713d;
+  color: #2563EB;
 }
 
 .layerList {
@@ -368,8 +368,8 @@
 }
 
 .layerItemActive {
-  border-color: rgba(255, 113, 61, 0.7);
-  background: rgba(255, 113, 61, 0.1);
+  border-color: rgba(37, 99, 235, 0.7);
+  background: rgba(37, 99, 235, 0.1);
 }
 
 .layerItem:disabled {
@@ -441,15 +441,15 @@
 .field textarea:focus,
 .field select:focus,
 .field input:focus {
-  outline: 2px solid rgba(255, 113, 61, 0.35);
+  outline: 2px solid rgba(37, 99, 235, 0.35);
   outline-offset: 1px;
-  border-color: #ff713d;
+  border-color: #2563EB;
 }
 
 .field input[type="range"] {
   width: 100%;
   margin: 8px 0;
-  accent-color: #ff713d;
+  accent-color: #2563EB;
   cursor: pointer;
 }
 
@@ -486,7 +486,7 @@
 }
 
 .styleToggles input {
-  accent-color: #ff713d;
+  accent-color: #2563EB;
 }
 
 .previewColumn {
@@ -537,7 +537,7 @@
 
 .selection {
   position: absolute;
-  border: 1.5px dashed #ff713d;
+  border: 1.5px dashed #2563EB;
   pointer-events: none;
   transform-origin: center center;
 }
@@ -549,7 +549,7 @@
   padding: 0;
   border: 1px solid #ffffff;
   border-radius: 50%;
-  background: #ff713d;
+  background: #2563EB;
   pointer-events: auto;
   cursor: pointer;
 }
@@ -660,9 +660,9 @@
   min-height: 44px;
   margin: 0;
   padding: 0.75rem 1.5rem;
-  border: 1px solid #ff713d;
+  border: 1px solid #2563EB;
   border-radius: 8px;
-  background: #ff4d00;
+  background: #2563EB;
   color: #ffffff;
   font-size: 14px;
   font-weight: 650;
@@ -675,7 +675,7 @@
 }
 
 .exportButton:hover:not(:disabled) {
-  background: #e94700;
+  background: #1D4ED8;
 }
 
 .exportButton:active:not(:disabled) {
@@ -756,8 +756,8 @@
 }
 
 :global(html[data-theme="light"]) .fileRowSelected {
-  border-color: #ff713d;
-  background: #fff3ed;
+  border-color: #2563EB;
+  background: #F6F9FE;
 }
 
 :global(html[data-theme="light"]) .fileDetails small,
@@ -779,8 +779,8 @@
 }
 
 :global(html[data-theme="light"]) .layerItemActive {
-  border-color: #ff713d;
-  background: #fff3ed;
+  border-color: #2563EB;
+  background: #F6F9FE;
 }
 
 :global(html[data-theme="light"]) .field textarea,
