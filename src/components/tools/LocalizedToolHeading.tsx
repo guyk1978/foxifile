@@ -3,6 +3,7 @@
 
 import useLocalization from "@/features/localization/useLocalization";
 import type { ToolCategory } from "@/config/tools";
+import ToolIcon from "@/components/tools/ToolIcon";
 
 type LocalizedToolHeadingProps = {
   category: ToolCategory;
@@ -57,7 +58,9 @@ export default function LocalizedToolHeading({
   return (
     <div className="tool-heading">
       <p className="eyebrow">{categoryLabel}</p>
-      <h1>
+      <h1 className="ff-tool-title">
+        <ToolIcon slug={slug} size={34} className="ff-tool-title-icon" />
+        <span className="ff-tool-title-text">
         {isStickyNotes
           ? t("stickyNotes.title")
           : isAngleConverter
@@ -91,6 +94,7 @@ export default function LocalizedToolHeading({
                                   : isSpeedConverter
                                     ? t("speedConverter.title")
                             : localizedTitle}
+        </span>
       </h1>
       <p>
         {isStickyNotes

@@ -3,6 +3,7 @@
 
 import type { ToolDefinition } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolIcon from "@/components/tools/ToolIcon";
 
 type ToolGridProps = {
   items: ToolDefinition[];
@@ -11,7 +12,7 @@ type ToolGridProps = {
   maxItems?: number;
 };
 
-export default function ToolGrid({ items, maxItems }: ToolGridProps) {
+export default function ToolGrid({ items, showIcons = true, maxItems }: ToolGridProps) {
   const { t } = useLocalization();
   const allTools = Array.isArray(items) ? items : [];
   const tools =
@@ -31,7 +32,10 @@ export default function ToolGrid({ items, maxItems }: ToolGridProps) {
             href={`/tools/${tool.slug}`}
             key={tool.slug}
           >
-            {translatedName === nameKey ? tool.name : translatedName}
+            {showIcons && <ToolIcon slug={tool.slug} size={20} className="ff-tool-card-icon" />}
+            <span className="ff-tool-card-name">
+              {translatedName === nameKey ? tool.name : translatedName}
+            </span>
           </a>
         );
       })}

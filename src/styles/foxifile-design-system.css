@@ -6688,3 +6688,59 @@ html[data-theme="dark"] .ff-scroll-to-top {
     font-size: 13px;
   }
 }
+
+/* FOXIFILE TOOL ICONS */
+.ff-tool-card {
+  gap: 10px;
+}
+
+.ff-tool-card-icon {
+  display: block;
+  flex: 0 0 auto;
+  color: #2563EB;
+}
+
+.ff-tool-card-name {
+  min-width: 0;
+}
+
+.ff-tool-header .tool-heading h1.ff-tool-title,
+.tool-page-header .tool-heading h1.ff-tool-title,
+.ff-uploaded-toolbar .tool-heading h1.ff-tool-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ff-tool-title-icon {
+  display: block;
+  flex: 0 0 auto;
+  color: #2563EB;
+}
+
+.ff-tool-title-text {
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .ff-tool-card {
+    gap: 8px;
+  }
+
+  .ff-tool-card-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ff-tool-header .tool-heading h1.ff-tool-title,
+  .tool-page-header .tool-heading h1.ff-tool-title,
+  .ff-uploaded-toolbar .tool-heading h1.ff-tool-title {
+    gap: 9px;
+  }
+
+  .ff-tool-title-icon {
+    width: 28px;
+    height: 28px;
+  }
+}

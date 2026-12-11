@@ -1,0 +1,265 @@
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+  color: inherit;
+}
+
+.emptyState {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.uploadArea { width: 100%; }
+
+.fileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.fileInfo, .modeGroup, .freeControls, .pageSettings {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 12px;
+  background: var(--card-background, #fff);
+}
+
+.marginGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(90px, 1fr));
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.controlLabel, .rangeLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+
+.controlLabel input, .rangeLabel input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 7px;
+  background: var(--card-background, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.secondaryButton, .activeButton, .exportButton {
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 8px;
+  background: var(--card-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.activeButton {
+  color: #2563EB;
+  border-color: #2563EB;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.exportButton {
+  color: #fff;
+  background: #2563EB;
+  border-color: #2563EB;
+  font-weight: 600;
+}
+
+.exportButton:hover:not(:disabled) { background: #1D4ED8; }
+.secondaryButton:hover:not(:disabled) { background: rgba(37, 99, 235, 0.07); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.pageSettings {
+  justify-content: flex-start;
+  padding: 0.85rem 0;
+  margin-bottom: 0.5rem;
+  gap: 1.25rem;
+}
+
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rangeLabel { width: min(320px, 100%); }
+
+.previewHeading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.previewHeading span, .freeControls p, .pageSettings > span {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.canvasViewport {
+  width: 100%;
+  overflow: auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 12px;
+  background: #F4F7FB;
+  text-align: center;
+}
+
+.pageShell {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  line-height: 0;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.pdfCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.selectionLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.cropSelection {
+  fill: rgba(37, 99, 235, 0.12);
+  stroke: none;
+  cursor: move;
+  pointer-events: all;
+}
+
+.selectionBorder {
+  fill: none;
+  stroke: #2563EB;
+  stroke-width: 3;
+  stroke-dasharray: 9 5;
+}
+
+.resizeHandle {
+  fill: #2563EB;
+  stroke: #fff;
+  stroke-width: 3;
+  cursor: nwse-resize;
+  pointer-events: all;
+}
+
+.error {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  color: inherit;
+}
+
+.error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.status { text-align: center; }
+
+.relatedSection {
+  max-width: 1600px;
+  margin: 24px auto 0;
+  padding: 3rem 0 1.5rem;
+}
+
+:global(html[data-theme="dark"]) .workspace { color: #B8BEC8; }
+:global(html[data-theme="dark"]) .toolbar {
+  background: #22252A;
+  border-color: #3A3F46;
+}
+:global(html[data-theme="dark"]) .controlLabel input,
+:global(html[data-theme="dark"]) .rangeLabel input,
+:global(html[data-theme="dark"]) .secondaryButton {
+  background: #22252A;
+  border-color: #3A3F46;
+  color: #B8BEC8;
+  color-scheme: dark;
+}
+:global(html[data-theme="dark"]) .activeButton {
+  color: #60A5FA;
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(96, 165, 250, 0.45);
+}
+:global(html[data-theme="dark"]) .exportButton {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #fff;
+}
+:global(html[data-theme="dark"]) .canvasViewport {
+  background: #17191D;
+  border-color: #3A3F46;
+}
+:global(html[data-theme="dark"]) .pageShell { background: #fff; }
+:global(html[data-theme="dark"]) .error {
+  background: #22252A;
+  border-color: #3A3F46;
+}
+:global(html[data-theme="dark"]) .previewHeading span,
+:global(html[data-theme="dark"]) .freeControls p,
+:global(html[data-theme="dark"]) .pageSettings > span {
+  color: #B8BEC8;
+}
+
+@media (max-width: 700px) {
+  .workspace { padding: 1rem 0.65rem; }
+  .fileHeader { align-items: stretch; }
+  .fileHeader > button { width: 100%; }
+  .toolbar { align-items: stretch; }
+  .marginGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modeGroup { width: 100%; }
+  .modeGroup button { flex: 1; }
+  .pageSettings { align-items: flex-start; flex-direction: column; }
+  .rangeLabel { width: 100%; }
+  .canvasViewport { padding: 0.5rem; }
+  .relatedSection { padding-top: 2rem; }
+}

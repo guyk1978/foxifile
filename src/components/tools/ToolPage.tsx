@@ -43,6 +43,7 @@ import ImagesToPdfWorkspace from "@/features/pdf/ImagesToPdfWorkspace";
 import PdfToImagesWorkspace from "@/features/pdf/PdfToImagesWorkspace";
 import EditPdfWorkspace from "@/features/pdf/EditPdfWorkspace";
 import AnnotatePdfWorkspace from "@/features/pdf/AnnotatePdfWorkspace";
+import CropPdfWorkspace from "@/features/pdf/CropPdfWorkspace";
 import SignPdfWorkspace from "@/features/pdf/SignPdfWorkspace";
 import ProtectPdfWorkspace from "@/features/pdf/ProtectPdfWorkspace";
 import PdfProtectionLabWorkspace from "@/features/pdf-protection-lab/PdfProtectionLabWorkspace";
@@ -188,6 +189,12 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       pageClassName = "annotate-pdf-page";
       workbenchClassName = "annotate-pdf-workbench";
       workspace = <AnnotatePdfWorkspace />;
+      break;
+    case "crop-pdf":
+      headerPlacement = "workspace";
+      pageClassName = "crop-pdf-page";
+      workbenchClassName = "crop-pdf-workbench";
+      workspace = <CropPdfWorkspace />;
       break;
     case "merge-pdf":
       headerPlacement = "workspace";

@@ -131,6 +131,14 @@ export const tools: ToolDefinition[] = [
     description: "Add highlights, notes, and drawings to PDF documents."
   },
   {
+    slug: "crop-pdf",
+    name: "Crop PDF",
+    category: "pdf",
+    categories: ["PDF Tools", "Document Modification"],
+    tags: ["pdf", "crop", "trim", "margins", "pages"],
+    description: "Crop PDF page margins or select custom crop areas."
+  },
+  {
     slug: "sign-pdf",
     name: "Sign PDF",
     category: "pdf",

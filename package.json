@@ -20,6 +20,7 @@
         "heic-to": "^1.6.7",
         "html2pdf.js": "^0.14.0",
         "jszip": "^3.10.2",
+        "lucide-react": "^1.90.0",
         "next": "16.4.6",
         "onnxruntime-web": "1.29.0",
         "pdf-lib": "^1.17.1",
