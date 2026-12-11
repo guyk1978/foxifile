@@ -8,11 +8,16 @@ type ToolGridProps = {
   items: ToolDefinition[];
   showIcons?: boolean;
   carousel?: boolean;
+  maxItems?: number;
 };
 
-export default function ToolGrid({ items }: ToolGridProps) {
+export default function ToolGrid({ items, maxItems }: ToolGridProps) {
   const { t } = useLocalization();
-  const tools = Array.isArray(items) ? items : [];
+  const allTools = Array.isArray(items) ? items : [];
+  const tools =
+    typeof maxItems === "number"
+      ? allTools.slice(0, Math.max(0, Math.floor(maxItems)))
+      : allTools;
 
   return (
     <div className="ff-tool-grid" aria-label="Available tools">

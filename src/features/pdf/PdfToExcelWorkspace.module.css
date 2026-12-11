@@ -1,0 +1,248 @@
+.workspace {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+  color: var(--ff-text, #111111);
+}
+
+.uploadSection,
+.fileSection,
+.results {
+  width: 100%;
+  margin: 20px 0;
+}
+
+.fileSection {
+  padding: 16px;
+  border: 1px solid var(--ff-border, #e1e5eb);
+  border-radius: 10px;
+  background: var(--ff-surface, #ffffff);
+}
+
+.fileHeader,
+.resultsHeader,
+.previewHeader,
+.previewControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fileDetails {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.fileLabel {
+  color: var(--ff-muted, #666666);
+  font-size: 13px;
+}
+
+.fileName {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.primaryButton {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.secondaryButton {
+  color: var(--ff-text, #111111);
+  background: var(--ff-surface, #ffffff);
+  border-color: var(--ff-border, #e1e5eb);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: var(--ff-bg, #f4f7fb);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.status,
+.notice,
+.error,
+.limitation {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ff-border, #e1e5eb);
+  border-radius: 8px;
+  color: var(--ff-muted, #666666);
+  background: var(--ff-surface, #ffffff);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.error {
+  color: var(--ff-text, #111111);
+  border-color: var(--ff-border, #e1e5eb);
+}
+
+.results {
+  padding: 18px;
+  border: 1px solid var(--ff-border, #e1e5eb);
+  border-radius: 10px;
+  background: var(--ff-surface, #ffffff);
+}
+
+.resultsHeader h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.resultsHeader p {
+  margin: 0;
+  color: var(--ff-muted, #666666);
+  font-size: 14px;
+}
+
+.limitation {
+  margin: 18px 0;
+}
+
+.pageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.pageCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--ff-border, #e1e5eb);
+  border-radius: 8px;
+  color: var(--ff-text, #111111);
+  background: var(--ff-surface, #ffffff);
+  cursor: pointer;
+}
+
+.pageCard:hover {
+  border-color: #2563eb;
+}
+
+.pageCard img {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: contain;
+  background: var(--ff-bg, #f4f7fb);
+}
+
+.pageCard span {
+  font-size: 13px;
+}
+
+.previewOverlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 65%);
+}
+
+.previewDialog {
+  display: flex;
+  width: min(1100px, 100%);
+  max-height: 92vh;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--ff-border, #e1e5eb);
+  border-radius: 10px;
+  background: var(--ff-surface, #ffffff);
+}
+
+.previewHeader,
+.previewControls {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ff-border, #e1e5eb);
+}
+
+.previewControls {
+  justify-content: flex-start;
+  color: var(--ff-muted, #666666);
+  font-size: 13px;
+}
+
+.previewControls input {
+  width: min(260px, 45vw);
+  accent-color: #2563eb;
+}
+
+.previewViewport {
+  min-height: 200px;
+  overflow: auto;
+  padding: 18px;
+  text-align: center;
+  background: var(--ff-bg, #f4f7fb);
+}
+
+.previewViewport img {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--ff-border, #e1e5eb);
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .fileHeader,
+  .resultsHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .resultsHeader .primaryButton {
+    width: 100%;
+  }
+
+  .pageGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .previewOverlay {
+    padding: 8px;
+  }
+
+  .previewDialog {
+    max-height: 96vh;
+  }
+}

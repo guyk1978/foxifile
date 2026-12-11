@@ -37,7 +37,7 @@ export default function RelatedToolsSection({
 
       {beforeGrid}
 
-      <ToolGrid items={items} showIcons={showIcons} />
+      <ToolGrid items={items} showIcons={showIcons} maxItems={9} />
     </>
   );
 }

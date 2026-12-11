@@ -840,7 +840,7 @@ previewTaskRef.current = null;
           </h2>
         </div>
 
-        <ToolGrid items={relatedTools} showIcons />
+        <ToolGrid items={relatedTools} showIcons maxItems={9} />
       </section>
     </main>
   );

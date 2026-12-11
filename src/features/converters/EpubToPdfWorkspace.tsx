@@ -1152,6 +1152,7 @@ export default function EpubToPdfWorkspace() {
       textAlign: "center",
     }}
     titleStyle={{
+      marginTop: "0",
       fontSize: "1.75rem",
       fontWeight: 700,
       color: "inherit",

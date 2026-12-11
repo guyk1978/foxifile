@@ -56,14 +56,14 @@ export default function HomeToolSections() {
               </h2>
 
               <Link
-                className="ff-home-category-link"
+                className={`ff-home-category-link${items.length > 9 ? " ff-home-category-link--pulse" : ""}`}
                 href={getCategoryUrl(section.archiveCategory)}
               >
                 {t("home.showAllTools")}
               </Link>
             </div>
 
-            <ToolGrid items={items} />
+            <ToolGrid items={items} maxItems={9} />
           </section>
         );
       })}

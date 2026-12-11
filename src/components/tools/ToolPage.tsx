@@ -5,6 +5,7 @@ import M4aToMp3Workspace from "@/features/converters/M4aToMp3Workspace";
 import WavToMp3Workspace from "@/features/converters/WavToMp3Workspace";
 import FlacToMp3Workspace from "@/features/converters/FlacToMp3Workspace";
 import ExcelToCsvWorkspace from "@/features/converters/ExcelToCsvWorkspace";
+import ExcelToPdfWorkspace from "@/features/converters/ExcelToPdfWorkspace";
 import CsvToJsonWorkspace from "@/features/converters/CsvToJsonWorkspace";
 import EpubToPdfWorkspace from "@/features/converters/EpubToPdfWorkspace";
 import HtmlToPdfWorkspace from "@/features/converters/HtmlToPdfWorkspace";
@@ -34,7 +35,9 @@ import ExtractPdfPagesWorkspace from "@/features/pdf/ExtractPdfPagesWorkspace";
 import OrganizePdfWorkspace from "@/features/pdf/OrganizePdfWorkspace";
 import ComparePdfWorkspace from "@/features/pdf/ComparePdfWorkspace";
 import CompressPdfWorkspace from "@/features/pdf/CompressPdfWorkspace";
+import RepairPdfWorkspace from "@/features/pdf/RepairPdfWorkspace";
 import PdfToWordWorkspace from "@/features/pdf/PdfToWordWorkspace";
+import PdfToExcelWorkspace from "@/features/pdf/PdfToExcelWorkspace";
 import WordToPdfWorkspace from "@/features/pdf/WordToPdfWorkspace";
 import ImagesToPdfWorkspace from "@/features/pdf/ImagesToPdfWorkspace";
 import PdfToImagesWorkspace from "@/features/pdf/PdfToImagesWorkspace";
@@ -55,6 +58,7 @@ import JsonFormatterWorkspace from "@/features/productivity/json-formatter/JsonF
 import MarkdownEditorWorkspace from "@/features/productivity/markdown-editor/MarkdownEditorWorkspace";
 import RemoveDuplicateLinesWorkspace from "@/features/productivity/remove-duplicate-lines/RemoveDuplicateLinesWorkspace";
 import TextDiffCheckerWorkspace from "@/features/productivity/text-diff-checker/TextDiffCheckerWorkspace";
+import PasswordGeneratorWorkspace from "@/features/productivity/password-generator/PasswordGeneratorWorkspace";
 import WeightConverterWorkspace from "@/features/weight-converter/WeightConverterWorkspace";
 import LengthConverterWorkspace from "@/features/length-converter/LengthConverterWorkspace";
 import VolumeConverterWorkspace from "@/features/volume-converter/VolumeConverterWorkspace";
@@ -84,6 +88,11 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
   workspace = <LocalizedToolPlaceholder toolName={tool.name} accept={accept} />;
 
   switch (tool.slug) {
+    case "repair-pdf":
+      headerPlacement = "workspace";
+      pageClassName = "circle-crop-page";
+      workspace = <RepairPdfWorkspace />;
+      break;
     case "compress-pdf":
       headerPlacement = "workspace";
       pageClassName = "circle-crop-page";
@@ -95,6 +104,12 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       pageClassName = "pdf-to-word-page";
       workbenchClassName = "pdf-to-word-workbench";
       workspace = <PdfToWordWorkspace />;
+      break;
+    case "pdf-to-excel":
+      headerPlacement = "workspace";
+      pageClassName = "pdf-to-excel-page";
+      workbenchClassName = "pdf-to-excel-workbench";
+      workspace = <PdfToExcelWorkspace />;
       break;
 
     case "word-to-pdf":
@@ -320,6 +335,10 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       headerPlacement = "workspace";
       workspace = <ExcelToCsvWorkspace />;
       break;
+    case "excel-to-pdf":
+      headerPlacement = "workspace";
+      workspace = <ExcelToPdfWorkspace />;
+      break;
     case "csv-to-json":
       headerPlacement = "workspace";
       workspace = <CsvToJsonWorkspace />;
@@ -399,6 +418,9 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
     case "remove-duplicate-lines":
       headerPlacement = "workspace";
       workspace = <RemoveDuplicateLinesWorkspace />;
+      break;    case "password-generator":
+      headerPlacement = "workspace";
+      workspace = <PasswordGeneratorWorkspace />;
       break;
   }
 

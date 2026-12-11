@@ -6262,6 +6262,21 @@ html[data-theme="dark"] .ff-scroll-to-top {
   text-decoration: underline;
 }
 
+.ff-home-category-link--pulse {
+  animation: ff-home-link-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes ff-home-link-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-home-category-link--pulse {
+    animation: none;
+  }
+}
+
 @media (max-width: 560px) {
   .ff-home-tool-sections {
     gap: 22px;

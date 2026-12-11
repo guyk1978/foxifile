@@ -19,6 +19,14 @@ export const tools: ToolDefinition[] = [
     description: "Reduce PDF file size while preserving quality."
   },
   {
+    slug: "repair-pdf",
+    name: "Repair PDF",
+    category: "pdf",
+    categories: ["PDF Tools", "Document Repair", "Recovery"],
+    tags: ["pdf", "repair", "recover", "fix", "document"],
+    description: "Attempt to repair and rebuild damaged PDF files."
+  },
+  {
     slug: "merge-pdf",
     name: "Merge PDF",
     category: "pdf",
@@ -73,6 +81,14 @@ export const tools: ToolDefinition[] = [
     categories: ["PDF Tools", "Converters", "Office Documents"],
     tags: ["pdf", "word", "docx", "converter", "editable", "document"],
     description: "Convert PDF documents into editable Word files."
+  },
+  {
+    slug: "pdf-to-excel",
+    name: "PDF to Excel",
+    category: "pdf",
+    categories: ["PDF Tools", "Converters", "Office Documents"],
+    tags: ["pdf", "excel", "xlsx", "spreadsheet", "table", "converter"],
+    description: "Extract tables from PDF pages into an Excel workbook."
   },
   {
     slug: "word-to-pdf",
@@ -354,6 +370,14 @@ export const converterTools: ToolDefinition[] = [
     description: "Convert Excel spreadsheets into CSV files."
   },
   {
+    slug: "excel-to-pdf",
+    name: "Excel to PDF",
+    category: "converter",
+    categories: ["Converters", "Spreadsheets & Data", "Batch Processing"],
+    tags: ["excel", "pdf", "spreadsheet", "xlsx", "xls", "converter", "batch"],
+    description: "Convert Excel spreadsheets into PDF files."
+  },
+  {
     slug: "csv-to-json",
     name: "CSV to JSON",
     category: "converter",
@@ -563,7 +587,16 @@ export const productivityTools: ToolDefinition[] = [
     categories: ["Productivity Tools"],
     tags: ["markdown", "editor", "text", "formatting", "writing", "document", "productivity"],
     description: "Write, format, and preview Markdown in real time. Copy your Markdown or download it as a file.",
-  },];
+  },
+  {
+    slug: "password-generator",
+    name: "Password Generator",
+    category: "productivity",
+    categories: ["Productivity Tools", "Security", "Privacy"],
+    tags: ["password-generator", "password", "secure-password", "random-password", "security", "privacy", "productivity"],
+    description: "Generate strong, random passwords securely in your browser.",
+  },
+];
 export const pdfTools = tools.filter((tool) => tool.category === "pdf");
 export const imageTools = tools.filter((tool) => tool.category === "image");
 export const allTools = [...tools, ...converterTools, ...productivityTools];
