@@ -1,0 +1,350 @@
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+  color: inherit;
+}
+
+.emptyState {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.uploadArea {
+  width: 100%;
+}
+
+.fileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 12px;
+  background: var(--card-background, #ffffff);
+}
+
+.toolGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.toolButton {
+  min-width: 66px;
+  min-height: 58px;
+  padding: 0.4rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.toolButton > span {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.toolButton small {
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.toolButton:hover,
+.secondaryButton:hover {
+  background: rgba(37, 99, 235, 0.07);
+}
+
+.activeTool {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.09);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+
+.controlLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: inherit;
+}
+
+.controlLabel select {
+  min-height: 34px;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 7px;
+  background: var(--card-background, #ffffff);
+  color: inherit;
+}
+
+.colorOptions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.colorButton {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid rgba(128, 128, 128, 0.25);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.colorButton[aria-pressed="true"] {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.colorOptions input[type="color"] {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.secondaryButton,
+.exportButton {
+  min-height: 38px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 8px;
+  background: var(--card-background, #ffffff);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.secondaryButton:disabled,
+.exportButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.exportButton {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.exportButton:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.pageNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.canvasViewport {
+  width: 100%;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 12px;
+  background: var(--background-secondary, #f4f7fb);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.pageShell {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13);
+  touch-action: pan-x pan-y;
+}
+
+.pdfCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.annotationLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+}
+
+.drawingMode .annotationLayer {
+  cursor: crosshair;
+}
+
+.selectedAnnotation {
+  filter: drop-shadow(0 0 2px rgba(37, 99, 235, 0.8));
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid #d97757;
+  border-radius: 8px;
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.status {
+  text-align: center;
+  color: inherit;
+}
+
+.relatedSection {
+  width: 100%;
+  max-width: 1600px;
+  margin: 24px auto 0;
+  padding: 3rem 0 1.5rem;
+  box-sizing: border-box;
+}
+
+/* Annotate PDF dark theme */
+:global(html[data-theme="dark"]) .workspace {
+  color: #B8BEC8;
+}
+
+:global(html[data-theme="dark"]) .toolbar {
+  background: #22252A;
+  border-color: #3A3F46;
+}
+
+:global(html[data-theme="dark"]) .toolButton {
+  color: #B8BEC8;
+}
+
+:global(html[data-theme="dark"]) .toolButton:hover,
+:global(html[data-theme="dark"]) .secondaryButton:hover {
+  background: rgba(37, 99, 235, 0.16);
+}
+
+:global(html[data-theme="dark"]) .activeTool {
+  color: #60A5FA;
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(96, 165, 250, 0.45);
+}
+
+:global(html[data-theme="dark"]) .controlLabel select,
+:global(html[data-theme="dark"]) .secondaryButton {
+  background: #22252A;
+  border-color: #3A3F46;
+  color: #B8BEC8;
+  color-scheme: dark;
+}
+
+:global(html[data-theme="dark"]) .exportButton {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+:global(html[data-theme="dark"]) .exportButton:hover:not(:disabled) {
+  background: #1D4ED8;
+}
+
+:global(html[data-theme="dark"]) .canvasViewport {
+  background: #17191D;
+  border-color: #3A3F46;
+}
+
+/* Keep the PDF page itself white in both themes. */
+:global(html[data-theme="dark"]) .pageShell {
+  background: #FFFFFF;
+}
+
+:global(html[data-theme="dark"]) .error {
+  border-color: #3A3F46;
+  background: #22252A;
+  color: #B8BEC8;
+}
+
+:global(html[data-theme="dark"]) .status {
+  color: #B8BEC8;
+}
+@media (max-width: 700px) {
+  .workspace {
+    padding: 1rem 0.65rem;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolGroup {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .toolButton {
+    min-width: 57px;
+    min-height: 54px;
+  }
+
+  .canvasViewport {
+    padding: 0.5rem;
+  }
+
+  .pageNavigation {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .relatedSection {
+    padding-top: 2rem;
+  }
+}

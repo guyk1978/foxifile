@@ -123,6 +123,14 @@ export const tools: ToolDefinition[] = [
     description: "Make changes to PDF documents."
   },
   {
+    slug: "annotate-pdf",
+    name: "Annotate PDF",
+    category: "pdf",
+    categories: ["PDF Tools", "Document Modification"],
+    tags: ["pdf", "annotate", "annotation", "highlight", "notes", "draw"],
+    description: "Add highlights, notes, and drawings to PDF documents."
+  },
+  {
     slug: "sign-pdf",
     name: "Sign PDF",
     category: "pdf",

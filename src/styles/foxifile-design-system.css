@@ -6636,3 +6636,55 @@ html[data-theme="dark"] .ff-scroll-to-top {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+/* CATEGORY TOOL SORT CONTROL */
+.ff-category-tools-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ff-category-tools-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ff-category-sort-button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin: 0 0 14px;
+  padding: 8px 13px;
+  border: 1px solid var(--ff-border);
+  border-radius: 4px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.ff-category-sort-button:hover {
+  border-color: #2563EB;
+}
+
+.ff-category-sort-button:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .ff-category-tools-header {
+    gap: 10px;
+  }
+
+  .ff-category-sort-button {
+    max-width: 48%;
+    white-space: normal;
+    font-size: 13px;
+  }
+}

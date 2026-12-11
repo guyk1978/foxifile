@@ -1,7 +1,7 @@
 
 import { notFound } from "next/navigation";
 import { allTools, slugifyUrlSegment } from "@/config/tools";
-import ToolGrid from "@/components/home/ToolGrid";
+import CategoryToolGrid from "@/components/home/CategoryToolGrid";
 import LocalizedTaxonomyArchiveHeading from "@/components/tools/LocalizedTaxonomyArchiveHeading";
 
 export function generateStaticParams() {
@@ -47,12 +47,10 @@ export default async function CategoryPage({
         aria-labelledby="taxonomy-archive-title"
         aria-describedby="taxonomy-archive-description"
       >
-        <LocalizedTaxonomyArchiveHeading
-          type="category"
-          value={categoryName}
+        <CategoryToolGrid
+          items={categoryTools}
+          categoryName={categoryName}
         />
-
-        <ToolGrid items={categoryTools} />
       </section>
     </main>
   );

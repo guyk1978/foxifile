@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { allTools, getTagUrl } from "@/config/tools";
+import { allTools, getCategoryUrl, getTagUrl } from "@/config/tools";
 import { translateTag } from "@/features/localization/tool-taxonomy";
 import LanguageSelector from "@/features/localization/LanguageSelector";
 import useLocalization from "@/features/localization/useLocalization";
@@ -25,9 +25,9 @@ export default function Header() {
   );
 
   const activeCategory =
-    pathname === "/pdf-tools"
+    pathname === getCategoryUrl("PDF Tools")
       ? "header.pdfTools"
-      : pathname === "/image-tools"
+      : pathname === getCategoryUrl("Image Tools")
         ? "header.imageTools"
         : pathname === "/converters"
           ? "header.converters"
@@ -179,7 +179,7 @@ export default function Header() {
           {categoriesOpen && (
             <div className="categories-dropdown">
               <a
-                href="/pdf-tools"
+                href={getCategoryUrl("PDF Tools")}
                 onClick={() => {
                   setCategoriesOpen(false);
                   setTagsOpen(false);
@@ -191,7 +191,7 @@ export default function Header() {
               </a>
 
               <a
-                href="/image-tools"
+                href={getCategoryUrl("Image Tools")}
                 onClick={() => {
                   setCategoriesOpen(false);
                   setTagsOpen(false);

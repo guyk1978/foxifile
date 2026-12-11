@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { allTools } from "@/config/tools";
+import { allTools, getCategoryUrl } from "@/config/tools";
 
 export const dynamic = "force-static";
 
@@ -13,12 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${baseUrl}/pdf-tools`,
+      url: `${baseUrl}${getCategoryUrl("PDF Tools")}`,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/image-tools`,
+      url: `${baseUrl}${getCategoryUrl("Image Tools")}`,
       changeFrequency: "weekly",
       priority: 0.9,
     },

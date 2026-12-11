@@ -42,6 +42,7 @@ import WordToPdfWorkspace from "@/features/pdf/WordToPdfWorkspace";
 import ImagesToPdfWorkspace from "@/features/pdf/ImagesToPdfWorkspace";
 import PdfToImagesWorkspace from "@/features/pdf/PdfToImagesWorkspace";
 import EditPdfWorkspace from "@/features/pdf/EditPdfWorkspace";
+import AnnotatePdfWorkspace from "@/features/pdf/AnnotatePdfWorkspace";
 import SignPdfWorkspace from "@/features/pdf/SignPdfWorkspace";
 import ProtectPdfWorkspace from "@/features/pdf/ProtectPdfWorkspace";
 import PdfProtectionLabWorkspace from "@/features/pdf-protection-lab/PdfProtectionLabWorkspace";
@@ -182,6 +183,12 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       workspace = <EditPdfWorkspace />;
       break;
 
+    case "annotate-pdf":
+      headerPlacement = "workspace";
+      pageClassName = "annotate-pdf-page";
+      workbenchClassName = "annotate-pdf-workbench";
+      workspace = <AnnotatePdfWorkspace />;
+      break;
     case "merge-pdf":
       headerPlacement = "workspace";
       pageClassName = "merge-pdf-page";

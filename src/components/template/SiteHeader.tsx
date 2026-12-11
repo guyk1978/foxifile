@@ -27,8 +27,8 @@ function getServerThemeSnapshot(): "light" | "dark" | null {
 }
 
 const categories = [
-  { key: "header.pdfTools", href: "/pdf-tools" },
-  { key: "header.imageTools", href: "/image-tools" },
+  { key: "header.pdfTools", href: getCategoryUrl("PDF Tools") },
+  { key: "header.imageTools", href: getCategoryUrl("Image Tools") },
   { key: "header.converters", href: "/converters" },
   {
     key: "header.productivityTools",
