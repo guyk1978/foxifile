@@ -44,6 +44,8 @@ import PdfToImagesWorkspace from "@/features/pdf/PdfToImagesWorkspace";
 import EditPdfWorkspace from "@/features/pdf/EditPdfWorkspace";
 import AnnotatePdfWorkspace from "@/features/pdf/AnnotatePdfWorkspace";
 import CropPdfWorkspace from "@/features/pdf/CropPdfWorkspace";
+import FlattenPdfWorkspace from "@/features/pdf/FlattenPdfWorkspace";
+import RemoveBlankPagesWorkspace from "@/features/pdf/RemoveBlankPagesWorkspace";
 import SignPdfWorkspace from "@/features/pdf/SignPdfWorkspace";
 import ProtectPdfWorkspace from "@/features/pdf/ProtectPdfWorkspace";
 import PdfProtectionLabWorkspace from "@/features/pdf-protection-lab/PdfProtectionLabWorkspace";
@@ -189,6 +191,18 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       pageClassName = "annotate-pdf-page";
       workbenchClassName = "annotate-pdf-workbench";
       workspace = <AnnotatePdfWorkspace />;
+      break;
+    case "flatten-pdf":
+      headerPlacement = "workspace";
+      pageClassName = "flatten-pdf-page";
+      workbenchClassName = "flatten-pdf-workbench";
+      workspace = <FlattenPdfWorkspace />;
+      break;
+    case "remove-blank-pages":
+      headerPlacement = "workspace";
+      pageClassName = "remove-blank-pages-page";
+      workbenchClassName = "remove-blank-pages-workbench";
+      workspace = <RemoveBlankPagesWorkspace />;
       break;
     case "crop-pdf":
       headerPlacement = "workspace";

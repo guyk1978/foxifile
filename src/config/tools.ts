@@ -131,6 +131,22 @@ export const tools: ToolDefinition[] = [
     description: "Add highlights, notes, and drawings to PDF documents."
   },
   {
+    slug: "flatten-pdf",
+    name: "Flatten PDF",
+    category: "pdf",
+    categories: ["PDF Tools", "Document Modification"],
+    tags: ["pdf", "flatten", "form fields", "rasterize", "annotations"],
+    description: "Flatten PDF form fields or rasterize all visible page content."
+  },
+  {
+    slug: "remove-blank-pages",
+    name: "Remove Blank Pages",
+    category: "pdf",
+    categories: ["PDF Tools", "Document Modification"],
+    tags: ["pdf", "remove blank pages", "blank pages", "clean", "pages"],
+    description: "Detect and remove blank pages from PDF documents."
+  },
+  {
     slug: "crop-pdf",
     name: "Crop PDF",
     category: "pdf",

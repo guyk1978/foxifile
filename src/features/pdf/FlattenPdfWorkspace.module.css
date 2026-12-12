@@ -1,0 +1,175 @@
+.workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem 1rem;
+  color: inherit;
+}
+
+.emptyState {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.uploadArea { width: 100%; }
+
+.fileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.fileInfo,
+.modeGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 12px;
+  background: var(--card-background, #fff);
+}
+
+.secondaryButton,
+.activeButton,
+.exportButton {
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 8px;
+  background: var(--card-background, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.activeButton {
+  color: #2563EB;
+  border-color: #2563EB;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.exportButton {
+  color: #fff;
+  background: #2563EB;
+  border-color: #2563EB;
+  font-weight: 600;
+}
+
+.exportButton:hover:not(:disabled) { background: #1D4ED8; }
+.secondaryButton:hover:not(:disabled) { background: rgba(37, 99, 235, 0.07); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.description,
+.warning {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.warning {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.qualityControl {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+
+.qualityControl select {
+  min-height: 40px;
+  min-width: 180px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 7px;
+  background: var(--card-background, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.status {
+  text-align: center;
+  margin: 1rem 0;
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-color, #d8dee8);
+  border-radius: 8px;
+  background: var(--card-background, #fff);
+}
+
+.error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.relatedSection {
+  max-width: 1600px;
+  margin: 24px auto 0;
+  padding: 3rem 0 1.5rem;
+}
+
+:global(html[data-theme="dark"]) .workspace { color: #B8BEC8; }
+
+:global(html[data-theme="dark"]) .options,
+:global(html[data-theme="dark"]) .qualityControl select,
+:global(html[data-theme="dark"]) .secondaryButton {
+  background: #22252A;
+  border-color: #3A3F46;
+  color: #B8BEC8;
+  color-scheme: dark;
+}
+
+:global(html[data-theme="dark"]) .activeButton {
+  color: #60A5FA;
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(96, 165, 250, 0.45);
+}
+
+:global(html[data-theme="dark"]) .exportButton {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #fff;
+}
+
+:global(html[data-theme="dark"]) .warning,
+:global(html[data-theme="dark"]) .error {
+  background: #22252A;
+  border-color: #3A3F46;
+}
+
+@media (max-width: 700px) {
+  .workspace { padding: 1rem 0.65rem; }
+  .fileHeader { align-items: stretch; }
+  .fileHeader > button { width: 100%; }
+  .modeGroup { width: 100%; }
+  .modeGroup button { flex: 1; }
+  .qualityControl { align-items: flex-start; flex-direction: column; }
+  .qualityControl select { width: 100%; }
+  .relatedSection { padding-top: 2rem; }
+}

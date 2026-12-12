@@ -89,6 +89,8 @@ const toolIcons: Record<string, LucideIcon> = {
   "remove-background": ImagePlus,
   "crop-image": Crop,
   "crop-pdf": Crop,
+  "flatten-pdf": Layers,
+  "remove-blank-pages": FileMinus,
   "heic-to-jpg": FileImage,
   "image-upscaler": WandSparkles,
   "circle-crop": Circle,
