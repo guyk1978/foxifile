@@ -10,6 +10,7 @@ import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 
 type ItemStatus = "pending" | "processing" | "done" | "error";
@@ -116,6 +117,7 @@ export default function WordToPdfWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const relatedTools = getRelatedTools("word-to-pdf", "pdf", 12);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { t } = useLocalization();
 
   useEffect(() => {
     setHasFiles(items.length > 0);
@@ -504,7 +506,7 @@ export default function WordToPdfWorkspace() {
                       disabled={busy || zipBusy}
                       style={{ background: "transparent", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "12px", padding: "2px 4px" }}
                     >
-                      Remove
+                      {t("common.delete")}
                     </button>
                   </div>
 
@@ -569,7 +571,7 @@ export default function WordToPdfWorkspace() {
                         disabled={busy || zipBusy}
                         style={{ width: "100%", padding: "8px", background: "#ff5722", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "12px" }}
                       >
-                        Download PDF
+                        {t("common.downloadPdf")}
                       </button>
                     ) : (
                       <button

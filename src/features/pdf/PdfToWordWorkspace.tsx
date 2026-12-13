@@ -9,6 +9,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 const DOCX_MIME =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -195,6 +196,7 @@ function createWordItem(file: File, id: number): WordItem {
 }
 
 export default function PdfToWordWorkspace() {
+  const { t } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(1);
   const processingRef = useRef(false);
@@ -429,7 +431,11 @@ export default function PdfToWordWorkspace() {
   
 return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
-    <section className="tool-workspace pdf-to-word-workspace" aria-label="PDF to Word workspace" style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}>
+    <section
+      className="tool-workspace pdf-to-word-workspace"
+      aria-label={t("pdfToWord.workspaceLabel")}
+      style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
+    >
       {items.length === 0 ? (
         <div className="pdf-to-word-empty-state">
           <div className="tool-page-header">{header}</div>
@@ -439,9 +445,9 @@ return (
             multiple
             accept=".pdf,application/pdf"
             emptyState
-            instructionText="Drag and drop your PDF files here"
-            triggerLabel="Upload PDF files"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("pdfToWord.dropInstruction")}
+            triggerLabel={t("pdfToWord.uploadFiles")}
+            helperText={t("pdfToWord.privacyNotice")}
             onChange={(event) => {
               if (event.currentTarget.files) addFiles(event.currentTarget.files);
               event.currentTarget.value = "";
@@ -474,18 +480,45 @@ return (
       )}
 
       {uploadError && (
-        <p className="pdf-error" role="alert" style={{ color: "#ef4444", textAlign: "center", marginTop: "12px" }}>
+        <p
+          className="pdf-error"
+          role="alert"
+          style={{ color: "#ef4444", textAlign: "center", marginTop: "12px" }}
+        >
           {uploadError}
         </p>
       )}
 
       {items.length > 0 && (
         <div style={{ marginTop: "24px" }}>
-          <div className="pdf-to-word-toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", background: "var(--card-bg, rgba(255,255,255,0.02))", border: "1px solid var(--border-color, rgba(125,125,125,0.2))", borderRadius: "12px", padding: "16px" }}>
-            <div className="pdf-to-word-count" aria-live="polite" style={{ display: "flex", gap: "12px", fontSize: "14px", color: "var(--text-primary, inherit)" }}>
-              <strong>{items.length}</strong> PDF file(s)
-              <span>{completedCount} converted</span>
-              {failedCount > 0 && <span>{failedCount} failed</span>}
+          <div
+            className="pdf-to-word-toolbar"
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "16px",
+              background: "var(--card-bg, rgba(255,255,255,0.02))",
+              border: "1px solid var(--border-color, rgba(125,125,125,0.2))",
+              borderRadius: "12px",
+              padding: "16px"
+            }}
+          >
+            <div
+              className="pdf-to-word-count"
+              aria-live="polite"
+              style={{
+                display: "flex",
+                gap: "12px",
+                fontSize: "14px",
+                color: "var(--text-primary, inherit)"
+              }}
+            >
+              <strong>{items.length}</strong> {t("pdfToWord.pdfFiles")}
+              <span>{t("pdfToWord.convertedCount", { count: completedCount })}</span>
+              {failedCount > 0 && (
+                <span>{t("pdfToWord.failedCount", { count: failedCount })}</span>
+              )}
             </div>
 
             <div className="pdf-to-word-toolbar-actions" style={{ display: "flex", gap: "10px" }}>
@@ -494,9 +527,17 @@ return (
                 className="pdf-to-word-secondary-button"
                 onClick={() => void convertAll()}
                 disabled={busy || zipBusy || !hasConvertibleFiles}
-                style={{ padding: "8px 16px", background: "#ff5722", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" }}
+                style={{
+                  padding: "8px 16px",
+                  background: "#ff5722",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "6px",
+                  cursor: "pointer",
+                  fontWeight: "bold"
+                }}
               >
-                {busy ? "Converting..." : "Convert All"}
+                {busy ? t("pdfToWord.converting") : t("pdfToWord.convertAll")}
               </button>
 
               <button
@@ -504,9 +545,17 @@ return (
                 className="pdf-to-word-secondary-button"
                 onClick={() => void downloadAllZip()}
                 disabled={busy || zipBusy || !hasZipFiles}
-                style={{ padding: "8px 16px", background: "var(--button-bg, rgba(125,125,125,0.2))", border: "none", color: "var(--text-primary, inherit)", borderRadius: "6px", cursor: "pointer", fontWeight: "600" }}
+                style={{
+                  padding: "8px 16px",
+                  background: "var(--button-bg, rgba(125,125,125,0.2))",
+                  border: "none",
+                  color: "var(--text-primary, inherit)",
+                  borderRadius: "6px",
+                  cursor: "pointer",
+                  fontWeight: "600"
+                }}
               >
-                {zipBusy ? "Preparing ZIP..." : "Download All (ZIP)"}
+                {zipBusy ? t("pdfToWord.preparingZip") : t("pdfToWord.downloadAllZip")}
               </button>
             </div>
           </div>
@@ -540,16 +589,67 @@ return (
                 }}
               >
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  <div className="pdf-to-word-item-top" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
-                    <div className="pdf-to-word-item-file" style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: "0", flex: 1 }}>
-                      <span className="pdf-to-word-file-mark" aria-hidden="true" style={{ padding: "4px 8px", background: "rgba(255, 87, 34, 0.15)", color: "#ff5722", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", flexShrink: 0 }}>
+                  <div
+                    className="pdf-to-word-item-top"
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      gap: "8px"
+                    }}
+                  >
+                    <div
+                      className="pdf-to-word-item-file"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        minWidth: "0",
+                        flex: 1
+                      }}
+                    >
+                      <span
+                        className="pdf-to-word-file-mark"
+                        aria-hidden="true"
+                        style={{
+                          padding: "4px 8px",
+                          background: "rgba(255, 87, 34, 0.15)",
+                          color: "#ff5722",
+                          borderRadius: "4px",
+                          fontSize: "11px",
+                          fontWeight: "bold",
+                          flexShrink: 0
+                        }}
+                      >
                         PDF
                       </span>
-                      <div className="pdf-to-word-item-details" style={{ minWidth: "0", display: "flex", flexDirection: "column" }}>
-                        <strong className="pdf-to-word-item-name" style={{ fontSize: "13px", fontWeight: "500", color: "var(--text-primary, inherit)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+
+                      <div
+                        className="pdf-to-word-item-details"
+                        style={{
+                          minWidth: "0",
+                          display: "flex",
+                          flexDirection: "column"
+                        }}
+                      >
+                        <strong
+                          className="pdf-to-word-item-name"
+                          style={{
+                            fontSize: "13px",
+                            fontWeight: "500",
+                            color: "var(--text-primary, inherit)",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis"
+                          }}
+                        >
                           <UploadedFileName value={item.file.name} focusable={false} />
                         </strong>
-                        <span className="pdf-to-word-item-size" style={{ fontSize: "12px", opacity: 0.7 }}>
+
+                        <span
+                          className="pdf-to-word-item-size"
+                          style={{ fontSize: "12px", opacity: 0.7 }}
+                        >
                           {(item.file.size / (1024 * 1024)).toFixed(2)} MB
                         </span>
                       </div>
@@ -560,18 +660,32 @@ return (
                       className="pdf-to-word-remove-button"
                       onClick={() => removeItem(item.id)}
                       disabled={busy || zipBusy}
-                      aria-label={`Remove ${item.file.name}`}
-                      style={{ background: "transparent", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "12px", padding: "2px 4px" }}
+                      aria-label={`${t("pdfToWord.removeFile")} ${item.file.name}`}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        color: "#ef4444",
+                        cursor: "pointer",
+                        fontSize: "12px",
+                        padding: "2px 4px"
+                      }}
                     >
-                      Remove
+                      {t("pdfToWord.removeFile")}
                     </button>
                   </div>
 
                   {item.passwordRequired && (
-                    <div className="pdf-to-word-password" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                      <label htmlFor={`pdf-to-word-password-${item.id}`} style={{ fontSize: "12px", opacity: 0.8 }}>
-                        PDF password
+                    <div
+                      className="pdf-to-word-password"
+                      style={{ display: "flex", flexDirection: "column", gap: "4px" }}
+                    >
+                      <label
+                        htmlFor={`pdf-to-word-password-${item.id}`}
+                        style={{ fontSize: "12px", opacity: 0.8 }}
+                      >
+                        {t("pdfToWord.pdfPassword")}
                       </label>
+
                       <input
                         id={`pdf-to-word-password-${item.id}`}
                         type="password"
@@ -583,26 +697,64 @@ return (
                         }
                         autoComplete="off"
                         disabled={busy || zipBusy}
-                        style={{ padding: "6px 8px", borderRadius: "6px", background: "var(--card-bg, transparent)", border: "1px solid var(--border-color, rgba(125,125,125,0.3))", color: "inherit", fontSize: "13px" }}
+                        style={{
+                          padding: "6px 8px",
+                          borderRadius: "6px",
+                          background: "var(--card-bg, transparent)",
+                          border: "1px solid var(--border-color, rgba(125,125,125,0.3))",
+                          color: "inherit",
+                          fontSize: "13px"
+                        }}
                       />
                     </div>
                   )}
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px", borderTop: "1px solid var(--border-color, rgba(125,125,125,0.15))", paddingTop: "10px" }}>
-                  <div className="pdf-to-word-item-bottom" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                    <div className="pdf-to-word-item-status" aria-live="polite" style={{ fontSize: "12px" }}>
-                      {item.status === "pending" && <span style={{ opacity: 0.7 }}>Ready to convert</span>}
-                      {item.status === "processing" && (
-                        <span style={{ color: "#ff5722" }}>{item.progress || "Converting..."}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                    borderTop: "1px solid var(--border-color, rgba(125,125,125,0.15))",
+                    paddingTop: "10px"
+                  }}
+                >
+                  <div
+                    className="pdf-to-word-item-bottom"
+                    style={{ display: "flex", flexDirection: "column", gap: "6px" }}
+                  >
+                    <div
+                      className="pdf-to-word-item-status"
+                      aria-live="polite"
+                      style={{ fontSize: "12px" }}
+                    >
+                      {item.status === "pending" && (
+                        <span style={{ opacity: 0.7 }}>
+                          {t("pdfToWord.readyToConvert")}
+                        </span>
                       )}
+
+                      {item.status === "processing" && (
+                        <span style={{ color: "#ff5722" }}>
+                          {item.progress || t("pdfToWord.converting")}
+                        </span>
+                      )}
+
                       {item.status === "done" && (
-                        <span className="pdf-to-word-item-success" style={{ color: "#10b981" }}>
+                        <span
+                          className="pdf-to-word-item-success"
+                          style={{ color: "#10b981" }}
+                        >
                           {item.message}
                         </span>
                       )}
+
                       {item.status === "error" && (
-                        <span className="pdf-to-word-item-error" role="alert" style={{ color: "#ef4444" }}>
+                        <span
+                          className="pdf-to-word-item-error"
+                          role="alert"
+                          style={{ color: "#ef4444" }}
+                        >
                           {item.error}
                         </span>
                       )}
@@ -616,9 +768,19 @@ return (
                           downloadBlob(item.output!, item.outputName)
                         }
                         disabled={busy || zipBusy}
-                        style={{ width: "100%", padding: "8px", background: "#ff5722", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "12px" }}
+                        style={{
+                          width: "100%",
+                          padding: "8px",
+                          background: "#ff5722",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "6px",
+                          cursor: "pointer",
+                          fontWeight: "bold",
+                          fontSize: "12px"
+                        }}
                       >
-                        Download Word
+                        {t("pdfToWord.downloadWord")}
                       </button>
                     ) : (
                       <button
@@ -631,13 +793,23 @@ return (
                           item.status === "processing" ||
                           (item.passwordRequired && !item.password)
                         }
-                        style={{ width: "100%", padding: "8px", background: "#ff5722", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "12px" }}
+                        style={{
+                          width: "100%",
+                          padding: "8px",
+                          background: "#ff5722",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "6px",
+                          cursor: "pointer",
+                          fontWeight: "bold",
+                          fontSize: "12px"
+                        }}
                       >
                         {item.status === "processing"
-                          ? "Converting..."
+                          ? t("pdfToWord.converting")
                           : item.status === "error"
-                            ? "Try Again"
-                            : "Convert to Word"}
+                            ? t("pdfToWord.tryAgain")
+                            : t("pdfToWord.convertToWord")}
                       </button>
                     )}
                   </div>
@@ -647,21 +819,40 @@ return (
                       item.losses.degraded +
                       item.losses.substituted >
                       0 && (
-                      <div className="pdf-to-word-losses" role="status" style={{ fontSize: "11px", opacity: 0.8, display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <strong>Conversion notes:</strong>
+                      <div
+                        className="pdf-to-word-losses"
+                        role="status"
+                        style={{
+                          fontSize: "11px",
+                          opacity: 0.8,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "2px"
+                        }}
+                      >
+                        <strong>{t("pdfToWord.conversionNotes")}</strong>
+
                         {item.losses.dropped > 0 && (
                           <span>
-                            Some content could not be included ({item.losses.dropped} item(s)).
+                            {t("pdfToWord.contentDropped", {
+                              count: item.losses.dropped
+                            })}
                           </span>
                         )}
+
                         {item.losses.degraded > 0 && (
                           <span>
-                            Some content may look different ({item.losses.degraded} item(s)).
+                            {t("pdfToWord.contentDegraded", {
+                              count: item.losses.degraded
+                            })}
                           </span>
                         )}
+
                         {item.losses.substituted > 0 && (
                           <span>
-                            Some fonts or elements were substituted ({item.losses.substituted} item(s)).
+                            {t("pdfToWord.contentSubstituted", {
+                              count: item.losses.substituted
+                            })}
                           </span>
                         )}
                       </div>
@@ -674,16 +865,18 @@ return (
       )}
 
       {batchProgress && (
-        <p className="pdf-to-word-batch-status" role="status" style={{ textAlign: "center", marginTop: "16px", fontSize: "14px" }}>
+        <p
+          className="pdf-to-word-batch-status"
+          role="status"
+          style={{ textAlign: "center", marginTop: "16px", fontSize: "14px" }}
+        >
           {batchProgress}
         </p>
       )}
     </section>
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-
-  <RelatedToolsSection items={relatedTools} />
-
+    <RelatedToolsSection items={relatedTools} />
   </main>
 );
 

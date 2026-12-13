@@ -9,6 +9,7 @@ import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 
 function downloadPdf(bytes: Uint8Array, filename: string) {
@@ -29,7 +30,7 @@ function fileKey(file: File) {
   return `${file.name}-${file.size}-${file.lastModified}-${file.type}`;
 }
 
-function validateImages(files: File[]) {
+function validateImages(files: File[], unsupportedPrefix: string) {
   const unsupported = files.filter((file) => {
     const name = file.name.toLowerCase();
     return !(
@@ -43,14 +44,13 @@ function validateImages(files: File[]) {
 
   if (unsupported.length > 0) {
     throw new Error(
-      "Please select JPEG or PNG images only. Unsupported: " +
-        unsupported.map((file) => file.name).join(", "),
+      unsupportedPrefix + unsupported.map((file) => file.name).join(", "),
     );
   }
 }
 
-async function createBrandedPdf(files: File[]) {
-  validateImages(files);
+async function createBrandedPdf(files: File[], unsupportedPrefix: string) {
+  validateImages(files, unsupportedPrefix);
 
   const pdf = await PDFDocument.create();
   const pageWidth = 595.28;
@@ -104,6 +104,7 @@ export default function ImagesToPdfWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const relatedTools = getRelatedTools("images-to-pdf", "pdf", 12);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { t } = useLocalization();
 
   useEffect(() => {
     setHasFiles(files.length > 0);
@@ -210,19 +211,19 @@ export default function ImagesToPdfWorkspace() {
     setMessage("");
 
     try {
-      const brandedBytes = await createBrandedPdf(files);
+      const brandedBytes = await createBrandedPdf(files, t("imagesToPdf.unsupported"));
       const outputName =
         files.length === 1
           ? pdfFilename(files[0])
           : "images.pdf";
 
       downloadPdf(brandedBytes, outputName);
-      setMessage(`PDF created successfully with ${files.length} page(s).`);
+      setMessage(t("imagesToPdf.success"));
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The images could not be converted to PDF.",
+          : t("imagesToPdf.failure"),
       );
     } finally {
       setProcessing(null);
@@ -237,14 +238,14 @@ export default function ImagesToPdfWorkspace() {
     setMessage("");
 
     try {
-      const brandedBytes = await createBrandedPdf([file]);
+      const brandedBytes = await createBrandedPdf([file], t("imagesToPdf.unsupported"));
       downloadPdf(brandedBytes, pdfFilename(file));
-      setMessage(`PDF created successfully for ${file.name}.`);
+      setMessage(t("imagesToPdf.successFor") + " " + file.name);
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : `Could not convert ${file.name} to PDF.`,
+          : t("imagesToPdf.failureFor") + " " + file.name + " to PDF.",
       );
     } finally {
       setProcessing(null);
@@ -253,7 +254,7 @@ export default function ImagesToPdfWorkspace() {
 
   return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
-    <section className="tool-workspace images-to-pdf-workspace" aria-label="Images to PDF workspace" style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}>
+    <section className="tool-workspace images-to-pdf-workspace" aria-label={t("imagesToPdf.workspace")} style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}>
       {files.length === 0 ? (
         <div className="images-to-pdf-empty-state">
           <div className="tool-page-header">{header}</div>
@@ -262,9 +263,9 @@ export default function ImagesToPdfWorkspace() {
             multiple
             accept="image/jpeg,image/png,.jpg,.jpeg,.png"
             emptyState
-            instructionText="Drag and drop your images here"
-            triggerLabel="Upload images"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("imagesToPdf.instruction")}
+            triggerLabel={t("upload.uploadImages")}
+            helperText={t("imagesToPdf.helper")}
             wrapperClassName="images-to-pdf-upload-area clean-upload-area"
             onChange={(event) => {
               const selectedFiles = Array.from(event.currentTarget.files ?? []);
@@ -302,7 +303,7 @@ export default function ImagesToPdfWorkspace() {
       {files.length > 0 && (
         <div
           className="images-to-pdf-list"
-          aria-label="Selected images"
+          aria-label={t("imagesToPdf.selected")}
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
@@ -339,7 +340,7 @@ export default function ImagesToPdfWorkspace() {
                     type="button"
                     onClick={() => setPreviewIndex(index)}
                     disabled={!imageUrl || isProcessing}
-                    aria-label={`Preview ${file.name}`}
+                    aria-label={t("imagesToPdf.preview") + " " + file.name}
                     style={{
                       background: "rgba(0,0,0,0.1)",
                       border: "1px solid var(--border-color, rgba(125, 125, 125, 0.15))",
@@ -397,19 +398,19 @@ export default function ImagesToPdfWorkspace() {
                       type="button"
                       disabled={isProcessing || index === 0}
                       onClick={() => moveFile(index, -1)}
-                      aria-label={`Move ${file.name} up`}
+                      aria-label={t("imagesToPdf.moveUp") + " " + file.name}
                       style={{ flex: 1, padding: "5px", fontSize: "11px", borderRadius: "4px", background: "var(--button-bg, rgba(125,125,125,0.15))", border: "none", color: "var(--text-primary, inherit)", cursor: "pointer" }}
                     >
-                      ← Move Up
+                      {t("imagesToPdf.moveUp")} ←
                     </button>
                     <button
                       type="button"
                       disabled={isProcessing || index === files.length - 1}
                       onClick={() => moveFile(index, 1)}
-                      aria-label={`Move ${file.name} down`}
+                      aria-label={t("imagesToPdf.moveDown") + " " + file.name}
                       style={{ flex: 1, padding: "5px", fontSize: "11px", borderRadius: "4px", background: "var(--button-bg, rgba(125,125,125,0.15))", border: "none", color: "var(--text-primary, inherit)", cursor: "pointer" }}
                     >
-                      Move Down →
+                      {t("imagesToPdf.moveDown")} →
                     </button>
                   </div>
 
@@ -421,7 +422,7 @@ export default function ImagesToPdfWorkspace() {
                       aria-label={`Remove ${file.name}`}
                       style={{ flex: 1, padding: "6px", fontSize: "12px", borderRadius: "6px", background: "rgba(244, 67, 54, 0.15)", border: "1px solid rgba(244, 67, 54, 0.4)", color: "#ef4444", cursor: "pointer", fontWeight: "bold" }}
                     >
-                      Remove
+                      {t("common.delete")}
                     </button>
                     <button
                       type="button"
@@ -429,7 +430,7 @@ export default function ImagesToPdfWorkspace() {
                       onClick={() => void handleDownloadOne(file)}
                       style={{ flex: 1.5, padding: "6px", fontSize: "12px", borderRadius: "6px", background: "#ff5722", border: "none", color: "#fff", cursor: "pointer", fontWeight: "bold" }}
                     >
-                      {processing === key ? "Creating..." : "Download PDF"}
+                      {processing === key ? t("imagesToPdf.creating") : t("common.downloadPdf")}
                     </button>
                   </div>
                 </div>
@@ -448,7 +449,7 @@ export default function ImagesToPdfWorkspace() {
             onClick={() => void handleConvertAll()}
             style={{ padding: "12px 28px", fontSize: "15px", fontWeight: "bold", background: "#ff5722", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer" }}
           >
-            {processing === "all" ? "Creating PDF..." : "Convert All to PDF"}
+            {processing === "all" ? t("imagesToPdf.creatingPdf") : t("imagesToPdf.convertAll")}
           </button>
         </div>
       )}
@@ -470,20 +471,20 @@ export default function ImagesToPdfWorkspace() {
             className="images-to-pdf-preview-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label={`Image ${previewIndex + 1} of ${files.length} preview`}
+            aria-label={t("imagesToPdf.previewDialog")}
             style={{ background: "var(--card-bg, #121214)", border: "1px solid var(--border-color, rgba(255,255,255,0.2))", borderRadius: "14px", padding: "20px", width: "100%", maxWidth: "800px", height: "85vh", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}
           >
             <header className="images-to-pdf-preview-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", color: "var(--text-primary, #fff)", fontWeight: "bold", fontSize: "16px", flexShrink: 0, borderBottom: "1px solid var(--border-color, rgba(255,255,255,0.1))", paddingBottom: "10px" }}>
               <span>
-                {previewIndex + 1} of {files.length}: <UploadedFileName value={files[previewIndex].name} />
+                {previewIndex + 1} {t("imagesToPdf.of")} {files.length}: <UploadedFileName value={files[previewIndex].name} />
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewIndex(null)}
-                aria-label="Close preview"
+                aria-label={t("common.close")}
                 style={{ background: "#ff5722", border: "none", color: "#fff", padding: "6px 14px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" }}
               >
-                Close ✕
+                {t("common.close")} ✕
               </button>
             </header>
 
@@ -496,7 +497,7 @@ export default function ImagesToPdfWorkspace() {
                   )
                 }
                 disabled={previewIndex === 0}
-                aria-label="Previous image"
+                aria-label={t("imagesToPdf.previous")}
                 style={{ position: "absolute", left: "10px", background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", fontSize: "24px", padding: "10px 16px", borderRadius: "8px", cursor: "pointer" }}
               >
                 ‹
@@ -519,7 +520,7 @@ export default function ImagesToPdfWorkspace() {
                   )
                 }
                 disabled={previewIndex === files.length - 1}
-                aria-label="Next image"
+                aria-label={t("imagesToPdf.next")}
                 style={{ position: "absolute", right: "10px", background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", fontSize: "24px", padding: "10px 16px", borderRadius: "8px", cursor: "pointer" }}
               >
                 ›

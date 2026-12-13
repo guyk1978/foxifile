@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, type DragEvent as ReactDragEvent } from "react";
+import useLocalization from "@/features/localization/useLocalization";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
@@ -34,11 +35,11 @@ function downloadBlob(blob: Blob, fileName: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function parsePageSelection(value: string, pageCount: number): number[] {
+function parsePageSelection(value: string, pageCount: number, translate: (key: string) => string): number[] {
   const input = value.trim();
 
   if (!input) {
-    throw new Error("Enter at least one page number or page range.");
+    throw new Error(translate("splitPdf.rangeRequired"));
   }
 
   const selected = new Set<number>();
@@ -48,7 +49,7 @@ function parsePageSelection(value: string, pageCount: number): number[] {
     const part = rawPart.trim();
 
     if (!part) {
-      throw new Error("Check the page selection. One of the entries is empty.");
+      throw new Error(translate("splitPdf.invalidRange"));
     }
 
     const rangeMatch = part.match(/^(\d+)\s*-\s*(\d+)$/);
@@ -62,17 +63,17 @@ function parsePageSelection(value: string, pageCount: number): number[] {
       end = Number(rangeMatch[2]);
 
       if (start > end) {
-        throw new Error(`The range "${part}" is reversed. Use the smaller page number first.`);
+        throw new Error(translate("splitPdf.invalidRange"));
       }
     } else if (singleMatch) {
       start = Number(singleMatch[1]);
       end = start;
     } else {
-      throw new Error(`"${part}" is not a valid page number or range.`);
+      throw new Error(translate("splitPdf.invalidRange"));
     }
 
     if (start < 1 || end > pageCount) {
-      throw new Error(`Page numbers must be between 1 and ${pageCount}.`);
+      throw new Error(translate("splitPdf.rangeOutOfBounds"));
     }
 
     for (let page = start; page <= end; page += 1) {
@@ -84,6 +85,7 @@ function parsePageSelection(value: string, pageCount: number): number[] {
 }
 
 export default function ExtractPdfPagesWorkspace() {
+  const { t } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -124,7 +126,7 @@ export default function ExtractPdfPagesWorkspace() {
       nextFile.type !== "application/pdf" &&
       !nextFile.name.toLowerCase().endsWith(".pdf")
     ) {
-      setError("Please select a PDF file.");
+      setError(t("splitPdf.fileRequired"));
       return;
     }
 
@@ -135,18 +137,18 @@ export default function ExtractPdfPagesWorkspace() {
       const count = document.getPageCount();
 
       if (count < 1) {
-        throw new Error("This PDF does not contain any pages.");
+        throw new Error(t("splitPdf.group.noPages"));
       }
 
       setFile(nextFile);
       setPageCount(count);
       setSelectedPages(new Set(Array.from({ length: count }, (_, index) => index + 1)));
-      setStatus(`${count} pages loaded. All pages are selected.`);
+      setStatus(t("splitPdf.group.pagesLoaded", { count }));
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "The PDF could not be opened. Please try another file."
+          : t("extractPdfPages.pdfOpenError")
       );
     } finally {
       setIsLoading(false);
@@ -172,10 +174,10 @@ export default function ExtractPdfPagesWorkspace() {
 
   function applyPageRange(): void {
     try {
-      const pages = parsePageSelection(rangeInput, pageCount);
+      const pages = parsePageSelection(rangeInput, pageCount, t);
       setSelectedPages(new Set(pages));
       setError("");
-      setStatus(`${pages.length} ${pages.length === 1 ? "page" : "pages"} selected.`);
+      setStatus(t("splitPdf.group.pageCount", { count: pages.length }));
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "The page selection is invalid."
@@ -187,13 +189,13 @@ export default function ExtractPdfPagesWorkspace() {
   function selectAllPages(): void {
     setSelectedPages(new Set(Array.from({ length: pageCount }, (_, index) => index + 1)));
     setError("");
-    setStatus("All pages selected.");
+    setStatus(t("removeBlankPages.selectAll"));
   }
 
   function clearSelection(): void {
     setSelectedPages(new Set());
     setError("");
-    setStatus("Page selection cleared.");
+    setStatus(t("removeBlankPages.deselectAll"));
   }
 
   async function extractPages(): Promise<void> {
@@ -201,7 +203,7 @@ export default function ExtractPdfPagesWorkspace() {
 
     setIsProcessing(true);
     setError("");
-    setStatus("Preparing your PDF files...");
+    setStatus(t("splitPdf.processing"));
 
     const baseName = safeBaseName(file.name);
 
@@ -223,13 +225,13 @@ export default function ExtractPdfPagesWorkspace() {
         });
 
         downloadBlob(blob, `${baseName}_extracted.pdf`);
-        setStatus(`${selectedPageList.length} pages extracted into one PDF.`);
+        setStatus(t("splitPdf.group.pageCount", { count: selectedPageList.length }));
       } else {
         const zip = new JSZip();
 
         for (let index = 0; index < selectedPageList.length; index += 1) {
           const pageNumber = selectedPageList[index];
-          setStatus(`Creating PDF ${index + 1} of ${selectedPageList.length}...`);
+          setStatus(t("compressPdf.processingFile", { current: index + 1, total: selectedPageList.length }));
 
           const output = await PDFDocument.create();
           const [copiedPage] = await output.copyPages(source, [pageNumber - 1]);
@@ -240,7 +242,7 @@ export default function ExtractPdfPagesWorkspace() {
           zip.file(`${baseName}_page_${pageNumber}.pdf`, bytes);
         }
 
-        setStatus("Creating ZIP archive...");
+        setStatus(t("compressPdf.creatingZip"));
 
         const zipBlob = await zip.generateAsync({
           type: "blob",
@@ -249,13 +251,13 @@ export default function ExtractPdfPagesWorkspace() {
         });
 
         downloadBlob(zipBlob, `${baseName}_extracted_pages.zip`);
-        setStatus(`${selectedPageList.length} individual PDFs are ready in your ZIP file.`);
+        setStatus(t("compressPdf.downloadAllZip"));
       }
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "Something went wrong while extracting the PDF pages."
+          : t("extractPdfPages.extractionError")
       );
       setStatus("");
     } finally {
@@ -285,9 +287,9 @@ export default function ExtractPdfPagesWorkspace() {
     disabled={isProcessing || isLoading}
     accept=".pdf,application/pdf"
     emptyState
-    instructionText="Drag and drop your PDF files here"
-    triggerLabel="Upload PDF files"
-    helperText="Your files are processed locally in your browser and are not uploaded."
+    instructionText={t("extractPdfPages.uploadInstruction")}
+    triggerLabel={t("extractPdfPages.uploadButton")}
+    helperText={t("extractPdfPages.privacyNotice")}
   />
 </div>
         )}
@@ -307,7 +309,7 @@ export default function ExtractPdfPagesWorkspace() {
             />
           </div>
         )}
-        {isLoading && <p role="status" style={{ textAlign: "center", margin: "16px 0", color: "var(--foreground, inherit)" }}>Loading PDF...</p>}
+        {isLoading && <p role="status" style={{ textAlign: "center", margin: "16px 0", color: "var(--foreground, inherit)" }}>{t("upload.loadingPdf")}</p>}
 
         {/* פריסה דו-צדית ברוחב מלא: פקדים בשמאל וכרטיסי עמודים מימין */}
         {file && !isLoading && (
@@ -316,14 +318,14 @@ export default function ExtractPdfPagesWorkspace() {
             {/* צד שמאל: פקדי תפעול והגדרות */}
             <div className="extract-pdf-pages-settings-card" style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "20px", background: "var(--card-bg, inherit)", minWidth: 0, overflow: "hidden" }}>
               <div>
-                <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "6px", color: "var(--foreground, var(--text-primary, inherit))" }}>Page selection</h3>
-                <p style={{ fontSize: "13px", opacity: 0.7, color: "var(--text-secondary, inherit)" }}>{selectedPageList.length} of {pageCount} pages selected</p>
+                <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "6px", color: "var(--foreground, var(--text-primary, inherit))" }}>{t("splitPdf.pageRanges")}</h3>
+                <p style={{ fontSize: "13px", opacity: 0.7, color: "var(--text-secondary, inherit)" }}>{t("splitPdf.group.pageCount", { count: selectedPageList.length })}</p>
               </div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "14px", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.2))", paddingTop: "16px" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                   <label htmlFor="extract-pdf-pages-range-input" style={{ fontSize: "12px", opacity: 0.8 }}>
-                    Enter page numbers or ranges
+                    {t("splitPdf.pageRanges")}
                   </label>
                   <div style={{ display: "flex", gap: "8px" }}>
                     <input
@@ -334,7 +336,7 @@ export default function ExtractPdfPagesWorkspace() {
                       onKeyDown={(event) => {
                         if (event.key === "Enter") applyPageRange();
                       }}
-                      placeholder="Example: 1, 3-5, 8"
+                      placeholder={t("splitPdf.rangePlaceholder")}
                       disabled={isProcessing}
                       style={{ flex: 1, border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "6px", padding: "8px", background: "transparent", color: "inherit", fontSize: "14px", boxSizing: "border-box" }}
                     />
@@ -344,10 +346,10 @@ export default function ExtractPdfPagesWorkspace() {
                       disabled={isProcessing || !rangeInput.trim()}
                       style={{ padding: "8px 16px", borderRadius: "6px", background: "var(--border-color, rgba(128,128,128,0.2))", border: "none", cursor: "pointer", fontWeight: "600", fontSize: "13px", color: "inherit" }}
                     >
-                      Apply
+                      {t("extractPdfPages.apply")}
                     </button>
                   </div>
-                  <span style={{ fontSize: "11px", opacity: 0.6 }}>Use commas to separate pages and hyphens to define ranges.</span>
+                  <span style={{ fontSize: "11px", opacity: 0.6 }}>{t("splitPdf.rangeRequired")}</span>
                 </div>
 
                 <div style={{ display: "flex", gap: "8px" }}>
@@ -357,7 +359,7 @@ export default function ExtractPdfPagesWorkspace() {
                     disabled={isProcessing}
                     style={{ flex: 1, padding: "8px", borderRadius: "6px", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", background: "transparent", cursor: "pointer", fontSize: "12px", color: "inherit" }}
                   >
-                    Select all
+                    {t("removeBlankPages.selectAll")}
                   </button>
                   <button
                     type="button"
@@ -365,12 +367,12 @@ export default function ExtractPdfPagesWorkspace() {
                     disabled={isProcessing}
                     style={{ flex: 1, padding: "8px", borderRadius: "6px", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", background: "transparent", cursor: "pointer", fontSize: "12px", color: "inherit" }}
                   >
-                    Clear selection
+                    {t("removeBlankPages.deselectAll")}
                   </button>
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "8px" }}>
-                  <span style={{ fontSize: "12px", opacity: 0.8, fontWeight: "600" }}>Export options</span>
+                  <span style={{ fontSize: "12px", opacity: 0.8, fontWeight: "600" }}>{t("pdfToExcel.export")}</span>
                   <label style={{ display: "flex", alignItems: "flex-start", gap: "10px", cursor: "pointer", fontSize: "13px" }}>
                     <input
                       type="radio"
@@ -382,8 +384,8 @@ export default function ExtractPdfPagesWorkspace() {
                       style={{ marginTop: "2px" }}
                     />
                     <span style={{ display: "flex", flexDirection: "column" }}>
-                      <strong style={{ fontWeight: "600" }}>One PDF file</strong>
-                      <small style={{ opacity: 0.7 }}>Combine all selected pages into a single PDF.</small>
+                      <strong style={{ fontWeight: "600" }}>{t("extractPdfPages.singleFile")}</strong>
+                      <small style={{ opacity: 0.7 }}>{t("extractPdfPages.singleDescription")}</small>
                     </span>
                   </label>
 
@@ -398,8 +400,8 @@ export default function ExtractPdfPagesWorkspace() {
                       style={{ marginTop: "2px" }}
                     />
                     <span style={{ display: "flex", flexDirection: "column" }}>
-                      <strong style={{ fontWeight: "600" }}>Separate PDF files</strong>
-                      <small style={{ opacity: 0.7 }}>Create one PDF per selected page and download in a ZIP.</small>
+                      <strong style={{ fontWeight: "600" }}>{t("splitPdf.actionLabel")}</strong>
+                      <small style={{ opacity: 0.7 }}>{t("extractPdfPages.separateDescription")}</small>
                     </span>
                   </label>
                 </div>
@@ -423,18 +425,18 @@ export default function ExtractPdfPagesWorkspace() {
                 }}
               >
                 {isProcessing
-                  ? "Extracting..."
+                  ? t("splitPdf.processing")
                   : exportMode === "single"
-                    ? "Extract selected pages"
-                    : "Extract pages as separate PDFs"}
+                    ? t("extractPdfPages.extractSelected")
+                    : t("extractPdfPages.extractSeparate")}
               </button>
             </div>
 
             {/* צד ימין: אזור כרטיסי העמודים */}
             <div className="extract-pdf-pages-preview-card" style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "12px", padding: "20px", background: "var(--card-bg, inherit)", display: "flex", flexDirection: "column", gap: "16px", minWidth: 0, boxSizing: "border-box" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ fontSize: "16px", fontWeight: "600", margin: 0, color: "var(--foreground, var(--text-primary, inherit))" }}>Document Pages</h3>
-                <span style={{ fontSize: "13px", opacity: 0.7 }}>Click on pages to select or deselect</span>
+                <h3 style={{ fontSize: "16px", fontWeight: "600", margin: 0, color: "var(--foreground, var(--text-primary, inherit))" }}>{t("splitPdf.documentPages", { count: pageCount })}</h3>
+                <span style={{ fontSize: "13px", opacity: 0.7 }}>{t("extractPdfPages.selectionHint")}</span>
               </div>
 
               <div
@@ -458,7 +460,7 @@ export default function ExtractPdfPagesWorkspace() {
                         aria-pressed={selected}
                         onClick={() => togglePage(pageNumber)}
                         disabled={isProcessing}
-                        title={`Page ${pageNumber}${selected ? ", selected" : ""}`}
+                        title={t("extractPdfPages.pageTitle", { page: pageNumber, selected: selected ? `, ${t("extractPdfPages.selected")}` : "" })}
                         style={{
                           display: "flex",
                           flexDirection: "column",
@@ -477,7 +479,7 @@ export default function ExtractPdfPagesWorkspace() {
                           {pageNumber}
                         </span>
                         <span style={{ fontSize: "11px", opacity: 0.7, fontWeight: "500" }}>
-                          {selected ? "Selected" : "Select"}
+                          {selected ? t("extractPdfPages.selected") : t("extractPdfPages.select")}
                         </span>
                       </button>
                     );

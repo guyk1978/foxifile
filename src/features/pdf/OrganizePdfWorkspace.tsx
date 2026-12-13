@@ -5,6 +5,7 @@ import { PDFDocument, degrees } from "pdf-lib";
 import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import UploadSourceMenu from "@/components/UploadSourceMenu";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
@@ -39,6 +40,7 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export default function OrganizePdfWorkspace() {
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
+  const { t } = useLocalization();
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<OrganizedPage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -322,11 +324,12 @@ export default function OrganizePdfWorkspace() {
   }
 
   
+
 return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
     <section
       className="tool-workspace remove-background-workspace"
-      aria-label="Remove background workspace"
+      aria-label={t("organizePdf.workspaceLabel")}
       style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
     >
       {!file && (
@@ -338,9 +341,9 @@ return (
             wrapperClassName="organize-pdf-upload-area clean-upload-area circle-crop-empty-upload"
             accept=".pdf,application/pdf"
             emptyState
-            instructionText="Drag and drop your PDF here"
-            triggerLabel="Upload PDF"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("organizePdf.dropInstruction")}
+            triggerLabel={t("organizePdf.uploadPdf")}
+            helperText={t("organizePdf.privacyNotice")}
             disabled={loading || busy}
             onChange={(event) => {
               void handleFile(event.currentTarget.files?.[0] ?? null);
@@ -379,7 +382,7 @@ return (
 
       {loading && (
         <p className="organize-pdf-status" role="status" style={{ textAlign: "center", margin: "20px 0", color: "var(--text-primary, currentColor)" }}>
-          Preparing page previews...
+          {t("organizePdf.preparingPreviews")}
         </p>
       )}
 
@@ -412,7 +415,7 @@ return (
               onClick={() => inputRef.current?.click()}
               disabled={loading || busy}
             >
-              Upload a different PDF
+              {t("organizePdf.uploadDifferent")}
             </button>
           </div>
         </>
@@ -424,8 +427,8 @@ return (
             className="organize-pdf-toolbar"
             style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "16px 0", color: "var(--text-primary, currentColor)", fontWeight: "bold" }}
           >
-            <span>{pages.length} pages in document</span>
-            <span>Drag pages or use controls to reorder</span>
+            <span>{t("organizePdf.pageCount", { count: pages.length })}</span>
+            <span>{t("organizePdf.reorderInstruction")}</span>
           </div>
 
           <div
@@ -487,12 +490,12 @@ return (
                   <button
                     type="button"
                     onClick={() => void openPreview(page)}
-                    aria-label={`Preview page ${index + 1}`}
+                    aria-label={t("organizePdf.previewPage", { page: index + 1 })}
                     style={{ background: "transparent", border: "none", cursor: "pointer", padding: 0, width: "100%", display: "flex", justifyContent: "center" }}
                   >
                     <img
                       src={page.preview}
-                      alt={`Page ${page.sourceIndex + 1}`}
+                      alt={t("organizePdf.pageAlt", { page: page.sourceIndex + 1 })}
                       style={{
                         width: "100%",
                         height: "85px",
@@ -512,8 +515,8 @@ return (
                     type="button"
                     onClick={() => rotatePage(page.id)}
                     disabled={busy}
-                    aria-label={`Rotate page ${index + 1}`}
-                    title="Rotate 90°"
+                    aria-label={t("organizePdf.rotatePage", { page: index + 1 })}
+                    title={t("organizePdf.rotate90")}
                     style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
                     ↻
@@ -522,8 +525,8 @@ return (
                     type="button"
                     onClick={() => removePage(page.id)}
                     disabled={busy}
-                    aria-label={`Remove page ${index + 1}`}
-                    title="Remove page"
+                    aria-label={t("organizePdf.removePage", { page: index + 1 })}
+                    title={t("organizePdf.removePageTitle")}
                     style={{ flex: 1, background: "rgba(0,0,0,0.25)", border: "none", color: "#fff", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
                     ✕
@@ -534,7 +537,7 @@ return (
                       if (index > 0) movePage(page.id, pages[index - 1].id);
                     }}
                     disabled={busy || index === 0}
-                    aria-label={`Move page ${index + 1} left`}
+                    aria-label={t("organizePdf.movePageLeft", { page: index + 1 })}
                     style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
                     ←
@@ -547,7 +550,7 @@ return (
                       }
                     }}
                     disabled={busy || index === pages.length - 1}
-                    aria-label={`Move page ${index + 1} right`}
+                    aria-label={t("organizePdf.movePageRight", { page: index + 1 })}
                     style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
                     →
@@ -565,7 +568,7 @@ return (
               disabled={busy || loading || pages.length === 0}
               style={{ background: "#ff5722", color: "#fff", border: "none", padding: "12px 24px", borderRadius: "8px", fontWeight: "bold", cursor: "pointer", fontSize: "15px" }}
             >
-              {busy ? "Processing..." : "Save organized PDF"}
+              {busy ? t("organizePdf.processing") : t("organizePdf.save")}
             </button>
 
             {outputBlob && (
@@ -575,7 +578,7 @@ return (
                 onClick={() => downloadBlob(outputBlob, outputName)}
                 style={{ background: "#10b981", color: "#fff", border: "none", padding: "12px 24px", borderRadius: "8px", fontWeight: "bold", cursor: "pointer", fontSize: "15px" }}
               >
-                Download PDF
+                {t("common.downloadPdf")}
               </button>
             )}
           </div>
@@ -597,14 +600,16 @@ return (
             className="organize-pdf-preview-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label={`Original page ${previewPage.sourceIndex + 1} preview`}
+            aria-label={t("organizePdf.originalPagePreview", { page: previewPage.sourceIndex + 1 })}
             style={{ background: "var(--card-bg, #121214)", border: "1px solid var(--border-color, rgba(255,255,255,0.2))", borderRadius: "14px", padding: "20px", width: "100%", maxWidth: "850px", height: "88vh", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}
           >
             <header className="organize-pdf-preview-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", color: "var(--text-primary, #fff)", fontWeight: "bold", fontSize: "16px", flexShrink: 0, borderBottom: "1px solid var(--border-color, rgba(255,255,255,0.1))", paddingBottom: "10px", boxSizing: "border-box" }}>
-              <span>Original page {previewPage.sourceIndex + 1}</span>
+              <span>{t("organizePdf.originalPagePreview", { page: previewPage.sourceIndex + 1 })}</span>
 
               <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(125,125,125,0.15)", padding: "4px 10px", borderRadius: "6px" }}>
-                <span style={{ fontSize: "12px", opacity: 0.8 }}>Zoom: {zoomLevel}%</span>
+                <span style={{ fontSize: "12px", opacity: 0.8 }}>
+                  {t("organizePdf.zoom", { level: zoomLevel })}
+                </span>
                 <input
                   type="range"
                   min="100"
@@ -613,29 +618,31 @@ return (
                   value={zoomLevel}
                   onChange={(e) => setZoomLevel(Number(e.target.value))}
                   style={{ cursor: "pointer", accentColor: "#ff5722", width: "110px" }}
+                  aria-label={t("organizePdf.zoom", { level: zoomLevel })}
                 />
                 <button
                   type="button"
                   onClick={() => setZoomLevel(100)}
                   style={{ background: "transparent", border: "1px solid var(--border-color, rgba(125,125,125,0.3))", color: "inherit", padding: "2px 6px", borderRadius: "4px", fontSize: "10px", cursor: "pointer" }}
-                  title="Reset Zoom"
+                  title={t("organizePdf.resetZoom")}
                 >
-                  Reset
+                  {t("organizePdf.resetZoom")}
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={closePreview}
+                aria-label={t("organizePdf.closePreview")}
                 style={{ background: "#ff5722", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "13px" }}
               >
-                Close ✕
+                {t("organizePdf.closePreview")} ✕
               </button>
             </header>
 
             {previewLoading && (
               <p className="organize-pdf-status" style={{ textAlign: "center", margin: "auto" }}>
-                Rendering page preview...
+                {t("organizePdf.renderingPreview")}
               </p>
             )}
 
@@ -648,7 +655,7 @@ return (
                 <img
                   className="organize-pdf-preview-image"
                   src={largePreviewSrc}
-                  alt={`Enlarged original page ${previewPage.sourceIndex + 1}`}
+                  alt={t("organizePdf.enlargedPageAlt", { page: previewPage.sourceIndex + 1 })}
                   style={{
                     width: `${zoomLevel}%`,
                     maxWidth: "none",
@@ -669,9 +676,10 @@ return (
 
     {/* More tools */}
 
-  <RelatedToolsSection items={relatedTools} />
+    <RelatedToolsSection items={relatedTools} />
 
   </main>
 );
+
 
 }

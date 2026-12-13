@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect, type DragEvent as ReactDragEvent } from "react";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 import {
   PDFDocument,
   StandardFonts,
@@ -28,14 +29,16 @@ function getNumberText(
   format: NumberFormat,
   pageNumber: number,
   totalPages: number,
+  pageLabel: string,
+  ofLabel: string,
 ): string {
   switch (format) {
     case "page-number":
-      return `Page ${pageNumber}`;
+      return `${pageLabel} ${pageNumber}`;
     case "number-total":
-      return `${pageNumber} of ${totalPages}`;
+      return `${pageNumber} ${ofLabel} ${totalPages}`;
     case "page-number-total":
-      return `Page ${pageNumber} of ${totalPages}`;
+      return `${pageLabel} ${pageNumber} ${ofLabel} ${totalPages}`;
     default:
       return String(pageNumber);
   }
@@ -95,6 +98,7 @@ export default function AddPageNumbersWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [previewPageUrl, setPreviewPageUrl] = useState<string | null>(null);
 
+  const { t } = useLocalization();
   const relatedTools = getRelatedTools("add-page-numbers");
 
   useEffect(() => {
@@ -136,7 +140,7 @@ export default function AddPageNumbersWorkspace() {
 
         const page = previewPdf.getPages()[0];
         const pageNumber = startNumber + (currentPage - 1);
-        const text = getNumberText(numberFormat, pageNumber, totalPages);
+        const text = getNumberText(numberFormat, pageNumber, totalPages, t("addPageNumbers.formatPage"), t("addPageNumbers.of"));
         const { width, height } = page.getSize();
         const textWidth = font.widthOfTextAtSize(text, fontSize);
         const horizontalMargin = 28;
@@ -195,7 +199,7 @@ export default function AddPageNumbersWorkspace() {
       selectedFile.type !== "application/pdf" &&
       !selectedFile.name.toLowerCase().endsWith(".pdf")
     ) {
-      setError("Please select a PDF file.");
+      setError(t("addPageNumbers.invalidFile"));
       return;
     }
 
@@ -207,19 +211,19 @@ export default function AddPageNumbersWorkspace() {
       const totalPages = pdf.getPageCount();
 
       if (totalPages < 1) {
-        throw new Error("The selected PDF does not contain any pages.");
+        throw new Error(t("addPageNumbers.noPages"));
       }
 
       setFile(selectedFile);
       setPageCount(totalPages);
       setCurrentPage(1);
-      setStatus(`Ready to number ${totalPages} pages.`);
+      setStatus(t("addPageNumbers.ready", { totalPages }));
     } catch (caughtError) {
       console.error("Add Page Numbers: PDF loading failed", caughtError);
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : "The PDF could not be opened. Please try another file.",
+          : t("addPageNumbers.openFailed"),
       );
     } finally {
       setLoading(false);
@@ -230,18 +234,18 @@ export default function AddPageNumbersWorkspace() {
     if (!file || processing) return;
 
     if (!Number.isInteger(startNumber) || startNumber < 1) {
-      setError("The starting number must be a positive whole number.");
+      setError(t("addPageNumbers.invalidStart"));
       return;
     }
 
     if (!Number.isInteger(fontSize) || fontSize < 8 || fontSize > 36) {
-      setError("Choose a font size between 8 and 36.");
+      setError(t("addPageNumbers.invalidFontSize"));
       return;
     }
 
     setProcessing(true);
     setError("");
-    setStatus("Adding page numbers...");
+    setStatus(t("addPageNumbers.processing"));
 
     try {
       const pdf = await PDFDocument.load(await file.arrayBuffer());
@@ -252,7 +256,7 @@ export default function AddPageNumbersWorkspace() {
 
       pages.forEach((page, index) => {
         const pageNumber = startNumber + index;
-        const text = getNumberText(numberFormat, pageNumber, totalPages);
+        const text = getNumberText(numberFormat, pageNumber, totalPages, t("addPageNumbers.formatPage"), t("addPageNumbers.of"));
         const { width, height } = page.getSize();
         const textWidth = font.widthOfTextAtSize(text, fontSize);
         const horizontalMargin = 28;
@@ -282,13 +286,13 @@ export default function AddPageNumbersWorkspace() {
       const filename = `${getSafeBaseName(file.name)}_numbered.pdf`;
 
       downloadPdf(brandedBytes, filename);
-      setStatus("Your numbered PDF is ready.");
+      setStatus(t("addPageNumbers.success"));
     } catch (caughtError) {
       console.error("Add Page Numbers: processing failed", caughtError);
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : "Something went wrong while adding page numbers.",
+          : t("addPageNumbers.failed"),
       );
       setStatus("");
     } finally {
@@ -320,9 +324,9 @@ export default function AddPageNumbersWorkspace() {
           disabled={processing || loading}
           accept=".pdf,application/pdf"
           emptyState
-          instructionText="Drag and drop your PDF files here"
-          triggerLabel={file ? "Replace PDF" : "Upload PDF files"}
-          helperText="Your files are processed locally in your browser and are not uploaded."
+          instructionText={t("addPageNumbers.dropInstruction")}
+          triggerLabel={file ? t("upload.replacePdf") : t("upload.uploadPdfFiles")}
+          helperText={t("upload.privacy")}
           icon={
             <svg
               width="48"
@@ -361,7 +365,7 @@ export default function AddPageNumbersWorkspace() {
           </div>
         )}
 
-        {loading && <p className="add-page-numbers-status" role="status" style={{ textAlign: "center", margin: "16px 0", color: "var(--foreground, inherit)" }}>Loading PDF...</p>}
+        {loading && <p className="add-page-numbers-status" role="status" style={{ textAlign: "center", margin: "16px 0", color: "var(--foreground, inherit)" }}>{t("upload.loadingPdf")}</p>}
 
         {/* ׳₪׳¨׳™׳¡׳” ׳“׳•-׳¦׳“׳™׳× ׳‘׳¨׳•׳—׳‘ ׳׳׳: ׳₪׳§׳“׳™׳ ׳‘׳©׳׳׳ ׳•׳×׳¦׳•׳’׳” ׳׳§׳“׳™׳׳” ׳—׳™׳” ׳¢׳ ׳”׳׳¡׳₪׳¨׳™׳ ׳•׳“׳₪׳“׳•׳£ ׳׳™׳׳™׳ */}
         {file && !loading && (
@@ -370,43 +374,43 @@ export default function AddPageNumbersWorkspace() {
             {/* ׳¦׳“ ׳©׳׳׳: ׳₪׳§׳“׳™ ׳×׳₪׳¢׳•׳ ׳•׳”׳’׳“׳¨׳•׳× */}
             <div className="add-page-numbers-settings-card">
               <div>
-                <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "6px", color: "var(--foreground, var(--text-primary, inherit))" }}>Numbering Settings</h3>
-                <p style={{ fontSize: "13px", opacity: 0.7, color: "var(--text-secondary, inherit)" }}>Configure position, format, and style.</p>
+                <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "6px", color: "var(--foreground, var(--text-primary, inherit))" }}>{t("addPageNumbers.settingsTitle")}</h3>
+                <p style={{ fontSize: "13px", opacity: 0.7, color: "var(--text-secondary, inherit)" }}>{t("addPageNumbers.settingsDescription")}</p>
               </div>
 
               <div className="add-page-numbers-fields">
                 <label className="add-page-numbers-field">
-                  <span>Position</span>
+                  <span>{t("addPageNumbers.position")}</span>
                   <select
                     value={position}
                     onChange={(event) => setPosition(event.target.value as NumberPosition)}
                     style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "6px", padding: "8px", background: "transparent", color: "inherit", fontSize: "14px", width: "100%", boxSizing: "border-box" }}
                   >
-                    <option value="bottom-left" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Bottom left</option>
-                    <option value="bottom-center" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Bottom center</option>
-                    <option value="bottom-right" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Bottom right</option>
-                    <option value="top-left" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Top left</option>
-                    <option value="top-center" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Top center</option>
-                    <option value="top-right" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Top right</option>
+                    <option value="bottom-left" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{t("addPageNumbers.bottomLeft")}</option>
+                    <option value="bottom-center" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{t("addPageNumbers.bottomCenter")}</option>
+                    <option value="bottom-right" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{t("addPageNumbers.bottomRight")}</option>
+                    <option value="top-left" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{t("addPageNumbers.topLeft")}</option>
+                    <option value="top-center" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{t("addPageNumbers.topCenter")}</option>
+                    <option value="top-right" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{t("addPageNumbers.topRight")}</option>
                   </select>
                 </label>
 
                 <label className="add-page-numbers-field">
-                  <span>Number format</span>
+                  <span>{t("addPageNumbers.numberFormat")}</span>
                   <select
                     value={numberFormat}
                     onChange={(event) => setNumberFormat(event.target.value as NumberFormat)}
                     style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "6px", padding: "8px", background: "transparent", color: "inherit", fontSize: "14px", width: "100%", boxSizing: "border-box" }}
                   >
                     <option value="number" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>1</option>
-                    <option value="page-number" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Page 1</option>
-                    <option value="number-total" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>1 of 10</option>
-                    <option value="page-number-total" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>Page 1 of 10</option>
+                    <option value="page-number" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{t("addPageNumbers.formatPage")} 1</option>
+                    <option value="number-total" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{`1 ${t("addPageNumbers.of")} 10`}</option>
+                    <option value="page-number-total" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>{`${t("addPageNumbers.formatPage")} 1 ${t("addPageNumbers.of")} 10`}</option>
                   </select>
                 </label>
 
                 <label className="add-page-numbers-field">
-                  <span>Font size</span>
+                  <span>{t("addPageNumbers.fontSize")}</span>
                   <input
                     type="number"
                     min={8}
@@ -419,7 +423,7 @@ export default function AddPageNumbersWorkspace() {
                 </label>
 
                 <label className="add-page-numbers-field">
-                  <span>Font color</span>
+                  <span>{t("addPageNumbers.fontColor")}</span>
                   <input
                     type="color"
                     value={fontColor}
@@ -429,7 +433,7 @@ export default function AddPageNumbersWorkspace() {
                 </label>
 
                 <label className="add-page-numbers-field">
-                  <span>Start numbering at</span>
+                  <span>{t("addPageNumbers.startNumber")}</span>
                   <input
                     type="number"
                     min={1}
@@ -447,7 +451,7 @@ export default function AddPageNumbersWorkspace() {
                 onClick={addPageNumbers}
                 disabled={processing || loading}
               >
-                {processing ? "Adding page numbers..." : "Add Page Numbers"}
+                {processing ? t("addPageNumbers.processing") : t("addPageNumbers.addButton")}
               </button>
             </div>
 
@@ -455,9 +459,9 @@ export default function AddPageNumbersWorkspace() {
             <div className="add-page-numbers-preview-column">
               <div className="add-page-numbers-preview-header">
                 <div>
-                  <h3 style={{ fontSize: "18px", fontWeight: "600", color: "var(--foreground, var(--text-primary, inherit))" }}>Live Preview with Page Numbers</h3>
+                  <h3 style={{ fontSize: "18px", fontWeight: "600", color: "var(--foreground, var(--text-primary, inherit))" }}>{t("addPageNumbers.previewTitle")}</h3>
                   <p style={{ fontSize: "13px", opacity: 0.7, color: "var(--text-secondary, inherit)" }}>
-                    <UploadedFileName value={file.name} focusable={false} /> ֲ· {pageCount} pages
+                    <UploadedFileName value={file.name} focusable={false} /> ֲ· {t("addPageNumbers.pageCount", { pageCount })}
                   </p>
                 </div>
 
@@ -469,7 +473,7 @@ export default function AddPageNumbersWorkspace() {
                     disabled={currentPage <= 1}
                     style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid var(--border-color, rgba(125,125,125,0.3))", background: "transparent", color: "inherit", cursor: currentPage <= 1 ? "not-allowed" : "pointer", opacity: currentPage <= 1 ? 0.4 : 1, fontSize: "13px" }}
                   >
-                    Previous
+                    {t("addPageNumbers.previous")}
                   </button>
                   <span style={{ fontSize: "13px", fontWeight: "500", color: "var(--foreground, inherit)", minWidth: "75px", textAlign: "center" }}>
                     {currentPage} / {pageCount}
@@ -480,7 +484,7 @@ export default function AddPageNumbersWorkspace() {
                     disabled={currentPage >= pageCount}
                     style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid var(--border-color, rgba(125,125,125,0.3))", background: "transparent", color: "inherit", cursor: currentPage >= pageCount ? "not-allowed" : "pointer", opacity: currentPage >= pageCount ? 0.4 : 1, fontSize: "13px" }}
                   >
-                    Next
+                    {t("addPageNumbers.next")}
                   </button>
                 </div>
               </div>
@@ -491,13 +495,13 @@ export default function AddPageNumbersWorkspace() {
                   <div style={{ width: "100%", height: "100%", borderRadius: "8px", overflow: "hidden", background: "rgba(0,0,0,0.1)", display: "flex", justifyContent: "center", alignItems: "center" }}>
                     <iframe
                       src={`${previewPageUrl}#toolbar=0&view=FitH`}
-                      title={`Page ${currentPage} Preview`}
+                      title={t("addPageNumbers.pagePreview", { currentPage })}
                       style={{ width: "100%", height: "100%", border: "none", borderRadius: "8px" }}
                     />
                   </div>
                 ) : (
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100%", opacity: 0.6 }}>
-                    <p>Generating live preview...</p>
+                    <p>{t("addPageNumbers.generatingPreview")}</p>
                   </div>
                 )}
               </div>

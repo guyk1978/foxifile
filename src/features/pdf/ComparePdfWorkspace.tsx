@@ -6,6 +6,7 @@ import UploadSourceMenu from "@/components/UploadSourceMenu";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 type PageResult = {
   pageNumber: number;
@@ -234,6 +235,7 @@ export default function ComparePdfWorkspace() {
   const originalInputRef = useRef<HTMLInputElement>(null);
   const updatedInputRef = useRef<HTMLInputElement>(null);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { t } = useLocalization();
 
   const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [updatedFile, setUpdatedFile] = useState<File | null>(null);
@@ -397,6 +399,7 @@ export default function ComparePdfWorkspace() {
     result?.pages.filter((page) => page.status === "changed").length ?? 0;
 
   
+
 return (
   <section className="compare-pdf-workspace">
     {!originalFile && !updatedFile && (
@@ -409,7 +412,7 @@ return (
       <article className={`compare-pdf-file-card ${originalFile ? "has-file" : "is-empty"}`}>
         <div className="compare-pdf-file-card-heading">
           <span className="compare-pdf-file-step">01</span>
-          <h3>Original PDF</h3>
+          <h3>{t("comparePdf.originalPdf")}</h3>
         </div>
 
         {originalFile ? (
@@ -427,7 +430,7 @@ return (
                 onClick={() => originalInputRef.current?.click()}
                 disabled={isComparing}
               >
-                Replace
+                {t("comparePdf.replace")}
               </button>
               <button
                 type="button"
@@ -441,7 +444,7 @@ return (
                 }}
                 disabled={isComparing}
               >
-                Remove
+                {t("comparePdf.remove")}
               </button>
             </div>
           </div>
@@ -454,8 +457,8 @@ return (
             accept=".pdf,application/pdf"
             multiple={false}
             emptyState
-            instructionText="Drag and drop your PDF files here"
-            triggerLabel="Upload Original PDF"
+            instructionText={t("comparePdf.uploadInstruction")}
+            triggerLabel={t("comparePdf.uploadOriginal")}
             showTrigger
             showHelper={false}
             disabled={isComparing}
@@ -501,7 +504,7 @@ return (
       <article className={`compare-pdf-file-card ${updatedFile ? "has-file" : "is-empty"}`}>
         <div className="compare-pdf-file-card-heading">
           <span className="compare-pdf-file-step">02</span>
-          <h3>Updated PDF</h3>
+          <h3>{t("comparePdf.updatedPdf")}</h3>
         </div>
 
         {updatedFile ? (
@@ -519,7 +522,7 @@ return (
                 onClick={() => updatedInputRef.current?.click()}
                 disabled={isComparing}
               >
-                Replace
+                {t("comparePdf.replace")}
               </button>
               <button
                 type="button"
@@ -533,7 +536,7 @@ return (
                 }}
                 disabled={isComparing}
               >
-                Remove
+                {t("comparePdf.remove")}
               </button>
             </div>
           </div>
@@ -546,8 +549,8 @@ return (
             accept=".pdf,application/pdf"
             multiple={false}
             emptyState
-            instructionText="Drag and drop your PDF files here"
-            triggerLabel="Upload Updated PDF"
+            instructionText={t("comparePdf.uploadInstruction")}
+            triggerLabel={t("comparePdf.uploadUpdated")}
             showTrigger
             showHelper={false}
             disabled={isComparing}
@@ -592,8 +595,12 @@ return (
     </div>
 
     {replaceTarget === "choose" && originalFile && updatedFile && (
-      <div className="compare-pdf-replace-choice" role="group" aria-label="Choose which PDF to replace">
-        <span>Which PDF would you like to replace?</span>
+      <div
+        className="compare-pdf-replace-choice"
+        role="group"
+        aria-label={t("comparePdf.chooseReplace")}
+      >
+        <span>{t("comparePdf.chooseReplace")}</span>
         <button
           type="button"
           className="compare-pdf-secondary-button"
@@ -603,7 +610,7 @@ return (
           }}
           disabled={isComparing}
         >
-          Original PDF
+          {t("comparePdf.originalPdf")}
         </button>
         <button
           type="button"
@@ -614,20 +621,20 @@ return (
           }}
           disabled={isComparing}
         >
-          Updated PDF
+          {t("comparePdf.updatedPdf")}
         </button>
         <button
           type="button"
           className="compare-pdf-text-button"
           onClick={() => setReplaceTarget(null)}
         >
-          Cancel
+          {t("comparePdf.cancel")}
         </button>
       </div>
     )}
 
     <p className="compare-pdf-privacy-note">
-      Your files are processed locally in your browser and are not uploaded.
+      {t("comparePdf.privacyNotice")}
     </p>
 
     <div className="compare-pdf-action">
@@ -637,7 +644,9 @@ return (
         onClick={comparePdfs}
         disabled={!originalFile || !updatedFile || isComparing}
       >
-        {isComparing ? "Comparing..." : "Compare PDFs"}
+        {isComparing
+          ? t("comparePdf.comparing")
+          : t("comparePdf.compare")}
       </button>
     </div>
 
@@ -655,31 +664,35 @@ return (
 
     {result && (
       <div className="compare-pdf-results" aria-live="polite">
-        <h3>Comparison Results</h3>
+        <h3>{t("comparePdf.results")}</h3>
 
         <div className="compare-pdf-summary">
           <div>
             <strong>{result.addedCount}</strong>
-            <span>Added lines</span>
+            <span>{t("comparePdf.addedLines")}</span>
           </div>
           <div>
             <strong>{result.removedCount}</strong>
-            <span>Removed lines</span>
+            <span>{t("comparePdf.removedLines")}</span>
           </div>
           <div>
             <strong>{changedPages}</strong>
-            <span>Changed pages</span>
+            <span>{t("comparePdf.changedPages")}</span>
           </div>
         </div>
 
         <p className="compare-pdf-page-count">
-          Original: {result.originalPages} pages · Updated: {result.updatedPages} pages
+          {t("comparePdf.pageCount", {
+            originalPages: result.originalPages,
+            updatedPages: result.updatedPages,
+          })}
         </p>
 
         {result.unavailableCount > 0 && (
           <p className="compare-pdf-warning">
-            Text was unavailable on {result.unavailableCount} page(s). Those pages
-            could not be reliably compared. Scanned pages may require OCR.
+            {t("comparePdf.unavailablePages", {
+              unavailableCount: result.unavailableCount,
+            })}
           </p>
         )}
 
@@ -687,17 +700,21 @@ return (
           {result.pages.map((page) => (
             <article className="compare-pdf-page-result" key={page.pageNumber}>
               <div className="compare-pdf-page-heading">
-                <h4>Page {page.pageNumber}</h4>
+                <h4>
+                  {t("comparePdf.pageLabel", {
+                    pageNumber: page.pageNumber,
+                  })}
+                </h4>
                 <span className={`compare-pdf-page-status is-${page.status}`}>
                   {page.status === "changed"
-                    ? "Changes found"
+                    ? t("comparePdf.changesFound")
                     : page.status === "unchanged"
-                      ? "No text changes"
+                      ? t("comparePdf.noChanges")
                       : page.status === "unavailable"
-                        ? "Text unavailable"
+                        ? t("comparePdf.textUnavailable")
                         : page.status === "original-only"
-                          ? "Original only"
-                          : "Updated only"}
+                          ? t("comparePdf.originalOnly")
+                          : t("comparePdf.updatedOnly")}
                 </span>
               </div>
 
@@ -707,7 +724,7 @@ return (
 
               {page.removed.length > 0 && (
                 <div className="compare-pdf-difference is-removed">
-                  <h5>Removed</h5>
+                  <h5>{t("comparePdf.removed")}</h5>
                   <ul>
                     {page.removed.map((line, index) => (
                       <li key={`${index}-${line}`}>{line}</li>
@@ -718,7 +735,7 @@ return (
 
               {page.added.length > 0 && (
                 <div className="compare-pdf-difference is-added">
-                  <h5>Added</h5>
+                  <h5>{t("comparePdf.added")}</h5>
                   <ul>
                     {page.added.map((line, index) => (
                       <li key={`${index}-${line}`}>{line}</li>
@@ -731,8 +748,7 @@ return (
         </div>
 
         <p className="compare-pdf-disclaimer">
-          This is a text-only comparison. It does not detect visual changes to
-          images, layout, formatting, or signatures.
+          {t("comparePdf.disclaimer")}
         </p>
       </div>
     )}
@@ -740,5 +756,6 @@ return (
     <RelatedToolsSection items={relatedTools} />
   </section>
 );
+
 
 }

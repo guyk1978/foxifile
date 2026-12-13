@@ -11,6 +11,7 @@ import {
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import { PDFDocument, rgb } from "pdf-lib";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import UploadedFileName from "@/components/UploadedFileName";
@@ -54,14 +55,14 @@ const COLORS = [
   "#111111",
 ];
 
-const MODES: { id: ToolMode; label: string; symbol: string }[] = [
-  { id: "select", label: "Select", symbol: "↖" },
-  { id: "highlight", label: "Highlight", symbol: "▰" },
-  { id: "note", label: "Text note", symbol: "T" },
-  { id: "freehand", label: "Freehand", symbol: "✎" },
-  { id: "line", label: "Line", symbol: "／" },
-  { id: "arrow", label: "Arrow", symbol: "➜" },
-  { id: "rectangle", label: "Rectangle", symbol: "□" },
+const MODES: { id: ToolMode; labelKey: string }[] = [
+  { id: "select", labelKey: "annotatePdf.mode.select" },
+  { id: "highlight", labelKey: "annotatePdf.mode.highlight" },
+  { id: "note", labelKey: "annotatePdf.mode.note" },
+  { id: "freehand", labelKey: "annotatePdf.mode.freehand" },
+  { id: "line", labelKey: "annotatePdf.mode.line" },
+  { id: "arrow", labelKey: "annotatePdf.mode.arrow" },
+  { id: "rectangle", labelKey: "annotatePdf.mode.rectangle" },
 ];
 
 function createId() {
@@ -207,6 +208,7 @@ function AnnotationShape({
 
 export default function AnnotatePdfWorkspace() {
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { t } = useLocalization();
 
   const [file, setFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
@@ -257,7 +259,7 @@ export default function AnnotatePdfWorkspace() {
       if (!canvas) return;
 
       const context = canvas.getContext("2d");
-      if (!context) throw new Error("The PDF page could not be displayed.");
+      if (!context) throw new Error(t("annotatePdf.error.pageDisplay"));
 
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
@@ -266,7 +268,7 @@ export default function AnnotatePdfWorkspace() {
 
       await page.render({ canvas, canvasContext: context, viewport }).promise;
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not render this page.");
+      setError(cause instanceof Error ? cause.message : t("annotatePdf.error.renderPage"));
     }
   }, [pdf, pageNumber]);
 
@@ -277,7 +279,7 @@ export default function AnnotatePdfWorkspace() {
   async function loadPdf(selected: File) {
     if (!selected.name.toLowerCase().endsWith(".pdf") &&
         selected.type !== "application/pdf") {
-      setError("Please select a PDF file.");
+      setError(t("annotatePdf.error.selectPdf"));
       return;
     }
 
@@ -307,7 +309,7 @@ export default function AnnotatePdfWorkspace() {
       setPdf(document);
       setPageCount(document.numPages);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The PDF could not be opened.");
+      setError(cause instanceof Error ? cause.message : t("annotatePdf.error.openPdf"));
     } finally {
       setIsLoading(false);
     }
@@ -353,7 +355,7 @@ export default function AnnotatePdfWorkspace() {
     activePointerRef.current = event.pointerId;
 
     if (mode === "note") {
-      const text = window.prompt("Enter your note:");
+      const text = window.prompt(t("annotatePdf.prompt.note"));
       if (!text?.trim()) return;
 
       pushHistory();
@@ -465,7 +467,7 @@ export default function AnnotatePdfWorkspace() {
         exportCanvas.height = Math.ceil(pageSize.height * scale);
 
         const context = exportCanvas.getContext("2d");
-        if (!context) throw new Error("Could not prepare PDF annotations.");
+        if (!context) throw new Error(t("annotatePdf.error.prepare"));
 
         context.scale(exportCanvas.width, exportCanvas.height);
         context.lineCap = "round";
@@ -539,7 +541,7 @@ export default function AnnotatePdfWorkspace() {
         const png = await new Promise<Uint8Array>((resolve, reject) => {
           exportCanvas.toBlob(async (blob) => {
             if (!blob) {
-              reject(new Error("Could not encode PDF annotations."));
+              reject(new Error(t("annotatePdf.error.encode")));
               return;
             }
 
@@ -570,7 +572,7 @@ export default function AnnotatePdfWorkspace() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Could not export the annotated PDF.",
+        cause instanceof Error ? cause.message : t("annotatePdf.error.export"),
       );
     } finally {
       setIsExporting(false);
@@ -609,8 +611,7 @@ export default function AnnotatePdfWorkspace() {
                 className={styles.secondaryButton}
                 onClick={() => pdfInputRef.current?.click()}
               >
-                Replace PDF
-              </button>
+                {t("upload.replacePdf")}</button>
               <input
                 ref={pdfInputRef}
                 type="file"
@@ -625,39 +626,36 @@ export default function AnnotatePdfWorkspace() {
               onClick={() => void exportPdf()}
               disabled={isExporting || isLoading}
             >
-              {isExporting ? "Preparing PDF…" : "Download PDF"}
+              {isExporting ? t("annotatePdf.status.preparing") : t("common.downloadPdf")}
             </button>
           </div>
 
-          <div className={styles.toolbar} role="toolbar" aria-label="PDF annotation tools">
+          <div className={styles.toolbar} role="toolbar" aria-label={t("annotatePdf.toolbar")}>
             <div className={styles.toolGroup}>
               {MODES.map((item) => (
                 <button
                   key={item.id}
                   type="button"
-                  title={item.label}
-                  aria-label={item.label}
+                  title={t(item.labelKey)}
+                  aria-label={t(item.labelKey)}
                   aria-pressed={mode === item.id}
                   className={`${styles.toolButton} ${
                     mode === item.id ? styles.activeTool : ""
                   }`}
                   onClick={() => setMode(item.id)}
                 >
-                  <span>{item.symbol}</span>
-                  <small>{item.label}</small>
+                  <small>{t(item.labelKey)}</small>
                 </button>
               ))}
             </div>
 
             <div className={styles.toolGroup}>
-              <label className={styles.controlLabel}>
-                Color
-                <div className={styles.colorOptions}>
+              <label className={styles.controlLabel}>{t("annotatePdf.color")}<div className={styles.colorOptions}>
                   {COLORS.map((item) => (
                     <button
                       key={item}
                       type="button"
-                      aria-label={`Choose ${item}`}
+                      aria-label={t("annotatePdf.chooseColor", { color: item })}
                       aria-pressed={color === item}
                       className={styles.colorButton}
                       style={{ backgroundColor: item }}
@@ -666,23 +664,21 @@ export default function AnnotatePdfWorkspace() {
                   ))}
                   <input
                     type="color"
-                    aria-label="Custom color"
+                    aria-label={t("annotatePdf.customColor")}
                     value={color}
                     onChange={(event) => setColor(event.target.value)}
                   />
                 </div>
               </label>
 
-              <label className={styles.controlLabel}>
-                Thickness
-                <select
+              <label className={styles.controlLabel}>{t("annotatePdf.thickness")}<select
                   value={lineWidth}
                   onChange={(event) => setLineWidth(Number(event.target.value))}
                 >
-                  <option value={1}>Thin</option>
-                  <option value={3}>Medium</option>
-                  <option value={6}>Thick</option>
-                  <option value={10}>Extra thick</option>
+                  <option value={1}>{t("annotatePdf.thin")}</option>
+                  <option value={3}>{t("annotatePdf.medium")}</option>
+                  <option value={6}>{t("annotatePdf.thick")}</option>
+                  <option value={10}>{t("annotatePdf.extraThick")}</option>
                 </select>
               </label>
             </div>
@@ -694,15 +690,14 @@ export default function AnnotatePdfWorkspace() {
                 onClick={undo}
                 disabled={history.length === 0}
               >
-                Undo
-              </button>
+                {t("imageCollage.undo")}</button>
               <button
                 type="button"
                 className={styles.secondaryButton}
                 onClick={deleteSelected}
                 disabled={!selectedId}
               >
-                Delete
+                {t("common.delete")}
               </button>
             </div>
           </div>
@@ -716,11 +711,9 @@ export default function AnnotatePdfWorkspace() {
                 setPageNumber((current) => Math.max(1, current - 1));
                 setSelectedId(null);
               }}
-            >
-              Previous
-            </button>
+            >{t("annotatePdf.previous")}</button>
             <span>
-              Page {pageNumber} of {pageCount}
+              {t("annotatePdf.pageOf", { page: pageNumber, total: pageCount })}
             </span>
             <button
               type="button"
@@ -730,9 +723,7 @@ export default function AnnotatePdfWorkspace() {
                 setPageNumber((current) => Math.min(pageCount, current + 1));
                 setSelectedId(null);
               }}
-            >
-              Next
-            </button>
+            >{t("annotatePdf.next")}</button>
           </div>
 
           <div className={styles.canvasViewport}>
@@ -751,7 +742,7 @@ export default function AnnotatePdfWorkspace() {
                 className={styles.annotationLayer}
                 viewBox="0 0 1000 1000"
                 preserveAspectRatio="none"
-                aria-label="PDF annotation layer"
+                aria-label={t("annotatePdf.layer")}
               >
                 {currentAnnotations.map((annotation) => (
                   <AnnotationShape
@@ -779,7 +770,7 @@ export default function AnnotatePdfWorkspace() {
       {error && (
         <div className={styles.error} role="alert">
           {error}
-          <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
+          <button type="button" onClick={() => setError("")} aria-label={t("annotatePdf.dismissError")}>
             ×
           </button>
         </div>

@@ -10,6 +10,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 type UnlockPdfItem = {
   id: string;
@@ -33,6 +34,7 @@ function getFileKey(file: File) {
 }
 
 export default function UnlockPdfWorkspace() {
+  const { t } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
@@ -231,6 +233,7 @@ export default function UnlockPdfWorkspace() {
   }
 
 
+
 return (
   <main
     className="protect-pdf-workspace"
@@ -243,7 +246,7 @@ return (
   >
     <section
       className="tool-workspace remove-background-workspace"
-      aria-label="Unlock PDF workspace"
+      aria-label={t("unlockPdf.workspaceLabel")}
       style={{
         width: "100%",
         maxWidth: "100%",
@@ -265,9 +268,9 @@ return (
             emptyState
             multiple
             accept="application/pdf,.pdf"
-            instructionText="Drag and drop your PDF files here"
-            triggerLabel="Upload PDF files"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("pdfToWord.dropInstruction")}
+            triggerLabel={t("pdfToWord.uploadFiles")}
+            helperText={t("pdfToWord.privacyNotice")}
             wrapperClassName="protect-pdf-upload-area clean-upload-area"
           />
 
@@ -295,7 +298,7 @@ return (
           <div className="protect-pdf-multifile-layout">
             <div className="protect-pdf-file-panel">
               <h2 className="protect-pdf-panel-title">
-                PDF files ({files.length})
+                {t("unlockPdf.pdfFilesCount", { count: files.length })}
               </h2>
 
               {uploadError && (
@@ -342,10 +345,10 @@ return (
                       className={`protect-pdf-file-status${item.unlockedBlob ? " is-protected" : ""}`}
                     >
                       {item.unlockedBlob
-                        ? "Unlocked"
+                        ? t("unlockPdf.unlocked")
                         : item.isProcessing
-                          ? "Processing..."
-                          : "Ready"}
+                          ? t("unlockPdf.unlocking")
+                          : t("unlockPdf.ready")}
                     </span>
 
                     <button
@@ -353,9 +356,9 @@ return (
                       className="protect-pdf-remove"
                       onClick={() => removeFile(item.id)}
                       disabled={item.isProcessing}
-                      aria-label={`Remove ${item.file.name}`}
+                      aria-label={t("pdfToWord.removeFile") + ` ${item.file.name}`}
                     >
-                      Remove
+                      {t("pdfToWord.removeFile")}
                     </button>
                   </div>
                 ))}
@@ -365,14 +368,14 @@ return (
             <div className="protect-pdf-settings-panel">
               {!selectedFile && (
                 <div className="protect-pdf-empty-selection">
-                  Select a PDF file to enter its password.
+                  {t("unlockPdf.selectPdf")}
                 </div>
               )}
 
               {selectedFile && (
                 <>
                   <h2 className="protect-pdf-panel-title">
-                    Unlock settings
+                    {t("unlockPdf.unlockSettings")}
                   </h2>
 
                   <p
@@ -392,7 +395,7 @@ return (
                       marginBottom: "7px",
                     }}
                   >
-                    PDF password
+                    {t("pdfToWord.pdfPassword")}
                   </label>
 
                   <div className="protect-pdf-password-field" style={{ display: "flex", gap: "8px" }}>
@@ -407,7 +410,7 @@ return (
                           error: "",
                         })
                       }
-                      placeholder="Enter the existing password"
+                      placeholder={t("unlockPdf.passwordPlaceholder")}
                       disabled={selectedFile.isProcessing || !!selectedFile.unlockedBlob}
                       style={{
                         flex: 1,
@@ -426,12 +429,14 @@ return (
                       }
                       disabled={selectedFile.isProcessing || !!selectedFile.unlockedBlob}
                     >
-                      {selectedFile.showPassword ? "Hide" : "Show"}
+                      {selectedFile.showPassword
+                        ? t("unlockPdf.hidePassword")
+                        : t("unlockPdf.showPassword")}
                     </button>
                   </div>
 
                   <p style={{ fontSize: "12px", opacity: 0.75, margin: "14px 0" }}>
-                    Enter the password used to open this PDF. Leave it empty if the file does not require a password to open.
+                    {t("unlockPdf.passwordHelp")}
                   </p>
 
                   {selectedFile.error && (
@@ -443,14 +448,16 @@ return (
                   {selectedFile.unlockedBlob ? (
                     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                       <p className="protect-pdf-status-message" role="status" style={{ color: "#15803d" }}>
-                        Password protection removed successfully ({selectedFile.pageCount} pages).
+                        {t("unlockPdf.unlockSuccess", {
+                          count: selectedFile.pageCount ?? 0,
+                        })}
                       </p>
                       <button
                         type="button"
                         className="protect-pdf-primary-button"
                         onClick={() => downloadUnlockedFile(selectedFile)}
                       >
-                        Download unlocked PDF
+                        {t("unlockPdf.downloadUnlocked")}
                       </button>
                     </div>
                   ) : (
@@ -461,7 +468,9 @@ return (
                       onClick={() => void unlockPdf(selectedFile.id)}
                       disabled={selectedFile.isProcessing}
                     >
-                      {selectedFile.isProcessing ? "Unlocking PDF..." : "Unlock PDF"}
+                      {selectedFile.isProcessing
+                        ? t("unlockPdf.unlocking")
+                        : t("unlockPdf.unlock")}
                     </button>
                   )}
                 </>
@@ -472,10 +481,9 @@ return (
       )}
     </section>
 
-
-  <RelatedToolsSection items={relatedTools} />
-
+    <RelatedToolsSection items={relatedTools} />
   </main>
 );
+
 
 }

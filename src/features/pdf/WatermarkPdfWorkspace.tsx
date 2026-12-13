@@ -12,6 +12,7 @@ import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 
 type WatermarkPosition =
@@ -302,6 +303,7 @@ async function createWatermarkedPdf(
 
 export default function WatermarkPdfWorkspace() {
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { t } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nextId = useRef(1);
@@ -728,6 +730,7 @@ export default function WatermarkPdfWorkspace() {
   }) rotate(${activeConfig.rotation}deg)`;
 
 
+
 return (
   <main style={{ width: "100%", maxWidth: 1200, margin: "0 auto", padding: "24px 16px 48px", boxSizing: "border-box", color: "var(--ff-text, #111)" }}>
     {items.length === 0 && (
@@ -741,8 +744,8 @@ return (
           accept=".pdf,application/pdf"
           multiple
           emptyState
-          instructionText="Drag and drop your PDF files here"
-          triggerLabel="Upload PDF files"
+          instructionText={t("watermarkPdf.uploadInstruction")}
+          triggerLabel={t("watermarkPdf.uploadButton")}
           showTrigger
           wrapperClassName="compress-pdf-upload-area clean-upload-area circle-crop-empty-upload"
         />
@@ -764,13 +767,13 @@ return (
         <section style={{ ...cardStyle, marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 18 }}>PDF files</h2>
+              <h2 style={{ margin: 0, fontSize: 18 }}>{t("watermarkPdf.pdfFiles")}</h2>
               <p style={{ margin: "4px 0 0", color: "var(--ff-text-muted, #666)", fontSize: 13 }}>
-                {items.length} file(s) added
+                {t("watermarkPdf.filesAdded", { count: items.length })}
               </p>
             </div>
             <button type="button" style={secondaryButtonStyle} onClick={() => inputRef.current?.click()} disabled={busy}>
-              Add more PDFs
+              {t("watermarkPdf.addMorePdfs")}
             </button>
           </div>
 
@@ -797,14 +800,28 @@ return (
                     {index + 1}. <UploadedFileName value={item.file.name} focusable={false} />
                   </strong>
                   <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "var(--ff-text-muted, #666)" }}>
-                    {(item.file.size / 1024 / 1024).toFixed(2)} MB · {item.pdf ? `${item.pdf.numPages} pages` : item.loading ? "Loading…" : item.status}
+                    {(item.file.size / 1024 / 1024).toFixed(2)} MB · {item.pdf
+                      ? t("watermarkPdf.pageCount", { count: item.pdf.numPages })
+                      : item.loading
+                        ? t("watermarkPdf.statusLoading")
+                        : item.status}
                   </span>
                 </button>
                 <span style={{ fontSize: 12, color: item.status === "error" ? "#b42318" : "var(--ff-text-muted, #666)" }}>
-                  {item.loading ? "Loading" : item.status === "processing" ? "Processing" : item.status === "done" ? "Ready" : item.status === "error" ? "Error" : item.pdf ? "Loaded" : ""}
+                  {item.loading
+                    ? t("watermarkPdf.statusLoading")
+                    : item.status === "processing"
+                      ? t("watermarkPdf.statusProcessing")
+                      : item.status === "done"
+                        ? t("watermarkPdf.statusReady")
+                        : item.status === "error"
+                          ? t("watermarkPdf.statusError")
+                          : item.pdf
+                            ? t("watermarkPdf.statusLoaded")
+                            : ""}
                 </span>
-                <button type="button" style={secondaryButtonStyle} onClick={() => removeFile(item.id)} disabled={busy} aria-label={`Remove ${item.file.name}`}>
-                  Remove
+                <button type="button" style={secondaryButtonStyle} onClick={() => removeFile(item.id)} disabled={busy} aria-label={t("watermarkPdf.removeFileAria", { name: item.file.name })}>
+                  {t("common.delete")}
                 </button>
               </div>
             ))}
@@ -813,420 +830,423 @@ return (
           {uploadError && <p role="alert" style={{ color: "#b42318", margin: "12px 0 0", fontSize: 13 }}>{uploadError}</p>}
         </section>
 
+        {items.filter((item) => item.passwordPromptOpen).map((item) => (
+          <form
+            key={`password-${item.id}`}
+            onSubmit={(event) => handlePasswordSubmit(item.id, event)}
+            style={{ ...cardStyle, marginBottom: 16, display: "grid", gap: 10 }}
+          >
+            <strong>{t("watermarkPdf.unlockTitle", { name: item.file.name })}</strong>
+            <p style={{ margin: 0, fontSize: 13, color: "var(--ff-text-muted, #666)" }}>
+              {t("watermarkPdf.passwordProtected")}
+            </p>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={item.passwordInput}
+              onChange={(event) => updateItem(item.id, { passwordInput: event.target.value })}
+              placeholder={t("watermarkPdf.enterPdfPassword")}
+              style={fieldStyle}
+            />
+            {item.passwordError && <p role="alert" style={{ color: "#b42318", margin: 0 }}>{item.passwordError}</p>}
+            <div>
+              <button type="submit" style={primaryButtonStyle}>{t("tools.unlock-pdf.name")}</button>
+            </div>
+          </form>
+        ))}
 
-          {items.filter((item) => item.passwordPromptOpen).map((item) => (
-            <form
-              key={`password-${item.id}`}
-              onSubmit={(event) => handlePasswordSubmit(item.id, event)}
-              style={{ ...cardStyle, marginBottom: 16, display: "grid", gap: 10 }}
-            >
-              <strong>Unlock: {item.file.name}</strong>
-              <p style={{ margin: 0, fontSize: 13, color: "var(--ff-text-muted, #666)" }}>
-                This PDF is password-protected. Enter its password to continue.
-              </p>
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={item.passwordInput}
-                onChange={(event) => updateItem(item.id, { passwordInput: event.target.value })}
-                placeholder="Enter PDF password"
-                style={fieldStyle}
-              />
-              {item.passwordError && <p role="alert" style={{ color: "#b42318", margin: 0 }}>{item.passwordError}</p>}
-              <div>
-                <button type="submit" style={primaryButtonStyle}>Unlock PDF</button>
-              </div>
-            </form>
-          ))}
+        {activeItem && (
+          <>
+            <div className="watermark-pdf-layout" style={{ display: "grid", gridTemplateColumns: "minmax(300px, 0.85fr) minmax(0, 1.15fr)", gap: 16, alignItems: "start" }}>
+              <section style={{ display: "grid", gap: 12, minWidth: 0 }}>
+                <div style={cardStyle}>
+                  <h2 style={{ margin: "0 0 12px", fontSize: 18 }}>{t("watermarkPdf.settingsTitle")}</h2>
 
-          {activeItem && (
-            <>
-              <div className="watermark-pdf-layout" style={{ display: "grid", gridTemplateColumns: "minmax(300px, 0.85fr) minmax(0, 1.15fr)", gap: 16, alignItems: "start" }}>
-                <section style={{ display: "grid", gap: 12, minWidth: 0 }}>
-                  <div style={cardStyle}>
-                    <h2 style={{ margin: "0 0 12px", fontSize: 18 }}>Watermark settings</h2>
+                  <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                    {t("watermarkPdf.settingsMode")}
+                    <select
+                      value={settingsMode}
+                      onChange={(event) => changeSettingsMode(event.target.value as SettingsMode)}
+                      style={fieldStyle}
+                    >
+                      <option value="shared">{t("watermarkPdf.sharedSettings")}</option>
+                      <option value="individual">{t("watermarkPdf.individualSettings")}</option>
+                    </select>
+                  </label>
 
+                  <button
+                    type="button"
+                    style={{ ...secondaryButtonStyle, width: "100%", marginTop: 10 }}
+                    onClick={copySettingsToAll}
+                  >
+                    {t("watermarkPdf.copySettingsToAll")}
+                  </button>
+
+                  <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
                     <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                      Settings mode
+                      {t("watermarkPdf.watermarkTemplate")}
                       <select
-                        value={settingsMode}
-                        onChange={(event) => changeSettingsMode(event.target.value as SettingsMode)}
+                        value={activeConfig.template}
+                        onChange={(event) => {
+                          const template = event.target.value as WatermarkTemplate;
+                          updateActiveConfig({
+                            template,
+                            ...(template !== "custom" ? { text: template } : {}),
+                          });
+                        }}
                         style={fieldStyle}
                       >
-                        <option value="shared">Same settings for all PDFs</option>
-                        <option value="individual">Different settings per PDF</option>
+                        <option value="CONFIDENTIAL">CONFIDENTIAL</option>
+                        <option value="DRAFT">DRAFT</option>
+                        <option value="APPROVED">APPROVED</option>
+                        <option value="custom">{t("watermarkPdf.custom")}</option>
                       </select>
                     </label>
 
-                    <button
-                      type="button"
-                      style={{ ...secondaryButtonStyle, width: "100%", marginTop: 10 }}
-                      onClick={copySettingsToAll}
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                      {t("watermarkPdf.watermarkText")}
+                      <input
+                        type="text"
+                        maxLength={120}
+                        value={activeConfig.text}
+                        onChange={(event) => updateActiveConfig({ text: event.target.value, template: "custom" })}
+                        placeholder={t("watermarkPdf.watermarkTextPlaceholder")}
+                        style={fieldStyle}
+                      />
+                    </label>
+
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                      {t("imageCollage.position")}
+                      <select
+                        value={activeConfig.position}
+                        onChange={(event) => {
+                          const position = event.target.value as WatermarkPosition;
+                          updateActiveConfig({
+                            position,
+                            ...(position === "diagonal" ? { rotation: -35 } : {}),
+                          });
+                        }}
+                        style={fieldStyle}
+                      >
+                        <option value="top-left">{t("watermarkPdf.topLeft")}</option>
+                        <option value="top-center">{t("watermarkPdf.topCenter")}</option>
+                        <option value="top-right">{t("watermarkPdf.topRight")}</option>
+                        <option value="middle-left">{t("watermarkPdf.middleLeft")}</option>
+                        <option value="center">{t("watermarkPdf.center")}</option>
+                        <option value="middle-right">{t("watermarkPdf.middleRight")}</option>
+                        <option value="bottom-left">{t("watermarkPdf.bottomLeft")}</option>
+                        <option value="bottom-center">{t("watermarkPdf.bottomCenter")}</option>
+                        <option value="bottom-right">{t("watermarkPdf.bottomRight")}</option>
+                        <option value="diagonal">{t("watermarkPdf.diagonal")}</option>
+                        <option value="custom">{t("watermarkPdf.customPosition")}</option>
+                      </select>
+                    </label>
+
+                    {activeConfig.position === "custom" && (
+                      <>
+                        <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                          {t("watermarkPdf.horizontalPosition")}: {activeConfig.customX}%
+                          <input
+                            type="range"
+                            min="8"
+                            max="92"
+                            value={activeConfig.customX}
+                            onChange={(event) => updateActiveConfig({ customX: Number(event.target.value) })}
+                          />
+                        </label>
+                        <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                          {t("watermarkPdf.verticalPosition")}: {activeConfig.customY}%
+                          <input
+                            type="range"
+                            min="8"
+                            max="92"
+                            value={activeConfig.customY}
+                            onChange={(event) => updateActiveConfig({ customY: Number(event.target.value) })}
+                          />
+                        </label>
+                      </>
+                    )}
+
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                      {t("watermarkPdf.fontSize")}: {activeConfig.fontSize}px
+                      <input
+                        type="range"
+                        min="12"
+                        max="120"
+                        step="1"
+                        value={activeConfig.fontSize}
+                        onChange={(event) => updateActiveConfig({ fontSize: Number(event.target.value) })}
+                      />
+                    </label>
+
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                      {t("watermarkPdf.opacity")}: {Math.round(activeConfig.opacity * 100)}%
+                      <input
+                        type="range"
+                        min="0.05"
+                        max="1"
+                        step="0.01"
+                        value={activeConfig.opacity}
+                        onChange={(event) => updateActiveConfig({ opacity: Number(event.target.value) })}
+                      />
+                    </label>
+
+                    <label style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 12, fontSize: 13, fontWeight: 600 }}>
+                      {t("watermarkPdf.watermarkColor")}
+                      <input
+                        type="color"
+                        value={activeConfig.color}
+                        onChange={(event) => updateActiveConfig({ color: event.target.value })}
+                        aria-label={t("watermarkPdf.watermarkColor")}
+                        style={{ width: 54, height: 36, padding: 2, border: "1px solid var(--ff-border, #d1d5db)", background: "transparent" }}
+                      />
+                    </label>
+
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                      {t("watermarkPdf.rotation")}: {activeConfig.rotation}°
+                      <input
+                        type="range"
+                        min="-180"
+                        max="180"
+                        step="1"
+                        value={activeConfig.rotation}
+                        onChange={(event) => updateActiveConfig({ rotation: Number(event.target.value) })}
+                      />
+                    </label>
+
+                    <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                      {t("watermarkPdf.pageSelection")}
+                      <select
+                        value={activeConfig.pageSelectionMode}
+                        onChange={(event) => updateActiveConfig({ pageSelectionMode: event.target.value as PageSelectionMode })}
+                        style={fieldStyle}
+                      >
+                        <option value="all">{t("cropPdf.allPages")}</option>
+                        <option value="range">{t("watermarkPdf.pageRange")}</option>
+                        <option value="selected">{t("watermarkPdf.selectedPages")}</option>
+                        <option value="odd">{t("watermarkPdf.oddPages")}</option>
+                        <option value="even">{t("watermarkPdf.evenPages")}</option>
+                      </select>
+                    </label>
+
+                    {(activeConfig.pageSelectionMode === "range" || activeConfig.pageSelectionMode === "selected") && (
+                      <input
+                        type="text"
+                        value={activeConfig.pageSelectionExpression}
+                        onChange={(event) => updateActiveConfig({ pageSelectionExpression: event.target.value })}
+                        placeholder={activeConfig.pageSelectionMode === "range"
+                          ? t("watermarkPdf.exampleRange")
+                          : t("watermarkPdf.examplePages")}
+                        aria-label={t("watermarkPdf.pageNumbersAria")}
+                        style={fieldStyle}
+                      />
+                    )}
+
+                    {activeItem.pdf && (
+                      <p style={{ margin: 0, fontSize: 12, color: pageSelection.error ? "#b42318" : "var(--ff-text-muted, #666)" }}>
+                        {pageSelection.error || t("watermarkPdf.pagesSelected", { count: pageSelection.pages.length })}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div style={cardStyle}>
+                  <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>{t("watermarkPdf.processingTitle")}</h3>
+
+                  <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
+                    {t("watermarkPdf.applyWatermarkTo")}
+                    <select
+                      value={processingScope}
+                      onChange={(event) => setProcessingScope(event.target.value as ProcessingScope)}
+                      style={fieldStyle}
                     >
-                      Copy current settings to all PDFs
-                    </button>
+                      <option value="all">{t("watermarkPdf.allPdfFiles")}</option>
+                      <option value="single">{t("watermarkPdf.selectedPdfOnly")}</option>
+                    </select>
+                  </label>
 
-                    <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
-                      <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                        Watermark template
-                        <select
-                          value={activeConfig.template}
-                          onChange={(event) => {
-                            const template = event.target.value as WatermarkTemplate;
-                            updateActiveConfig({
-                              template,
-                              ...(template !== "custom" ? { text: template } : {}),
-                            });
-                          }}
-                          style={fieldStyle}
-                        >
-                          <option value="CONFIDENTIAL">CONFIDENTIAL</option>
-                          <option value="DRAFT">DRAFT</option>
-                          <option value="APPROVED">APPROVED</option>
-                          <option value="custom">Custom</option>
-                        </select>
-                      </label>
+                  <p style={{ fontSize: 12, color: "var(--ff-text-muted, #666)", lineHeight: 1.5 }}>
+                    {settingsMode === "shared"
+                      ? t("watermarkPdf.sharedDescription")
+                      : t("watermarkPdf.individualDescription")}
+                  </p>
 
-                      <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                        Watermark text
-                        <input
-                          type="text"
-                          maxLength={120}
-                          value={activeConfig.text}
-                          onChange={(event) => updateActiveConfig({ text: event.target.value, template: "custom" })}
-                          placeholder="Enter watermark text"
-                          style={fieldStyle}
-                        />
-                      </label>
+                  <button
+                    type="button"
+                    style={{ ...primaryButtonStyle, width: "100%", opacity: busy ? 0.65 : 1 }}
+                    disabled={busy || items.some((item) => item.loading) || !activeItem.pdf}
+                    onClick={() => void runProcessing()}
+                  >
+                    {busy
+                      ? t("watermarkPdf.processingPdfs")
+                      : processingScope === "single"
+                        ? t("watermarkPdf.applySelectedPdf")
+                        : t("watermarkPdf.applyAllPdfs")}
+                  </button>
+                </div>
+              </section>
 
-                      <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                        Position
-                        <select
-                          value={activeConfig.position}
-                          onChange={(event) => {
-                            const position = event.target.value as WatermarkPosition;
-                            updateActiveConfig({
-                              position,
-                              ...(position === "diagonal" ? { rotation: -35 } : {}),
-                            });
-                          }}
-                          style={fieldStyle}
-                        >
-                          <option value="top-left">Top left</option>
-                          <option value="top-center">Top center</option>
-                          <option value="top-right">Top right</option>
-                          <option value="middle-left">Middle left</option>
-                          <option value="center">Center</option>
-                          <option value="middle-right">Middle right</option>
-                          <option value="bottom-left">Bottom left</option>
-                          <option value="bottom-center">Bottom center</option>
-                          <option value="bottom-right">Bottom right</option>
-                          <option value="diagonal">Diagonal</option>
-                          <option value="custom">Custom position</option>
-                        </select>
-                      </label>
+              <section style={cardStyle}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: 18 }}>{t("watermarkPdf.previewTitle")}</h2>
+                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--ff-text-muted, #666)" }}>
+                      {activeItem.file.name}
+                    </p>
+                  </div>
+                  {activeItem.pdf && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <button
+                        type="button"
+                        style={secondaryButtonStyle}
+                        onClick={() => updateItem(activeItem.id, { pageNumber: Math.max(1, activeItem.pageNumber - 1) })}
+                        disabled={activeItem.pageNumber <= 1}
+                      >
+                        {t("watermarkPdf.previous")}
+                      </button>
+                      <span style={{ fontSize: 13, whiteSpace: "nowrap" }}>
+                        {activeItem.pageNumber} / {activeItem.pdf.numPages}
+                      </span>
+                      <button
+                        type="button"
+                        style={secondaryButtonStyle}
+                        onClick={() => updateItem(activeItem.id, { pageNumber: Math.min(activeItem.pdf!.numPages, activeItem.pageNumber + 1) })}
+                        disabled={activeItem.pageNumber >= activeItem.pdf.numPages}
+                      >
+                        {t("watermarkPdf.next")}
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-                      {activeConfig.position === "custom" && (
-                        <>
-                          <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                            Horizontal position: {activeConfig.customX}%
-                            <input
-                              type="range"
-                              min="8"
-                              max="92"
-                              value={activeConfig.customX}
-                              onChange={(event) => updateActiveConfig({ customX: Number(event.target.value) })}
-                            />
-                          </label>
-                          <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                            Vertical position: {activeConfig.customY}%
-                            <input
-                              type="range"
-                              min="8"
-                              max="92"
-                              value={activeConfig.customY}
-                              onChange={(event) => updateActiveConfig({ customY: Number(event.target.value) })}
-                            />
-                          </label>
-                        </>
+                {activeItem.loading && <p>{t("watermarkPdf.loadingPdfPreview")}</p>}
+                {!activeItem.loading && !activeItem.pdf && (
+                  <p style={{ color: "#b42318" }}>{activeItem.error || t("watermarkPdf.previewUnavailable")}</p>
+                )}
+
+                {activeItem.pdf && (
+                  <div style={{ overflow: "auto", maxHeight: 650, background: "var(--ff-surface-soft, #f6f9fe)", padding: 12, display: "flex", justifyContent: "center" }}>
+                    <div style={{ position: "relative", width: "fit-content", maxWidth: "100%", lineHeight: 0, boxShadow: "0 2px 12px rgba(0,0,0,0.12)" }}>
+                      <canvas ref={canvasRef} style={{ display: "block", maxWidth: "100%", height: "auto" }} />
+                      {activeConfig.text.trim() && isCurrentPageSelected && (
+                        <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
+                          <span
+                            dir="auto"
+                            style={{
+                              position: "absolute",
+                              left: `${anchor.x * 100}%`,
+                              top: `${anchor.y * 100}%`,
+                              transform: overlayTransform,
+                              transformOrigin: "center",
+                              fontSize: `clamp(10px, ${activeConfig.fontSize * 0.82}px, 120px)`,
+                              fontWeight: 700,
+                              color: activeConfig.color,
+                              opacity: activeConfig.opacity,
+                              whiteSpace: "nowrap",
+                              lineHeight: 1,
+                              maxWidth: "90%",
+                            }}
+                          >
+                            {activeConfig.text}
+                          </span>
+                        </div>
                       )}
+                    </div>
+                  </div>
+                )}
+                {previewError && <p role="alert" style={{ color: "#b42318", fontSize: 13 }}>{previewError}</p>}
+                {activeItem.previewError && <p role="alert" style={{ color: "#b42318" }}>{activeItem.previewError}</p>}
+              </section>
+            </div>
 
-                      <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                        Font size: {activeConfig.fontSize}px
-                        <input
-                          type="range"
-                          min="12"
-                          max="120"
-                          step="1"
-                          value={activeConfig.fontSize}
-                          onChange={(event) => updateActiveConfig({ fontSize: Number(event.target.value) })}
-                        />
-                      </label>
+            <section style={{ ...cardStyle, marginTop: 16 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
+                <h2 style={{ margin: 0, fontSize: 18 }}>{t("watermarkPdf.resultsTitle")}</h2>
+                {items.some((item) => item.outputBlob) && (
+                  <button
+                    type="button"
+                    onClick={() => void downloadAllProcessed()}
+                    disabled={zipBusy || busy}
+                    style={{
+                      padding: "9px 14px",
+                      border: "1px solid #2563eb",
+                      background: "#2563eb",
+                      color: "#fff",
+                      cursor: zipBusy || busy ? "not-allowed" : "pointer",
+                      opacity: zipBusy || busy ? 0.65 : 1,
+                    }}
+                  >
+                    {zipBusy ? t("watermarkPdf.preparingZip") : t("watermarkPdf.downloadAllZip")}
+                  </button>
+                )}
+              </div>
 
-                      <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                        Opacity: {Math.round(activeConfig.opacity * 100)}%
-                        <input
-                          type="range"
-                          min="0.05"
-                          max="1"
-                          step="0.01"
-                          value={activeConfig.opacity}
-                          onChange={(event) => updateActiveConfig({ opacity: Number(event.target.value) })}
-                        />
-                      </label>
+              {zipError && (
+                <p role="alert" style={{ margin: "0 0 10px", color: "#b42318", fontSize: 13 }}>
+                  {zipError}
+                </p>
+              )}
 
-                      <label style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 12, fontSize: 13, fontWeight: 600 }}>
-                        Watermark color
-                        <input
-                          type="color"
-                          value={activeConfig.color}
-                          onChange={(event) => updateActiveConfig({ color: event.target.value })}
-                          aria-label="Watermark color"
-                          style={{ width: 54, height: 36, padding: 2, border: "1px solid var(--ff-border, #d1d5db)", background: "transparent" }}
-                        />
-                      </label>
-
-                      <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                        Rotation: {activeConfig.rotation}°
-                        <input
-                          type="range"
-                          min="-180"
-                          max="180"
-                          step="1"
-                          value={activeConfig.rotation}
-                          onChange={(event) => updateActiveConfig({ rotation: Number(event.target.value) })}
-                        />
-                      </label>
-
-                      <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                        Page selection
-                        <select
-                          value={activeConfig.pageSelectionMode}
-                          onChange={(event) => updateActiveConfig({ pageSelectionMode: event.target.value as PageSelectionMode })}
-                          style={fieldStyle}
-                        >
-                          <option value="all">All pages</option>
-                          <option value="range">Page range</option>
-                          <option value="selected">Selected pages</option>
-                          <option value="odd">Odd pages</option>
-                          <option value="even">Even pages</option>
-                        </select>
-                      </label>
-
-                      {(activeConfig.pageSelectionMode === "range" || activeConfig.pageSelectionMode === "selected") && (
-                        <input
-                          type="text"
-                          value={activeConfig.pageSelectionExpression}
-                          onChange={(event) => updateActiveConfig({ pageSelectionExpression: event.target.value })}
-                          placeholder={activeConfig.pageSelectionMode === "range" ? "e.g. 2-5" : "e.g. 1, 3, 7"}
-                          aria-label="Page numbers"
-                          style={fieldStyle}
-                        />
+              <div style={{ display: "grid", gap: 8 }}>
+                {items.map((item) => (
+                  <div
+                    key={`result-${item.id}`}
+                    style={{
+                      padding: 12,
+                      border: "1px solid var(--ff-border, #e1e5eb)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 12,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: "1 1 220px" }}>
+                      <strong style={{ display: "block", fontSize: 13, overflowWrap: "anywhere" }}>
+                        {item.file.name}
+                      </strong>
+                      {item.status === "processing" && (
+                        <p style={{ margin: "6px 0 0", fontSize: 13 }}>{t("watermarkPdf.addingWatermark")}</p>
                       )}
-
-                      {activeItem.pdf && (
-                        <p style={{ margin: 0, fontSize: 12, color: pageSelection.error ? "#b42318" : "var(--ff-text-muted, #666)" }}>
-                          {pageSelection.error || `${pageSelection.pages.length} page(s) selected`}
+                      {item.success && (
+                        <p role="status" style={{ margin: "6px 0 0", color: "#166534", fontSize: 13 }}>
+                          {item.success}
+                        </p>
+                      )}
+                      {item.error && (
+                        <p role="alert" style={{ margin: "6px 0 0", color: "#b42318", fontSize: 13 }}>
+                          {item.error}
                         </p>
                       )}
                     </div>
-                  </div>
 
-                  <div style={cardStyle}>
-                    <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Processing</h3>
-
-                    <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                      Apply watermark to
-                      <select
-                        value={processingScope}
-                        onChange={(event) => setProcessingScope(event.target.value as ProcessingScope)}
-                        style={fieldStyle}
+                    {item.outputBlob && (
+                      <button
+                        type="button"
+                        onClick={() => downloadProcessedFile(item)}
+                        style={{
+                          padding: "8px 12px",
+                          border: "1px solid #2563eb",
+                          background: "#2563eb",
+                          color: "#fff",
+                          cursor: "pointer",
+                          flexShrink: 0,
+                        }}
                       >
-                        <option value="all">All PDF files</option>
-                        <option value="single">Selected PDF only</option>
-                      </select>
-                    </label>
-
-                    <p style={{ fontSize: 12, color: "var(--ff-text-muted, #666)", lineHeight: 1.5 }}>
-                      {settingsMode === "shared"
-                        ? "The same watermark settings will be used for every selected PDF."
-                        : "Each PDF will use its own watermark and page-selection settings."}
-                    </p>
-
-                    <button
-                      type="button"
-                      style={{ ...primaryButtonStyle, width: "100%", opacity: busy ? 0.65 : 1 }}
-                      disabled={busy || items.some((item) => item.loading) || !activeItem.pdf}
-                      onClick={() => void runProcessing()}
-                    >
-                      {busy ? "Processing PDFs…" : processingScope === "single" ? "Apply to selected PDF" : "Apply to all PDFs"}
-                    </button>
-                  </div>
-                </section>
-
-                <section style={cardStyle}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-                    <div>
-                      <h2 style={{ margin: 0, fontSize: 18 }}>Preview</h2>
-                      <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--ff-text-muted, #666)" }}>
-                        {activeItem.file.name}
-                      </p>
-                    </div>
-                    {activeItem.pdf && (
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <button
-                          type="button"
-                          style={secondaryButtonStyle}
-                          onClick={() => updateItem(activeItem.id, { pageNumber: Math.max(1, activeItem.pageNumber - 1) })}
-                          disabled={activeItem.pageNumber <= 1}
-                        >
-                          Previous
-                        </button>
-                        <span style={{ fontSize: 13, whiteSpace: "nowrap" }}>
-                          {activeItem.pageNumber} / {activeItem.pdf.numPages}
-                        </span>
-                        <button
-                          type="button"
-                          style={secondaryButtonStyle}
-                          onClick={() => updateItem(activeItem.id, { pageNumber: Math.min(activeItem.pdf!.numPages, activeItem.pageNumber + 1) })}
-                          disabled={activeItem.pageNumber >= activeItem.pdf.numPages}
-                        >
-                          Next
-                        </button>
-                      </div>
+                        {t("common.downloadPdf")}
+                      </button>
                     )}
                   </div>
-
-                  {activeItem.loading && <p>Loading PDF preview…</p>}
-                  {!activeItem.loading && !activeItem.pdf && (
-                    <p style={{ color: "#b42318" }}>{activeItem.error || "The PDF preview is not available."}</p>
-                  )}
-
-                  {activeItem.pdf && (
-                    <div style={{ overflow: "auto", maxHeight: 650, background: "var(--ff-surface-soft, #f6f9fe)", padding: 12, display: "flex", justifyContent: "center" }}>
-                      <div style={{ position: "relative", width: "fit-content", maxWidth: "100%", lineHeight: 0, boxShadow: "0 2px 12px rgba(0,0,0,0.12)" }}>
-                        <canvas ref={canvasRef} style={{ display: "block", maxWidth: "100%", height: "auto" }} />
-                        {activeConfig.text.trim() && isCurrentPageSelected && (
-                          <div aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none" }}>
-                            <span
-                              dir="auto"
-                              style={{
-                                position: "absolute",
-                                left: `${anchor.x * 100}%`,
-                                top: `${anchor.y * 100}%`,
-                                transform: overlayTransform,
-                                transformOrigin: "center",
-                                fontSize: `clamp(10px, ${activeConfig.fontSize * 0.82}px, 120px)`,
-                                fontWeight: 700,
-                                color: activeConfig.color,
-                                opacity: activeConfig.opacity,
-                                whiteSpace: "nowrap",
-                                lineHeight: 1,
-                                maxWidth: "90%",
-                              }}
-                            >
-                              {activeConfig.text}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {previewError && <p role="alert" style={{ color: "#b42318", fontSize: 13 }}>{previewError}</p>}
-                  {activeItem.previewError && <p role="alert" style={{ color: "#b42318" }}>{activeItem.previewError}</p>}
-                </section>
-
+                ))}
               </div>
+            </section>
+          </>
+        )}
+      </>
+    )}
 
-              <section style={{ ...cardStyle, marginTop: 16 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-                  <h2 style={{ margin: 0, fontSize: 18 }}>Processing results</h2>
-                  {items.some((item) => item.outputBlob) && (
-                    <button
-                      type="button"
-                      onClick={() => void downloadAllProcessed()}
-                      disabled={zipBusy || busy}
-                      style={{
-                        padding: "9px 14px",
-                        border: "1px solid #2563eb",
-                        background: "#2563eb",
-                        color: "#fff",
-                        cursor: zipBusy || busy ? "not-allowed" : "pointer",
-                        opacity: zipBusy || busy ? 0.65 : 1,
-                      }}
-                    >
-                      {zipBusy ? "Preparing ZIP…" : "Download all as ZIP"}
-                    </button>
-                  )}
-                </div>
+    <RelatedToolsSection items={relatedTools} />
+  </main>
+);
 
-                {zipError && (
-                  <p role="alert" style={{ margin: "0 0 10px", color: "#b42318", fontSize: 13 }}>
-                    {zipError}
-                  </p>
-                )}
-
-                <div style={{ display: "grid", gap: 8 }}>
-                  {items.map((item) => (
-                    <div
-                      key={`result-${item.id}`}
-                      style={{
-                        padding: 12,
-                        border: "1px solid var(--ff-border, #e1e5eb)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <div style={{ minWidth: 0, flex: "1 1 220px" }}>
-                        <strong style={{ display: "block", fontSize: 13, overflowWrap: "anywhere" }}>
-                          {item.file.name}
-                        </strong>
-                        {item.status === "processing" && (
-                          <p style={{ margin: "6px 0 0", fontSize: 13 }}>Adding watermark…</p>
-                        )}
-                        {item.success && (
-                          <p role="status" style={{ margin: "6px 0 0", color: "#166534", fontSize: 13 }}>
-                            {item.success}
-                          </p>
-                        )}
-                        {item.error && (
-                          <p role="alert" style={{ margin: "6px 0 0", color: "#b42318", fontSize: 13 }}>
-                            {item.error}
-                          </p>
-                        )}
-                      </div>
-
-                      {item.outputBlob && (
-                        <button
-                          type="button"
-                          onClick={() => downloadProcessedFile(item)}
-                          style={{
-                            padding: "8px 12px",
-                            border: "1px solid #2563eb",
-                            background: "#2563eb",
-                            color: "#fff",
-                            cursor: "pointer",
-                            flexShrink: 0,
-                          }}
-                        >
-                          Download PDF
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </>
-          )}
-        </>
-      )}
-
-
-  <RelatedToolsSection items={relatedTools} />
-
-    </main>
-  );
 }

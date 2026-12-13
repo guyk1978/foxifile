@@ -95,7 +95,7 @@ function getCompressionErrorMessage(
       message,
     )
   ) {
-    return "This PDF is password-protected. Please upload an unlocked PDF file.";
+    return t("compressPdf.passwordProtected");
   }
 
   return t("compressPdf.genericError");
@@ -487,9 +487,9 @@ export default function CompressPdfWorkspace() {
     accept=".pdf,application/pdf"
     multiple
     emptyState
-    instructionText="Drag and drop your PDF files here"
-    triggerLabel="Upload PDF files"
-    helperText="Your files are processed locally in your browser and are not uploaded."
+    instructionText={t("compressPdf.dropInstruction")}
+    triggerLabel={t("upload.uploadPdfFiles")}
+    helperText={t("compressPdf.localProcessingNotice")}
     onChange={(event) => {
       if (event.currentTarget.files) {
         void addFiles(event.currentTarget.files);
@@ -558,7 +558,7 @@ export default function CompressPdfWorkspace() {
                 disabled={busy || zipBusy}
                 style={{ padding: "9px 16px", background: "#f3f4f6", border: "1px solid #d1d5db", borderRadius: "6px", cursor: "pointer", fontWeight: "600", color: "#111827", fontSize: "14px" }}
               >
-                Add more files
+                {t("compressPdf.addMoreFiles")}
               </button>
               <button
                 type="button"
@@ -627,7 +627,7 @@ export default function CompressPdfWorkspace() {
                     aria-label={t("compressPdf.removeFile", { file: item.file.name })}
                     style={{ background: "#F3F4F6", border: "1px solid #DCE3ED", color: "#64748B", padding: "4px 8px", borderRadius: "4px", cursor: "pointer", fontSize: "12px", fontWeight: "600" }}
                   >
-                    Remove
+                    {t("compressPdf.remove")}
                   </button>
                 </div>
 

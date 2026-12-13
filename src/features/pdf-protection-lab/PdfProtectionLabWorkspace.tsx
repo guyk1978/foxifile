@@ -11,6 +11,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 type PdfDocument = {
   numPages: number;
@@ -1233,6 +1234,7 @@ async function createFoxiPdfArchive(
 }
 
 export default function PdfProtectionLabWorkspace() {
+  const { t } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const [file, setFile] = useState<File | null>(null);
@@ -2588,7 +2590,7 @@ return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
     <section
       className="tool-workspace remove-background-workspace"
-      aria-label="Remove background workspace"
+      aria-label={t("pdfProtectionLab.workspaceLabel")}
       style={{
         width: "100%",
         maxWidth: "100%",
@@ -2610,9 +2612,9 @@ return (
           inputRef={inputRef}
           accept=".pdf,application/pdf"
           emptyState
-          instructionText="Drag and drop your PDF files here"
-          triggerLabel="Upload PDF files"
-          helperText="Your files are processed locally in your browser and are not uploaded."
+          instructionText={t("pdfProtectionLab.dropInstruction")}
+          triggerLabel={t("pdfProtectionLab.upload")}
+          helperText={t("pdfProtectionLab.privacy")}
           wrapperClassName="pdf-protection-lab-upload-area clean-upload-area"
           onChange={(event) => {
             const nextFile = event.target.files?.[0] ?? null;
@@ -2657,7 +2659,11 @@ return (
         </p>
       )}
 
-      {loading && <p style={{ color: "#f5a34f" }}>Loading PDF pages...</p>}
+      {loading && (
+        <p style={{ color: "#f5a34f" }}>
+          {t("pdfProtectionLab.loading")}
+        </p>
+      )}
 
       {error && (
         <p role="alert" style={{ color: "#ff8d8d" }}>
@@ -2676,9 +2682,15 @@ return (
           <div className="pdf-protection-lab-workbench">
             <section className="pdf-protection-lab-active-preview-panel">
               <div className="pdf-protection-lab-panel-heading">
-                <h2>Page preview</h2>
-                <span>Page {activePageNumber} of {pdfDocument.numPages}</span>
+                <h2>{t("pdfProtectionLab.pagePreview")}</h2>
+                <span>
+                  {t("pdfProtectionLab.pageOf", {
+                    current: activePageNumber,
+                    total: pdfDocument.numPages,
+                  })}
+                </span>
               </div>
+
               <PdfPagePreview
                 document={pdfDocument}
                 pageNumber={activePageNumber}
@@ -2686,435 +2698,486 @@ return (
               />
             </section>
 
-              <div className="pdf-protection-lab-selection-column">
-                <section className="pdf-protection-lab-page-selection-panel">
-                  <div className="pdf-protection-lab-selection-heading">
-                    <div>
-                      <h2>Select pages</h2>
-                      <p>{selectedPages.size} of {pdfDocument.numPages} pages selected</p>
-                    </div>
-                    <div className="pdf-protection-lab-selection-actions">
-                      <button
-                        type="button"
-                        onClick={selectAll}
-                        disabled={isProtectionBusy}
-                        style={secondaryButtonStyle}
-                      >
-                        Select all
-                      </button>
-                      <button
-                        type="button"
-                        onClick={clearSelection}
-                        disabled={isProtectionBusy}
-                        style={secondaryButtonStyle}
-                      >
-                        Clear
-                      </button>
-                    </div>
+            <div className="pdf-protection-lab-selection-column">
+              <section className="pdf-protection-lab-page-selection-panel">
+                <div className="pdf-protection-lab-selection-heading">
+                  <div>
+                    <h2>{t("pdfProtectionLab.selectPages")}</h2>
+                    <p>
+                      {t("pdfProtectionLab.selectedCount", {
+                        selected: selectedPages.size,
+                        total: pdfDocument.numPages,
+                      })}
+                    </p>
                   </div>
 
-                  <div className="pdf-protection-lab-page-grid">
-                    {Array.from(
-                      { length: pdfDocument.numPages },
-                      (_, index) => index + 1,
-                    ).map((pageNumber) => (
-                      <PageNumberTile
-                        key={pageNumber}
-                        pageNumber={pageNumber}
-                        selected={selectedPages.has(pageNumber)}
-                        active={activePageNumber === pageNumber}
-                        disabled={isProtectionBusy}
-                        onClick={() => {
-                          setActivePageNumber(pageNumber);
-                          togglePage(pageNumber);
-                        }}
-                      />
-                    ))}
+                  <div className="pdf-protection-lab-selection-actions">
+                    <button
+                      type="button"
+                      onClick={selectAll}
+                      disabled={isProtectionBusy}
+                      style={secondaryButtonStyle}
+                    >
+                      {t("pdfProtectionLab.selectAll")}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={clearSelection}
+                      disabled={isProtectionBusy}
+                      style={secondaryButtonStyle}
+                    >
+                      {t("pdfProtectionLab.clear")}
+                    </button>
                   </div>
-                </section>
-            <section
-              style={{
-                marginTop: 0,
-                padding: 20,
-                borderRadius: 12,
-                background: "var(--surface, #ffffff)",
-                border: "1px solid var(--border, #dbe2ea)",
-                color: "var(--foreground, #111827)",
-              }}
-            >
-              <h2 style={{ fontSize: 20, margin: "0 0 8px" }}>
-                Protect selected pages
-              </h2>
-              <p style={{ color: "var(--muted-foreground, #64748b)", fontSize: 14, margin: "0 0 18px" }}>
-                Set one password for all selected pages. Your password must contain at least 8 characters.
-              </p>
-              <div style={{ display: "grid", gap: 14, maxWidth: 460 }}>
-                <div>
-                  <label htmlFor="foxipdf-shared-password" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>
-                    Password
-                  </label>
-                  <input
-                    id="foxipdf-shared-password"
-                    type="password"
-                    autoComplete="new-password"
-                    value={sharedPassword}
-                    disabled={isProtectionBusy}
-                    onChange={(event) => {
-                      setSharedPassword(event.target.value);
-                      setFoxiPdfArchive(null);
-                      setArchiveStatus("");
-                      setError("");
+                </div>
+
+                <div className="pdf-protection-lab-page-grid">
+                  {Array.from(
+                    { length: pdfDocument.numPages },
+                    (_, index) => index + 1,
+                  ).map((pageNumber) => (
+                    <PageNumberTile
+                      key={pageNumber}
+                      pageNumber={pageNumber}
+                      selected={selectedPages.has(pageNumber)}
+                      active={activePageNumber === pageNumber}
+                      disabled={isProtectionBusy}
+                      onClick={() => {
+                        setActivePageNumber(pageNumber);
+                        togglePage(pageNumber);
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
+
+              <section
+                style={{
+                  marginTop: 0,
+                  padding: 20,
+                  borderRadius: 12,
+                  background: "var(--surface, #ffffff)",
+                  border: "1px solid var(--border, #dbe2ea)",
+                  color: "var(--foreground, #111827)",
+                }}
+              >
+                <h2 style={{ fontSize: 20, margin: "0 0 8px" }}>
+                  {t("pdfProtectionLab.protectSelected")}
+                </h2>
+
+                <p style={{ color: "var(--muted-foreground, #64748b)", fontSize: 14, margin: "0 0 18px" }}>
+                  {t("pdfProtectionLab.passwordInstructions")}
+                </p>
+
+                <div style={{ display: "grid", gap: 14, maxWidth: 460 }}>
+                  <div>
+                    <label htmlFor="foxipdf-shared-password" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>
+                      {t("pdfProtectionLab.password")}
+                    </label>
+
+                    <input
+                      id="foxipdf-shared-password"
+                      type="password"
+                      autoComplete="new-password"
+                      value={sharedPassword}
+                      disabled={isProtectionBusy}
+                      onChange={(event) => {
+                        setSharedPassword(event.target.value);
+                        setFoxiPdfArchive(null);
+                        setArchiveStatus("");
+                        setError("");
+                      }}
+                      placeholder={t("pdfProtectionLab.passwordPlaceholder")}
+                      style={passwordInputStyle}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="foxipdf-shared-password-confirmation" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>
+                      {t("pdfProtectionLab.confirmPassword")}
+                    </label>
+
+                    <input
+                      id="foxipdf-shared-password-confirmation"
+                      type="password"
+                      autoComplete="new-password"
+                      value={sharedPasswordConfirmation}
+                      disabled={isProtectionBusy}
+                      onChange={(event) => {
+                        setSharedPasswordConfirmation(event.target.value);
+                        setFoxiPdfArchive(null);
+                        setArchiveStatus("");
+                        setError("");
+                      }}
+                      placeholder={t("pdfProtectionLab.confirmPlaceholder")}
+                      style={passwordInputStyle}
+                    />
+                  </div>
+
+                  {sharedPassword.length > 0 && sharedPassword.length < 8 && (
+                    <p style={{ color: "#b45309", fontSize: 12, margin: 0 }}>
+                      {t("pdfProtectionLab.passwordMinLength")}
+                    </p>
+                  )}
+
+                  {sharedPasswordConfirmation.length > 0 && sharedPassword !== sharedPasswordConfirmation && (
+                    <p style={{ color: "#b91c1c", fontSize: 12, margin: 0 }}>
+                      {t("pdfProtectionLab.passwordMismatch")}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={protectSelectedPages}
+                    disabled={!file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading}
+                    style={{
+                      border: "1px solid var(--ff-primary, #2563eb)",
+                      borderRadius: 6,
+                      background: !file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading
+                        ? "var(--surface-hover, #e5e7eb)"
+                        : "var(--ff-primary, #2563eb)",
+                      color: !file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading
+                        ? "var(--muted, #64748b)"
+                        : "#ffffff",
+                      padding: "12px 18px",
+                      cursor: !file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading
+                        ? "not-allowed"
+                        : "pointer",
+                      fontSize: 14,
+                      fontWeight: 600,
                     }}
-                    placeholder="Enter a password (at least 8 characters)"
-                    style={passwordInputStyle}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="foxipdf-shared-password-confirmation" style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 7 }}>
-                    Confirm password
-                  </label>
-                  <input
-                    id="foxipdf-shared-password-confirmation"
-                    type="password"
-                    autoComplete="new-password"
-                    value={sharedPasswordConfirmation}
-                    disabled={isProtectionBusy}
-                    onChange={(event) => {
-                      setSharedPasswordConfirmation(event.target.value);
-                      setFoxiPdfArchive(null);
-                      setArchiveStatus("");
-                      setError("");
-                    }}
-                    placeholder="Confirm your password"
-                    style={passwordInputStyle}
-                  />
-                </div>
-                {sharedPassword.length > 0 && sharedPassword.length < 8 && (
-                  <p style={{ color: "#b45309", fontSize: 12, margin: 0 }}>
-                    Use at least 8 characters.
-                  </p>
-                )}
-                {sharedPasswordConfirmation.length > 0 && sharedPassword !== sharedPasswordConfirmation && (
-                  <p style={{ color: "#b91c1c", fontSize: 12, margin: 0 }}>
-                    Passwords do not match.
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={protectSelectedPages}
-                  disabled={!file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading}
-                  style={{
-                    border: "1px solid var(--ff-primary, #2563eb)",
-                    borderRadius: 6,
-                    background: !file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading
-                      ? "var(--surface-hover, #e5e7eb)"
-                      : "var(--ff-primary, #2563eb)",
-                    color: !file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading
-                      ? "var(--muted, #64748b)"
-                      : "#ffffff",
-                    padding: "12px 18px",
-                    cursor: !file || !pdfDocument || !passwordSetupReady || isProtectionBusy || loading
-                      ? "not-allowed"
-                      : "pointer",
-                    fontSize: 14,
-                    fontWeight: 600,
-                  }}
-                >
-                  {isProtectionBusy ? "Protecting selected pages..." : "Protect Selected Pages"}
-                </button>
-              </div>
-              {(cryptoTestStatus || extractionStatus || processingStatus || archiveStatus) && (
-                <div aria-live="polite" style={{ display: "grid", gap: 6, marginTop: 16, fontSize: 13, color: "var(--text, #111111)" }}>
-                  {cryptoTestStatus && <p style={{ margin: 0 }}>{cryptoTestStatus}</p>}
-                  {extractionStatus && <p style={{ margin: 0 }}>{extractionStatus}</p>}
-                  {processingStatus && <p style={{ margin: 0 }}>{processingStatus}</p>}
-                  {archiveStatus && <p style={{ margin: 0 }}>{archiveStatus}</p>}
-                </div>
-              )}
-              {foxiPdfArchive && (
-                <div style={{ marginTop: 18, padding: 16, border: "1px solid var(--border, #dbe2ea)", background: "var(--surface, #ffffff)", color: "var(--text, #111111)" }}>
-                  <strong>Protected archive is ready</strong>
-                  <p style={{ fontSize: 13, lineHeight: 1.6 }}>
-                    Download the .foxipdf archive. It can be opened and browsed with the FOXIPDF reader below; it is not a standard PDF file.
-                  </p>
-                  <button type="button" onClick={downloadFoxiPdfArchive} disabled={isProtectionBusy} style={{ ...secondaryButtonStyle, color: "var(--text, #111111)", background: "var(--surface-hover, #f6f9fe)" }}>
-                    Download Protected Archive
+                  >
+                    {isProtectionBusy
+                      ? t("pdfProtectionLab.protecting")
+                      : t("pdfProtectionLab.protectButton")}
                   </button>
                 </div>
-              )}
-              <p style={{ color: "var(--muted-foreground, #64748b)", fontSize: 12, margin: "16px 0 0" }}>
-                Selected pages are password-protected. Unselected pages remain ordinary PDF pages inside the archive.
-              </p>
-            </section>
-              </div>
+
+                {(cryptoTestStatus || extractionStatus || processingStatus || archiveStatus) && (
+                  <div aria-live="polite" style={{ display: "grid", gap: 6, marginTop: 16, fontSize: 13, color: "var(--text, #111111)" }}>
+                    {cryptoTestStatus && <p style={{ margin: 0 }}>{cryptoTestStatus}</p>}
+                    {extractionStatus && <p style={{ margin: 0 }}>{extractionStatus}</p>}
+                    {processingStatus && <p style={{ margin: 0 }}>{processingStatus}</p>}
+                    {archiveStatus && <p style={{ margin: 0 }}>{archiveStatus}</p>}
+                  </div>
+                )}
+
+                {foxiPdfArchive && (
+                  <div style={{ marginTop: 18, padding: 16, border: "1px solid var(--border, #dbe2ea)", background: "var(--surface, #ffffff)", color: "var(--text, #111111)" }}>
+                    <strong>{t("pdfProtectionLab.archiveReady")}</strong>
+
+                    <p style={{ fontSize: 13, lineHeight: 1.6 }}>
+                      {t("pdfProtectionLab.archiveDescription")}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={downloadFoxiPdfArchive}
+                      disabled={isProtectionBusy}
+                      style={{ ...secondaryButtonStyle, color: "var(--text, #111111)", background: "var(--surface-hover, #f6f9fe)" }}
+                    >
+                      {t("pdfProtectionLab.downloadArchive")}
+                    </button>
+                  </div>
+                )}
+
+                <p style={{ color: "var(--muted-foreground, #64748b)", fontSize: 12, margin: "16px 0 0" }}>
+                  {t("pdfProtectionLab.selectionSummary")}
+                </p>
+              </section>
             </div>
-          </>
-        )}
-        <details
+          </div>
+        </>
+      )}
+
+      <details
+        style={{
+          marginTop: 28,
+          border: "1px solid var(--border, #dbe2ea)",
+          background: "var(--surface, #ffffff)",
+          padding: 16,
+        }}
+      >
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+          {t("pdfProtectionLab.removeProtectionTitle")}
+        </summary>
+
+        <section
           style={{
-            marginTop: 28,
+            marginTop: 24,
+            padding: 24,
             border: "1px solid var(--border, #dbe2ea)",
             background: "var(--surface, #ffffff)",
-            padding: 16,
+            boxSizing: "border-box",
           }}
         >
-          <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-            Decryption and FOXIPDF reader
-          </summary>
+          <h2 style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700 }}>
+            {t("pdfProtectionLab.restoreButton")}
+          </h2>
 
-          <section
-            style={{
-              marginTop: 24,
-              padding: 24,
-              border: "1px solid var(--border, #dbe2ea)",
-              background: "var(--surface, #ffffff)",
-              boxSizing: "border-box",
-            }}
-          >
-            <h2 style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 700 }}>
-              Remove Protection
-            </h2>
+          <p style={{ margin: "0 0 20px", lineHeight: 1.6, opacity: 0.75 }}>
+            {t("pdfProtectionLab.restoreDescription")}
+          </p>
 
-            <p style={{ margin: "0 0 20px", lineHeight: 1.6, opacity: 0.75 }}>
-              Restore a FOXIPDF archive to one standard PDF document. Enter the password used to protect each protected page.
-            </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
+            <label htmlFor="remove-protection-file" style={{ fontWeight: 600 }}>
+              {t("pdfProtectionLab.chooseArchive")}
+            </label>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
-              <label htmlFor="remove-protection-file" style={{ fontWeight: 600 }}>
-                Choose a FOXIPDF file
-              </label>
+            <input
+              id="remove-protection-file"
+              type="file"
+              accept=".foxipdf,application/zip"
+              disabled={removeProtectionProcessing}
+              onChange={(event) => {
+                const selectedFile = event.target.files?.[0] ?? null;
+                setRemoveProtectionFile(selectedFile);
+                setRemoveProtectionArchive(null);
+                setRemoveProtectionSharedPassword("");
+                setRemoveProtectionPasswords({});
+                setRemoveProtectionResult(null);
+                setRemoveProtectionStatus("");
+              }}
+            />
 
-              <input
-                id="remove-protection-file"
-                type="file"
-                accept=".foxipdf,application/zip"
-                disabled={removeProtectionProcessing}
-                onChange={(event) => {
-                  const selectedFile = event.target.files?.[0] ?? null;
-                  setRemoveProtectionFile(selectedFile);
-                  setRemoveProtectionArchive(null);
-                  setRemoveProtectionSharedPassword("");
-                  setRemoveProtectionPasswords({});
-                  setRemoveProtectionResult(null);
-                  setRemoveProtectionStatus("");
-                }}
-              />
+            <button
+              type="button"
+              onClick={loadRemoveProtectionArchive}
+              disabled={!removeProtectionFile || removeProtectionProcessing}
+              style={{
+                padding: "10px 18px",
+                border: "1px solid var(--border, #cbd5e1)",
+                background: "var(--surface, #ffffff)",
+                color: "inherit",
+                cursor: !removeProtectionFile || removeProtectionProcessing ? "not-allowed" : "pointer",
+                opacity: !removeProtectionFile || removeProtectionProcessing ? 0.55 : 1,
+              }}
+            >
+              {removeProtectionProcessing
+                ? t("pdfProtectionLab.pleaseWait")
+                : t("pdfProtectionLab.validateArchive")}
+            </button>
+          </div>
+
+          {removeProtectionArchive && (
+            <div style={{ marginTop: 24 }}>
+              <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>
+                {t("pdfProtectionLab.archiveContents")}
+              </h3>
+
+              <p style={{ margin: "0 0 16px", lineHeight: 1.6 }}>
+                {t("pdfProtectionLab.archiveSummary", {
+                  pageCount: removeProtectionArchive.summary.pageCount,
+                  protectedCount: removeProtectionArchive.summary.protectedCount,
+                  ordinaryCount: removeProtectionArchive.summary.ordinaryCount,
+                })}
+              </p>
+
+              <div style={{ borderTop: "1px solid var(--border, #dbe2ea)" }}>
+                {removeProtectionArchive.pages.map((page) => (
+                  <div
+                    key={page.pageId}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 16,
+                      padding: "10px 4px",
+                      borderBottom: "1px solid var(--border, #dbe2ea)",
+                    }}
+                  >
+                    <span>
+                      {t("pdfProtectionLab.pageLabel", {
+                        page: page.originalPageNumber,
+                      })}
+                    </span>
+
+                    <span style={{ opacity: 0.7, fontSize: 13 }}>
+                      {page.protection === "password"
+                        ? t("pdfProtectionLab.protected")
+                        : t("pdfProtectionLab.noPassword")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {removeProtectionArchive.summary.protectedCount > 0 && (
+                <div style={{ marginTop: 24 }}>
+                  <h3 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 700 }}>
+                    {t("pdfProtectionLab.pagePasswords")}
+                  </h3>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 20, marginBottom: 16 }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+                      <input
+                        type="radio"
+                        name="remove-protection-password-mode"
+                        checked={removeProtectionUseSharedPassword}
+                        onChange={() => setRemoveProtectionUseSharedPassword(true)}
+                      />
+                      {t("pdfProtectionLab.useSamePassword")}
+                    </label>
+
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+                      <input
+                        type="radio"
+                        name="remove-protection-password-mode"
+                        checked={!removeProtectionUseSharedPassword}
+                        onChange={() => setRemoveProtectionUseSharedPassword(false)}
+                      />
+                      {t("pdfProtectionLab.individualPasswords")}
+                    </label>
+                  </div>
+
+                  {removeProtectionUseSharedPassword ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      <label htmlFor="remove-protection-shared-password">
+                        {t("pdfProtectionLab.passwordForAll")}
+                      </label>
+
+                      <input
+                        id="remove-protection-shared-password"
+                        type="password"
+                        autoComplete="new-password"
+                        value={removeProtectionSharedPassword}
+                        onChange={(event) => {
+                          setRemoveProtectionSharedPassword(event.target.value);
+                          setRemoveProtectionResult(null);
+                        }}
+                        style={{
+                          width: "100%",
+                          maxWidth: 420,
+                          boxSizing: "border-box",
+                          padding: 10,
+                          border: "1px solid var(--border, #cbd5e1)",
+                          background: "var(--surface, #ffffff)",
+                          color: "inherit",
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                      {removeProtectionArchive.pages
+                        .filter((page) => page.protection === "password")
+                        .map((page) => (
+                          <div
+                            key={page.pageId}
+                            style={{ display: "flex", flexDirection: "column", gap: 8 }}
+                          >
+                            <label htmlFor={`remove-protection-password-${page.originalPageNumber}`}>
+                              {t("pdfProtectionLab.passwordForPage", {
+                                page: page.originalPageNumber,
+                              })}
+                            </label>
+
+                            <input
+                              id={`remove-protection-password-${page.originalPageNumber}`}
+                              type="password"
+                              autoComplete="new-password"
+                              value={removeProtectionPasswords[page.originalPageNumber] ?? ""}
+                              onChange={(event) => {
+                                setRemoveProtectionPasswords((current) => ({
+                                  ...current,
+                                  [page.originalPageNumber]: event.target.value,
+                                }));
+                                setRemoveProtectionResult(null);
+                              }}
+                              style={{
+                                width: "100%",
+                                maxWidth: 420,
+                                boxSizing: "border-box",
+                                padding: 10,
+                                border: "1px solid var(--border, #cbd5e1)",
+                                background: "var(--surface, #ffffff)",
+                                color: "inherit",
+                              }}
+                            />
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <button
                 type="button"
-                onClick={loadRemoveProtectionArchive}
-                disabled={!removeProtectionFile || removeProtectionProcessing}
+                onClick={removeProtectionFromFoxiPdf}
+                disabled={
+                  removeProtectionProcessing ||
+                  (removeProtectionUseSharedPassword
+                    ? !removeProtectionSharedPassword
+                    : removeProtectionArchive.pages.some(
+                        (page) =>
+                          page.protection === "password" &&
+                          !removeProtectionPasswords[page.originalPageNumber],
+                      ))
+                }
                 style={{
-                  padding: "10px 18px",
-                  border: "1px solid var(--border, #cbd5e1)",
-                  background: "var(--surface, #ffffff)",
-                  color: "inherit",
-                  cursor: !removeProtectionFile || removeProtectionProcessing ? "not-allowed" : "pointer",
-                  opacity: !removeProtectionFile || removeProtectionProcessing ? 0.55 : 1,
+                  marginTop: 24,
+                  padding: "12px 20px",
+                  border: "1px solid var(--primary, #2563eb)",
+                  background: "var(--primary, #2563eb)",
+                  color: "#ffffff",
+                  cursor: removeProtectionProcessing ? "not-allowed" : "pointer",
+                  opacity: removeProtectionProcessing ? 0.6 : 1,
                 }}
               >
-                {removeProtectionProcessing ? "Please wait..." : "Validate FOXIPDF archive"}
+                {removeProtectionProcessing
+                  ? t("pdfProtectionLab.restoring")
+                  : t("pdfProtectionLab.restoreButton")}
               </button>
             </div>
+          )}
 
-            {removeProtectionArchive && (
-              <div style={{ marginTop: 24 }}>
-                <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>
-                  Archive contents
-                </h3>
-
-                <p style={{ margin: "0 0 16px", lineHeight: 1.6 }}>
-                  {removeProtectionArchive.summary.pageCount} pages ·{" "}
-                  {removeProtectionArchive.summary.protectedCount} protected ·{" "}
-                  {removeProtectionArchive.summary.ordinaryCount} without password
-                </p>
-
-                <div style={{ borderTop: "1px solid var(--border, #dbe2ea)" }}>
-                  {removeProtectionArchive.pages.map((page) => (
-                    <div
-                      key={page.pageId}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 16,
-                        padding: "10px 4px",
-                        borderBottom: "1px solid var(--border, #dbe2ea)",
-                      }}
-                    >
-                      <span>Page {page.originalPageNumber}</span>
-                      <span style={{ opacity: 0.7, fontSize: 13 }}>
-                        {page.protection === "password" ? "Protected" : "No password"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {removeProtectionArchive.summary.protectedCount > 0 && (
-                  <div style={{ marginTop: 24 }}>
-                    <h3 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 700 }}>
-                      Page passwords
-                    </h3>
-
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 20, marginBottom: 16 }}>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
-                        <input
-                          type="radio"
-                          name="remove-protection-password-mode"
-                          checked={removeProtectionUseSharedPassword}
-                          onChange={() => setRemoveProtectionUseSharedPassword(true)}
-                        />
-                        Use one password for all protected pages
-                      </label>
-
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
-                        <input
-                          type="radio"
-                          name="remove-protection-password-mode"
-                          checked={!removeProtectionUseSharedPassword}
-                          onChange={() => setRemoveProtectionUseSharedPassword(false)}
-                        />
-                        Enter passwords individually
-                      </label>
-                    </div>
-
-                    {removeProtectionUseSharedPassword ? (
-                      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                        <label htmlFor="remove-protection-shared-password">
-                          Password for all protected pages
-                        </label>
-                        <input
-                          id="remove-protection-shared-password"
-                          type="password"
-                          autoComplete="new-password"
-                          value={removeProtectionSharedPassword}
-                          onChange={(event) => {
-                            setRemoveProtectionSharedPassword(event.target.value);
-                            setRemoveProtectionResult(null);
-                          }}
-                          style={{
-                            width: "100%",
-                            maxWidth: 420,
-                            boxSizing: "border-box",
-                            padding: 10,
-                            border: "1px solid var(--border, #cbd5e1)",
-                            background: "var(--surface, #ffffff)",
-                            color: "inherit",
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                        {removeProtectionArchive.pages
-                          .filter((page) => page.protection === "password")
-                          .map((page) => (
-                            <div
-                              key={page.pageId}
-                              style={{ display: "flex", flexDirection: "column", gap: 8 }}
-                            >
-                              <label htmlFor={`remove-protection-password-${page.originalPageNumber}`}>
-                                Password for page {page.originalPageNumber}
-                              </label>
-                              <input
-                                id={`remove-protection-password-${page.originalPageNumber}`}
-                                type="password"
-                                autoComplete="new-password"
-                                value={removeProtectionPasswords[page.originalPageNumber] ?? ""}
-                                onChange={(event) => {
-                                  setRemoveProtectionPasswords((current) => ({
-                                    ...current,
-                                    [page.originalPageNumber]: event.target.value,
-                                  }));
-                                  setRemoveProtectionResult(null);
-                                }}
-                                style={{
-                                  width: "100%",
-                                  maxWidth: 420,
-                                  boxSizing: "border-box",
-                                  padding: 10,
-                                  border: "1px solid var(--border, #cbd5e1)",
-                                  background: "var(--surface, #ffffff)",
-                                  color: "inherit",
-                                }}
-                              />
-                            </div>
-                          ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={removeProtectionFromFoxiPdf}
-                  disabled={
-                    removeProtectionProcessing ||
-                    (removeProtectionUseSharedPassword
-                      ? !removeProtectionSharedPassword
-                      : removeProtectionArchive.pages.some(
-                          (page) =>
-                            page.protection === "password" &&
-                            !removeProtectionPasswords[page.originalPageNumber],
-                        ))
-                  }
-                  style={{
-                    marginTop: 24,
-                    padding: "12px 20px",
-                    border: "1px solid var(--primary, #2563eb)",
-                    background: "var(--primary, #2563eb)",
-                    color: "#ffffff",
-                    cursor: removeProtectionProcessing ? "not-allowed" : "pointer",
-                    opacity: removeProtectionProcessing ? 0.6 : 1,
-                  }}
-                >
-                  {removeProtectionProcessing ? "Restoring PDF..." : "Remove Protection & Create PDF"}
-                </button>
-              </div>
-            )}
-
-            {removeProtectionStatus && (
-              <p role="status" aria-live="polite" style={{ margin: "16px 0 0", lineHeight: 1.6 }}>
-                {removeProtectionStatus}
-              </p>
-            )}
-
-            {removeProtectionResult && (
-              <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px solid var(--border, #dbe2ea)" }}>
-                <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>
-                  PDF ready
-                </h3>
-                <p style={{ margin: "0 0 12px", lineHeight: 1.6 }}>
-                  {removeProtectionResult.pageCount} pages restored successfully.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const url = URL.createObjectURL(removeProtectionResult.blob);
-                    const anchor = document.createElement("a");
-                    anchor.href = url;
-                    anchor.download = removeProtectionResult.fileName;
-                    document.body.appendChild(anchor);
-                    anchor.click();
-                    anchor.remove();
-                    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-                  }}
-                  style={{
-                    padding: "12px 20px",
-                    border: "1px solid var(--primary, #2563eb)",
-                    background: "var(--primary, #2563eb)",
-                    color: "#ffffff",
-                    cursor: "pointer",
-                  }}
-                >
-                  Download restored PDF
-                </button>
-              </div>
-            )}
-
-            <p style={{ opacity: 0.6, fontSize: 12, margin: "18px 0 0" }}>
-              Your files are processed locally in your browser and are not uploaded.
+          {removeProtectionStatus && (
+            <p role="status" aria-live="polite" style={{ margin: "16px 0 0", lineHeight: 1.6 }}>
+              {removeProtectionStatus}
             </p>
-          </section>
+          )}
+
+          {removeProtectionResult && (
+            <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px solid var(--border, #dbe2ea)" }}>
+              <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700 }}>
+                {t("pdfProtectionLab.pdfReady")}
+              </h3>
+
+              <p style={{ margin: "0 0 12px", lineHeight: 1.6 }}>
+                {t("pdfProtectionLab.pagesRestored", {
+                  count: removeProtectionResult.pageCount,
+                })}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const url = URL.createObjectURL(removeProtectionResult.blob);
+                  const anchor = document.createElement("a");
+                  anchor.href = url;
+                  anchor.download = removeProtectionResult.fileName;
+                  document.body.appendChild(anchor);
+                  anchor.click();
+                  anchor.remove();
+                  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}
+                style={{
+                  padding: "12px 20px",
+                  border: "1px solid var(--primary, #2563eb)",
+                  background: "var(--primary, #2563eb)",
+                  color: "#ffffff",
+                  cursor: "pointer",
+                }}
+              >
+                {t("pdfProtectionLab.downloadPdf")}
+              </button>
+            </div>
+          )}
+
+          <p style={{ opacity: 0.6, fontSize: 12, margin: "18px 0 0" }}>
+            {t("pdfProtectionLab.privacy")}
+          </p>
+        </section>
+
         <section
           style={{
             marginTop: 32,
@@ -3125,11 +3188,11 @@ return (
           }}
         >
           <h2 style={{ margin: "0 0 8px", fontSize: 20 }}>
-            Open a FOXIPDF archive
+            {t("pdfProtectionLab.openArchive")}
           </h2>
 
           <p style={{ margin: "0 0 18px", opacity: 0.75, lineHeight: 1.6 }}>
-            Select a .foxipdf file to validate the archive and browse its ordinary and password-protected pages.
+            {t("pdfProtectionLab.openArchiveDescription")}
           </p>
 
           <input
@@ -3154,7 +3217,8 @@ return (
 
           {readerFile && (
             <p style={{ margin: "12px 0", opacity: 0.8, overflowWrap: "anywhere" }}>
-              Selected file: <UploadedFileName value={readerFile.name} />
+              {t("pdfProtectionLab.selectedFile")}{" "}
+              <UploadedFileName value={readerFile.name} />
             </p>
           )}
 
@@ -3174,7 +3238,9 @@ return (
               opacity: !readerFile || loadingFoxiPdf ? 0.6 : 1,
             }}
           >
-            {loadingFoxiPdf ? "Validating archive..." : "Validate and load archive"}
+            {loadingFoxiPdf
+              ? t("pdfProtectionLab.archiveValidating")
+              : t("pdfProtectionLab.validateAndLoad")}
           </button>
 
           {readerStatus && (
@@ -3201,13 +3267,29 @@ return (
                 lineHeight: 1.8,
               }}
             >
-              <strong>Validated archive</strong>
+              <strong>{t("pdfProtectionLab.validatedArchive")}</strong>
+
               <div style={{ overflowWrap: "anywhere" }}>
                 {readerSummary.fileName}
               </div>
-              <div>Pages: {readerSummary.pageCount}</div>
-              <div>Protected pages: {readerSummary.protectedCount}</div>
-              <div>Ordinary pages: {readerSummary.ordinaryCount}</div>
+
+              <div>
+                {t("pdfProtectionLab.pagesCount", {
+                  count: readerSummary.pageCount,
+                })}
+              </div>
+
+              <div>
+                {t("pdfProtectionLab.protectedCount", {
+                  count: readerSummary.protectedCount,
+                })}
+              </div>
+
+              <div>
+                {t("pdfProtectionLab.ordinaryCount", {
+                  count: readerSummary.ordinaryCount,
+                })}
+              </div>
             </div>
           )}
 
@@ -3215,7 +3297,7 @@ return (
             <div
               tabIndex={0}
               ref={readerContainerRef}
-              aria-label="PDF page reader. Use the left and right arrow keys to navigate."
+              aria-label={t("pdfProtectionLab.readerAria")}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
@@ -3259,10 +3341,16 @@ return (
               >
                 <div>
                   <strong>
-                    Page {readerPageIndex + 1} of {readerArchive.pages.length}
+                    {t("pdfProtectionLab.pageOf", {
+                      current: readerPageIndex + 1,
+                      total: readerArchive.pages.length,
+                    })}
                   </strong>
+
                   <div style={{ marginTop: 4, fontSize: 12, opacity: 0.7 }}>
-                    Original page {readerArchive.pages[readerPageIndex].originalPageNumber}
+                    {t("pdfProtectionLab.originalPage", {
+                      page: readerArchive.pages[readerPageIndex].originalPageNumber,
+                    })}
                   </div>
                 </div>
 
@@ -3281,7 +3369,7 @@ return (
                       opacity: readerPageIndex === 0 ? 0.45 : 1,
                     }}
                   >
-                    Previous
+                    {t("pdfProtectionLab.previous")}
                   </button>
 
                   <button
@@ -3306,7 +3394,7 @@ return (
                         readerPageIndex >= readerArchive.pages.length - 1 ? 0.45 : 1,
                     }}
                   >
-                    Next
+                    {t("pdfProtectionLab.next")}
                   </button>
                 </div>
               </div>
@@ -3329,20 +3417,24 @@ return (
                   <div aria-hidden="true" style={{ fontSize: 38 }}>
                     🔒
                   </div>
-                  <strong>This page is password-protected</strong>
+
+                  <strong>{t("pdfProtectionLab.protectedPage")}</strong>
+
                   <span style={{ fontSize: 13, opacity: 0.75 }}>
-                    Enter the page password to unlock and view this page.
+                    {t("pdfProtectionLab.enterPagePassword")}
                   </span>
+
                   <input
                     type="password"
                     value={readerPagePassword}
                     onChange={(event) => setReaderPagePassword(event.target.value)}
-                    placeholder="Enter page password"
-                    aria-label="Page password"
+                    placeholder={t("pdfProtectionLab.pagePasswordPlaceholder")}
+                    aria-label={t("pdfProtectionLab.pagePasswordAria")}
                     autoComplete="current-password"
                     disabled={unlockingReaderPage}
                     style={{ ...passwordInputStyle, maxWidth: 360, marginTop: 8 }}
                   />
+
                   <button
                     type="button"
                     onClick={unlockSelectedReaderPage}
@@ -3359,18 +3451,25 @@ return (
                       opacity: !readerPagePassword || unlockingReaderPage ? 0.6 : 1,
                     }}
                   >
-                    {unlockingReaderPage ? "Unlocking page..." : "Unlock Page"}
+                    {unlockingReaderPage
+                      ? t("pdfProtectionLab.unlocking")
+                      : t("pdfProtectionLab.unlockPage")}
                   </button>
+
                   {readerUnlockError && (
                     <p role="alert" style={{ color: "#e58b78", lineHeight: 1.6 }}>
                       {readerUnlockError}
                     </p>
                   )}
+
                   {unlockedReaderPage?.pageIndex === readerPageIndex && (
                     <div style={{ width: "100%", marginTop: 12 }}>
                       <p role="status" style={{ color: "#36b37e" }}>
-                        Page {unlockedReaderPage.originalPageNumber} unlocked successfully.
+                        {t("pdfProtectionLab.unlockedSuccess", {
+                          page: unlockedReaderPage.originalPageNumber,
+                        })}
                       </p>
+
                       <FoxiPdfReaderPreview blob={unlockedReaderPage.blob} />
                     </div>
                   )}
@@ -3379,7 +3478,7 @@ return (
                 <div>
                   {loadingReaderPage && !readerPageBlob && (
                     <p role="status" style={{ textAlign: "center", opacity: 0.7 }}>
-                      Loading page preview...
+                      {t("pdfProtectionLab.loadingPreview")}
                     </p>
                   )}
 
@@ -3397,25 +3496,27 @@ return (
             </div>
           )}
         </section>
-        </details>
-        {pdfDocument && previewPageNumber !== null && (
-          <PagePreviewModal
-            document={pdfDocument}
-            pageNumber={previewPageNumber}
-            selected={selectedPages.has(previewPageNumber)}
-            disabled={isProtectionBusy}
-            onClose={() => setPreviewPageNumber(null)}
-            onNavigate={(pageNumber) => {
-              setPreviewPageNumber(pageNumber);
-              setActivePageNumber(pageNumber);
-            }}
-            onToggle={() => togglePage(previewPageNumber)}
-          />
-        )}    </section>
+      </details>
 
-{/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-<RelatedToolsSection items={relatedTools} />
-</main>
+      {pdfDocument && previewPageNumber !== null && (
+        <PagePreviewModal
+          document={pdfDocument}
+          pageNumber={previewPageNumber}
+          selected={selectedPages.has(previewPageNumber)}
+          disabled={isProtectionBusy}
+          onClose={() => setPreviewPageNumber(null)}
+          onNavigate={(pageNumber) => {
+            setPreviewPageNumber(pageNumber);
+            setActivePageNumber(pageNumber);
+          }}
+          onToggle={() => togglePage(previewPageNumber)}
+        />
+      )}
+    </section>
+
+    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+    <RelatedToolsSection items={relatedTools} />
+  </main>
 );
 }
 
