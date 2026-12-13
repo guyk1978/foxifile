@@ -49,9 +49,6 @@
   color: var(--ff-primary, #FF4D00);
 }
 
-.uploadArea :global(.upload-source-primary) {
-  min-height: 44px;
-}
 
 .supportNote {
   margin: 12px 0 0;

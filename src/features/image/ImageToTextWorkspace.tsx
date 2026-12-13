@@ -679,9 +679,7 @@ return (
       )}
     </section>
 
-    <section className={styles.relatedTools}>
-      <RelatedToolsSection items={relatedTools} headingClassName={styles.relatedHeading} />
-    </section>
+    <RelatedToolsSection items={relatedTools} />
   </main>
 );
 

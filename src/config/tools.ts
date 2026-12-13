@@ -220,6 +220,22 @@ export const tools: ToolDefinition[] = [
     description: "Reduce image file size."
   },
   {
+    slug: "favicon-generator",
+    name: "Favicon Generator",
+    category: "image",
+    categories: ["Image Tools", "Web & Branding"],
+    tags: ["favicon", "icon", "website", "branding", "png", "ico", "svg"],
+    description: "Create favicon and app icons in multiple sizes."
+  },
+  {
+    slug: "svg-to-png",
+    name: "SVG to PNG",
+    category: "image",
+    categories: ["Image Tools", "Converters"],
+    tags: ["svg", "png", "convert", "vector", "image"],
+    description: "Convert SVG files to PNG images."
+  },
+  {
     slug: "resize-image",
     name: "Resize Image",
     category: "image",

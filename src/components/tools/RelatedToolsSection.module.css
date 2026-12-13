@@ -1,0 +1,31 @@
+.container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 24px auto 0;
+  padding: 3rem 1rem 1.5rem;
+  box-sizing: border-box;
+}
+
+.heading {
+  margin: 0 0 1.25rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--ff-text, #111111);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 2rem 0.75rem 1rem;
+  }
+
+  .title {
+    font-size: 1.4rem;
+  }
+}

@@ -84,6 +84,8 @@ const toolIcons: Record<string, LucideIcon> = {
   "fill-pdf-forms": FileText,
 
   "compress-image": Image,
+  "favicon-generator": ImagePlus,
+  "svg-to-png": FileImage,
   "resize-image": Maximize,
   "convert-image": ArrowLeftRight,
   "remove-background": ImagePlus,

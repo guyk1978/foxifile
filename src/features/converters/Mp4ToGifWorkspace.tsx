@@ -876,9 +876,7 @@ export default function Mp4ToGifWorkspace() {
         )}
       </section>
 
-      <section className={styles.relatedSection}>
-        <RelatedToolsSection items={relatedTools} titleClassName={styles.relatedTitle} />
-      </section>
+      <RelatedToolsSection items={relatedTools} />
     </main>
   );
 }

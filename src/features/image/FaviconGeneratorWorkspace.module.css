@@ -1,0 +1,688 @@
+.workspace {
+  padding-top: 1.5rem;
+  padding-inline: 1rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  color: var(--ff-text, #111111);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.uploadArea {
+  width: 100%;
+  margin-top: -24px;
+}
+
+.fileBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 12px;
+  background: var(--ff-surface, #FFFFFF);
+}
+
+.fileDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fileName {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.fileMeta {
+  color: var(--ff-muted, #666666);
+  font-size: 13px;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 12px;
+  background: var(--ff-surface, #FFFFFF);
+}
+
+.settingGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.settingLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.segmented {
+  display: flex;
+  width: 100%;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 9px;
+  background: var(--ff-subtle, #F4F7FB);
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.segmented button.selected {
+  background: var(--ff-surface, #FFFFFF);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  color: var(--ff-primary, #2563EB);
+  font-weight: 600;
+}
+
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.checkLabel input {
+  accent-color: var(--ff-primary, #2563EB);
+}
+
+.colorInput {
+  width: 48px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 7px;
+  background: var(--ff-surface, #FFFFFF);
+  cursor: pointer;
+}
+
+.rangeInput {
+  width: 100%;
+  accent-color: var(--ff-primary, #2563EB);
+}
+
+.previewSection,
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.previewItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 8px;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 10px;
+  background: var(--ff-surface, #FFFFFF);
+  font-size: 13px;
+  color: var(--ff-muted, #666666);
+}
+
+.previewPair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.lightPreview,
+.darkPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+.lightPreview {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(45deg, #E8E8E8 25%, transparent 25%),
+    linear-gradient(-45deg, #E8E8E8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #E8E8E8 75%),
+    linear-gradient(-45deg, transparent 75%, #E8E8E8 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+.darkPreview {
+  background: #22252A;
+}
+
+.previewCanvas {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.previewHint {
+  margin: 0;
+  color: var(--ff-muted, #666666);
+  font-size: 13px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.primaryButton {
+  align-self: flex-start;
+  background: var(--ff-primary, #2563EB);
+  color: #FFFFFF;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--ff-primary-hover, #1D4ED8);
+}
+
+.secondaryButton {
+  border-color: var(--ff-border, #DCE2EA);
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111111);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  background: var(--ff-subtle, #F4F7FB);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.outputRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ff-border, #DCE2EA);
+  font-size: 14px;
+}
+
+.outputRow:last-child {
+  border-bottom: 0;
+}
+
+.outputRow span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.errorMessage,
+.successMessage {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.errorMessage {
+  background: #F4F7FB;
+  color: #111111;
+  border: 1px solid #DCE2EA;
+}
+
+.successMessage {
+  background: #F4F7FB;
+  color: #111111;
+  border: 1px solid #DCE2EA;
+}
+
+@media (max-width: 700px) {
+  .settings {
+    grid-template-columns: 1fr;
+  }
+
+  .previewGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .fileBar {
+    align-items: stretch;
+  }
+
+  .fileBar .secondaryButton {
+    width: 100%;
+  }
+
+  .previewGrid {
+    gap: 9px;
+  }
+}
+
+/* Clickable source and favicon previews */
+.sourcePreviewButton,
+.previewZoomButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 9px;
+  background: var(--ff-subtle, #F4F7FB);
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.sourcePreviewButton {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+}
+
+.sourcePreviewButton .previewCanvas {
+  width: 56px;
+  height: 56px;
+}
+
+.previewZoomButton {
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+}
+
+.previewZoomButton:hover,
+.sourcePreviewButton:hover {
+  border-color: var(--ff-primary, #2563EB);
+}
+
+.sourcePreviewButton:focus-visible,
+.previewZoomButton:focus-visible,
+.zoomControl:focus-visible,
+.zoomFit:focus-visible,
+.zoomClose:focus-visible {
+  outline: 2px solid var(--ff-primary, #2563EB);
+  outline-offset: 3px;
+}
+
+
+.zoomOverlay {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.zoomDialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(760px, 100%);
+  max-height: min(90vh, 900px);
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid var(--ff-border, #3A3F46);
+  border-radius: 14px;
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111111);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.3);
+}
+
+.zoomHeader,
+.zoomControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zoomHeader {
+  justify-content: space-between;
+}
+
+.zoomTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.zoomClose,
+.zoomControl,
+.zoomFit {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 8px;
+  background: var(--ff-subtle, #F4F7FB);
+  color: var(--ff-text, #111111);
+  font: inherit;
+  cursor: pointer;
+}
+
+.zoomClose {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.zoomControls {
+  justify-content: center;
+}
+
+.zoomValue {
+  min-width: 54px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ff-muted, #666666);
+  font-variant-numeric: tabular-nums;
+}
+
+.zoomControl:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.zoomViewport {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 180px;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 10px;
+  background-color: var(--ff-subtle, #F4F7FB);
+  background-image:
+    linear-gradient(45deg, var(--ff-border, #DCE2EA) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--ff-border, #DCE2EA) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--ff-border, #DCE2EA) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--ff-border, #DCE2EA) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.zoomCanvas {
+  display: block;
+  flex: 0 0 auto;
+  max-width: none;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.errorMessage,
+.successMessage {
+  background: var(--ff-subtle, #F4F7FB);
+  color: var(--ff-text, #111111);
+  border: 1px solid var(--ff-border, #DCE2EA);
+}
+
+/* Multi-image favicon workspace */
+.imageManager {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 12px;
+  background: var(--ff-surface, #FFFFFF);
+}
+
+.imageManagerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.imageList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.imageCard {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 9px;
+  background: var(--ff-subtle, #F4F7FB);
+}
+
+.activeImageCard {
+  border-color: var(--ff-primary, #2563EB);
+  box-shadow: 0 0 0 1px var(--ff-primary, #2563EB);
+}
+
+.imageSelect {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 30px 12px 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--ff-text, #111111);
+  cursor: pointer;
+}
+
+.thumbnailCanvas {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.imageName {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.imageDimensions {
+  color: var(--ff-muted, #666666);
+  font-size: 12px;
+}
+
+.removeImageButton {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ff-border, #DCE2EA);
+  border-radius: 7px;
+  background: var(--ff-surface, #FFFFFF);
+  color: var(--ff-text, #111111);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.removeImageButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.previewCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.zoomCanvas {
+  display: block;
+  flex: 0 0 auto;
+  max-width: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.zoomClose:hover,
+.zoomControl:hover:not(:disabled),
+.zoomFit:hover,
+.removeImageButton:hover {
+  border-color: var(--ff-primary, #2563EB);
+}
+
+@media (max-width: 520px) {
+  .imageList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .imageManagerHeader {
+    align-items: stretch;
+  }
+}
+
+/* Explicit dark theme support for all local controls and preview surfaces */
+:global(html[data-theme="dark"]) .workspace {
+  color: #F4F7FB;
+}
+
+:global(html[data-theme="dark"]) .fileBar,
+:global(html[data-theme="dark"]) .settings,
+:global(html[data-theme="dark"]) .previewItem,
+:global(html[data-theme="dark"]) .results,
+:global(html[data-theme="dark"]) .imageManager {
+  border-color: #3A3F46;
+  background: #22252A;
+  color: #F4F7FB;
+}
+
+:global(html[data-theme="dark"]) .imageCard,
+:global(html[data-theme="dark"]) .segmented,
+:global(html[data-theme="dark"]) .zoomViewport {
+  border-color: #3A3F46;
+  background-color: #17191D;
+}
+
+:global(html[data-theme="dark"]) .segmented button {
+  color: #B8BEC8;
+}
+
+:global(html[data-theme="dark"]) .segmented button.selected {
+  background: #3A3F46;
+  color: #F4F7FB;
+}
+
+:global(html[data-theme="dark"]) .secondaryButton,
+:global(html[data-theme="dark"]) .zoomClose,
+:global(html[data-theme="dark"]) .zoomControl,
+:global(html[data-theme="dark"]) .zoomFit,
+:global(html[data-theme="dark"]) .removeImageButton {
+  border-color: #3A3F46;
+  background: #22252A;
+  color: #F4F7FB;
+}
+
+:global(html[data-theme="dark"]) .secondaryButton:hover:not(:disabled),
+:global(html[data-theme="dark"]) .zoomClose:hover,
+:global(html[data-theme="dark"]) .zoomControl:hover:not(:disabled),
+:global(html[data-theme="dark"]) .zoomFit:hover,
+:global(html[data-theme="dark"]) .removeImageButton:hover {
+  background: #3A3F46;
+}
+
+:global(html[data-theme="dark"]) .imageSelect {
+  color: #F4F7FB;
+}
+
+:global(html[data-theme="dark"]) .fileMeta,
+:global(html[data-theme="dark"]) .imageDimensions,
+:global(html[data-theme="dark"]) .previewItem,
+:global(html[data-theme="dark"]) .previewHint,
+:global(html[data-theme="dark"]) .zoomValue {
+  color: #B8BEC8;
+}
+
+:global(html[data-theme="dark"]) .zoomDialog {
+  border-color: #3A3F46;
+  background: #22252A;
+  color: #F4F7FB;
+}
+
+:global(html[data-theme="dark"]) .lightPreview {
+  background-color: #FFFFFF;
+}
+
+:global(html[data-theme="dark"]) .darkPreview {
+  background: #17191D;
+}
+
+:global(html[data-theme="dark"]) .errorMessage,
+:global(html[data-theme="dark"]) .successMessage {
+  border-color: #3A3F46;
+  background: #22252A;
+  color: #F4F7FB;
+}

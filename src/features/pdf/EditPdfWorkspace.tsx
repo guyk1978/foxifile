@@ -1510,21 +1510,9 @@ export default function EditPdfWorkspace() {
       {error && <p className="pdf-error" role="alert" style={{ marginTop: "16px", color: "#ef4444", textAlign: "center" }}>{error}</p>}
     </section>
 
-    <section style={{ padding: "3rem 1rem 1.5rem 1rem", maxWidth: "1600px", margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
-  <RelatedToolsSection
-    items={relatedTools}
-    headingStyle={{
-      marginBottom: "1.25rem",
-      textAlign: "center",
-    }}
-    titleStyle={{
-      fontSize: "1.75rem",
-      fontWeight: 700,
-      color: "inherit",
-      letterSpacing: "-0.01em",
-    }}
-  />
-</section>
+
+  <RelatedToolsSection items={relatedTools} />
+
   </main>
 );
 }

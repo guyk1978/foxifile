@@ -1,10 +1,10 @@
-
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
 import type { ToolDefinition } from "@/config/tools";
 import ToolGrid from "@/components/home/ToolGrid";
 import useLocalization from "@/features/localization/useLocalization";
+import styles from "./RelatedToolsSection.module.css";
 
 type RelatedToolsSectionProps = {
   items: ToolDefinition[];
@@ -16,21 +16,21 @@ type RelatedToolsSectionProps = {
   beforeGrid?: ReactNode;
 };
 
-export default function RelatedToolsSection({
-  items,
-  showIcons = true,
-  headingClassName,
-  titleClassName,
-  headingStyle,
-  titleStyle,
-  beforeGrid,
-}: RelatedToolsSectionProps) {
-  const { t } = useLocalization();
+export default function RelatedToolsSection(
+  props: RelatedToolsSectionProps
+) {
+  const {
+    items,
+    showIcons = true,
+    beforeGrid,
+  } = props;
+
+  const { t, direction } = useLocalization();
 
   return (
-    <>
-      <div className={headingClassName} style={headingStyle}>
-        <h2 className={titleClassName} style={titleStyle}>
+    <section className={styles.container} dir={direction}>
+      <div className={styles.heading}>
+        <h2 className={styles.title}>
           {t("global.moreToolsYouMightLike")}
         </h2>
       </div>
@@ -38,6 +38,6 @@ export default function RelatedToolsSection({
       {beforeGrid}
 
       <ToolGrid items={items} showIcons={showIcons} maxItems={9} />
-    </>
+    </section>
   );
 }

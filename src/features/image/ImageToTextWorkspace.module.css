@@ -486,26 +486,8 @@
   color: var(--ff-text, #111111);
 }
 
-.relatedTools {
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 3rem 1rem 1.5rem;
-  box-sizing: border-box;
-}
 
-.relatedHeading {
-  margin-bottom: 1.25rem;
-  text-align: center;
-}
 
-.relatedHeading h2 {
-  margin: 0;
-  color: var(--ff-text, #111111);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
 
 .workspace :global(button:focus-visible),
 .workspace :global(input:focus-visible),
@@ -533,8 +515,7 @@
 :global(html[data-theme="dark"]) .fileSelect,
 :global(html[data-theme="dark"]) .fileDetails strong,
 :global(html[data-theme="dark"]) .languageOption,
-:global(html[data-theme="dark"]) .resultHeading h3,
-:global(html[data-theme="dark"]) .relatedHeading h2 {
+:global(html[data-theme="dark"]) .resultHeading h3 {
   color: var(--ff-text, #FFFFFF);
 }
 
@@ -629,11 +610,5 @@
     width: 100%;
   }
 
-  .relatedTools {
-    padding: 2rem 0.75rem 1rem;
-  }
 
-  .relatedHeading h2 {
-    font-size: 1.4rem;
-  }
 }

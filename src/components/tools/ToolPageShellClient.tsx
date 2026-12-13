@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import ToolWorkbench from "@/components/ToolWorkbench";
 import GlobalToolInformation from "@/components/template/GlobalToolInformation";
+import useLocalization from "@/features/localization/useLocalization";
 
 type ToolFileState = {
   hasFiles: boolean;
@@ -44,6 +45,7 @@ export default function ToolPageShellClient({
   pageClassName,
   workbenchClassName,
 }: ToolPageShellClientProps) {
+  const { t } = useLocalization();
   const [hasFiles, setHasFiles] = useState(false);
   const [openFilePicker, setOpenFilePicker] = useState<(() => void) | null>(null);
 
@@ -67,7 +69,7 @@ export default function ToolPageShellClient({
                   className="ff-uploaded-toolbar-add"
                   onClick={() => openFilePicker()}
                 >
-                  Add more files
+                  {t("common.addMoreFiles")}
                 </button>
                 <div className="ff-uploaded-toolbar-actions">{uploadedActions}</div>
               </div>

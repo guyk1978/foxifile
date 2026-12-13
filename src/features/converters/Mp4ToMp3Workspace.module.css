@@ -300,22 +300,7 @@
   color: #43ad7a;
 }
 
-.relatedSection {
-  width: 100%;
-  max-width: 1600px;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 3rem 1rem 1.5rem;
-}
 
-.relatedTitle {
-  margin: 0 0 1.25rem;
-  color: var(--foreground, #fff);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-align: center;
-}
 
 :global(html[data-theme="light"]) .workspace {
   --foreground: #111827;
@@ -350,9 +335,6 @@
   background: rgba(37, 99, 235, 0.07);
 }
 
-:global(html[data-theme="light"]) .relatedTitle {
-  color: #111827;
-}
 
 @media (max-width: 760px) {
   .workspace {
@@ -385,7 +367,4 @@
     padding: 0.3rem 0.45rem;
   }
 
-  .relatedSection {
-    padding: 2.5rem 0.75rem 1rem;
-  }
 }

@@ -6744,3 +6744,145 @@ html[data-theme="dark"] .ff-scroll-to-top {
     height: 28px;
   }
 }
+/* Unified tool header visual system - 2026-12-12 */
+
+/* Shared layout for headers displayed before the workspace. */
+.ff-tool-header,
+.tool-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 28px;
+  box-sizing: border-box;
+}
+
+/* Shared heading structure in all three display states. */
+.ff-tool-header .tool-heading,
+.tool-page-header .tool-heading,
+.ff-uploaded-toolbar-title .tool-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  text-align: start;
+}
+
+/* Category / eyebrow. */
+.ff-tool-header .tool-heading .eyebrow,
+.tool-page-header .tool-heading .eyebrow,
+.ff-uploaded-toolbar-title .tool-heading .eyebrow {
+  margin: 0;
+  color: var(--ff-primary);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  line-height: 1.4;
+}
+
+/* Tool title. */
+.ff-tool-header .tool-heading h1,
+.tool-page-header .tool-heading h1,
+.ff-uploaded-toolbar-title .tool-heading h1 {
+  margin: 0;
+  color: var(--ff-text);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+
+/* Tool description. */
+.ff-tool-header .tool-heading > p:last-child,
+.tool-page-header .tool-heading > p:last-child,
+.ff-uploaded-toolbar-title .tool-heading > p:last-child {
+  max-width: 680px;
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Shared action group. */
+.ff-tool-header .tool-page-actions,
+.tool-page-header .tool-page-actions,
+.ff-uploaded-toolbar .tool-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+/* Shared action buttons. */
+.ff-tool-header .tool-page-action,
+.tool-page-header .tool-page-action,
+.ff-uploaded-toolbar .tool-page-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--ff-border);
+  border-radius: var(--ff-radius-sm);
+  background: var(--ff-surface);
+  color: var(--ff-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.ff-tool-header .tool-page-action:hover,
+.tool-page-header .tool-page-action:hover,
+.ff-uploaded-toolbar .tool-page-action:hover {
+  border-color: var(--ff-border);
+  background: var(--ff-surface-soft);
+}
+
+.ff-tool-header .tool-page-action:focus-visible,
+.tool-page-header .tool-page-action:focus-visible,
+.ff-uploaded-toolbar .tool-page-action:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 2px;
+}
+
+/* Keep the favorite action geometrically consistent. */
+.ff-tool-header .tool-favorite-button,
+.tool-page-header .tool-favorite-button,
+.ff-uploaded-toolbar .tool-favorite-button {
+  width: 40px;
+  min-width: 40px;
+  padding: 8px;
+}
+
+/* Uploaded toolbar keeps its existing three-column grid.
+   Only its inner heading and action styles are shared above. */
+.ff-uploaded-toolbar {
+  box-sizing: border-box;
+}
+
+/* Consistent compact layout on narrow screens. */
+@media (max-width: 720px) {
+  .ff-tool-header,
+  .tool-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .ff-tool-header .tool-page-actions,
+  .tool-page-header .tool-page-actions,
+  .ff-uploaded-toolbar .tool-page-actions {
+    justify-content: flex-start;
+  }
+}

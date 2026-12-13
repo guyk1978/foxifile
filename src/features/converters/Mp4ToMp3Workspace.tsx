@@ -733,9 +733,7 @@ export default function Mp4ToMp3Workspace() {
         )}
       </section>
 
-      <section className={styles.relatedSection}>
-        <RelatedToolsSection items={relatedTools} titleClassName={styles.relatedTitle} />
-      </section>
+      <RelatedToolsSection items={relatedTools} />
     </main>
   );
 }

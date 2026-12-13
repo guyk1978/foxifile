@@ -540,19 +540,7 @@ export default function CropPdfWorkspace() {
         </>
       )}
 
-      <section className={styles.relatedSection}>
-        <RelatedToolsSection
-          items={relatedTools}
-          headingStyle={{ marginBottom: "1.25rem", textAlign: "center" }}
-          titleStyle={{
-            marginTop: "0",
-            fontSize: "1.75rem",
-            fontWeight: 700,
-            color: "inherit",
-            letterSpacing: "-0.01em",
-          }}
-        />
-      </section>
+      <RelatedToolsSection items={relatedTools} />
     </div>
   );
 }

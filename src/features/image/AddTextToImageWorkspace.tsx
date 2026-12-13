@@ -1544,9 +1544,7 @@ export default function AddTextToImageWorkspace() {
         )}
       </section>
 
-      <section className={styles.moreTools}>
-        <RelatedToolsSection items={relatedTools} headingClassName={styles.moreToolsHeading} />
-      </section>
+      <RelatedToolsSection items={relatedTools} />
     </main>
   );
 }

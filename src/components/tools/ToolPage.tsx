@@ -11,6 +11,8 @@ import EpubToPdfWorkspace from "@/features/converters/EpubToPdfWorkspace";
 import HtmlToPdfWorkspace from "@/features/converters/HtmlToPdfWorkspace";
 import MovToMp4Workspace from "@/features/converters/MovToMp4Workspace";
 import CompressImageWorkspace from "@/features/image/CompressImageWorkspace";
+import FaviconGeneratorWorkspace from "@/features/image/FaviconGeneratorWorkspace";
+import SvgToPngWorkspace from "@/features/image/SvgToPngWorkspace";
 import ResizeImageWorkspace from "@/features/image/ResizeImageWorkspace";
 import ConvertImageWorkspace from "@/features/image/ConvertImageWorkspace";
 import RemoveBackgroundWorkspace from "@/features/image/RemoveBackgroundWorkspace";
@@ -319,6 +321,15 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       workspace = <ConvertImageWorkspace />;
       break;
 
+    case "favicon-generator":
+      headerPlacement = "workspace";
+      workspace = <FaviconGeneratorWorkspace />;
+      break;
+
+    case "svg-to-png":
+      headerPlacement = "workspace";
+      workspace = <SvgToPngWorkspace />;
+      break;
     case "resize-image":
       headerPlacement = "workspace";
       workspace = <ResizeImageWorkspace />;
