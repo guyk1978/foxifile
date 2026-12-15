@@ -9,10 +9,13 @@ import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 const MAX_OUTPUT_PIXELS = 100_000_000;
 const MAX_CANVAS_DIMENSION = 32_767;
 const PREVIEW_MAX_DIMENSION = 760;
+
+type Translate = ReturnType<typeof useLocalization>["t"];
 
 type CanvasMode = "expand" | "original";
 type BackgroundMode = "transparent" | "white" | "custom";
@@ -83,6 +86,7 @@ function drawTransformedImage(
   options: RenderOptions,
   format: OutputFormat,
   preview: boolean,
+  t: Translate,
 ): OutputDimensions {
   const dimensions = getOutputDimensions(
     bitmap.width,
@@ -106,7 +110,7 @@ function drawTransformedImage(
 
   const context = canvas.getContext("2d", { alpha: true });
   if (!context) {
-    throw new Error("Your browser could not render the image.");
+    throw new Error(t("rotateImage.browserRenderError"));
   }
 
   context.clearRect(0, 0, canvasWidth, canvasHeight);
@@ -135,14 +139,26 @@ function canvasToBlob(
   canvas: HTMLCanvasElement,
   format: OutputFormat,
   quality: number,
+  t: Translate,
 ): Promise<Blob> {
-  const mime = format === "jpeg" ? "image/jpeg" : format === "webp" ? "image/webp" : "image/png";
+  const mime =
+    format === "jpeg"
+      ? "image/jpeg"
+      : format === "webp"
+        ? "image/webp"
+        : "image/png";
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
         if (!blob || blob.type !== mime) {
-          reject(new Error(`${format.toUpperCase()} export is not supported by this browser.`));
+          reject(
+            new Error(
+              t("rotateImage.exportUnsupported", {
+                format: format.toUpperCase(),
+              }),
+            ),
+          );
           return;
         }
         resolve(blob);
@@ -196,10 +212,7 @@ function RotateImageThumbnail({ bitmap }: { bitmap: ImageBitmap }) {
     if (!context) return;
 
     const size = 64;
-    const scale = Math.min(
-      size / bitmap.width,
-      size / bitmap.height,
-    );
+    const scale = Math.min(size / bitmap.width, size / bitmap.height);
 
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
@@ -226,7 +239,9 @@ function RotateImageThumbnail({ bitmap }: { bitmap: ImageBitmap }) {
 }
 
 export default function RotateImageWorkspace() {
+  const { t } = useLocalization();
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
+
   const inputRef = useRef<HTMLInputElement>(null);
   const initialInputRef = useRef<HTMLInputElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -243,17 +258,17 @@ export default function RotateImageWorkspace() {
   const [flipHorizontal, setFlipHorizontal] = useState(false);
   const [flipVertical, setFlipVertical] = useState(false);
   const [canvasMode, setCanvasMode] = useState<CanvasMode>("expand");
-  const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>("transparent");
+  const [backgroundMode, setBackgroundMode] =
+    useState<BackgroundMode>("transparent");
   const [backgroundColor, setBackgroundColor] = useState("#ffffff");
   const [format, setFormat] = useState<OutputFormat>("png");
   const [quality, setQuality] = useState(92);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
-  
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const relatedTools = getRelatedTools("rotate-image", "image", 12) ?? [];
 
+  const relatedTools = getRelatedTools("rotate-image", "image", 12) ?? [];
   const bitmap = bitmapRef.current;
 
   const outputDimensions = bitmap
@@ -276,12 +291,12 @@ export default function RotateImageWorkspace() {
     if (!imageReady || !currentBitmap || !canvas) return;
 
     try {
-      drawTransformedImage(canvas, currentBitmap, options, format, true);
+      drawTransformedImage(canvas, currentBitmap, options, format, true, t);
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The image preview could not be updated.",
+          : t("rotateImage.previewUpdateError"),
       );
     }
   }, [
@@ -294,6 +309,7 @@ export default function RotateImageWorkspace() {
     backgroundMode,
     backgroundColor,
     format,
+    t,
   ]);
 
   useEffect(() => {
@@ -348,7 +364,12 @@ export default function RotateImageWorkspace() {
         if (requestId !== loadSequenceRef.current) return;
 
         if (!isSupportedImageFile(selected)) {
-          errors.push(`${selected.name}: unsupported file type`);
+          errors.push(
+            t("rotateImage.fileProcessingError", {
+              filename: selected.name,
+              reason: t("rotateImage.unsupportedFileType"),
+            }),
+          );
           continue;
         }
 
@@ -374,9 +395,7 @@ export default function RotateImageWorkspace() {
             nextBitmap.height < 1 ||
             nextBitmap.width * nextBitmap.height > MAX_OUTPUT_PIXELS
           ) {
-            throw new Error(
-              "Image exceeds the 100-megapixel processing limit.",
-            );
+            throw new Error(t("rotateImage.imageTooLarge"));
           }
 
           const item: RotateImageItem = {
@@ -397,9 +416,14 @@ export default function RotateImageWorkspace() {
           const reason =
             caught instanceof Error
               ? caught.message
-              : "Could not open this image.";
+              : t("rotateImage.couldNotOpenImage");
 
-          errors.push(`${selected.name}: ${reason}`);
+          errors.push(
+            t("rotateImage.fileProcessingError", {
+              filename: selected.name,
+              reason,
+            }),
+          );
         } finally {
           nextBitmap?.close();
         }
@@ -424,16 +448,22 @@ export default function RotateImageWorkspace() {
 
       if (errors.length > 0) {
         setError(
-          `${errors.length} file(s) could not be added. ${errors.slice(0, 3).join("; ")}`,
+          t("rotateImage.filesNotAdded", {
+            count: errors.length,
+            details: errors.slice(0, 3).join("; "),
+          }),
         );
       }
 
       if (addedCount > 0) {
         setMessage(
-          `${addedCount} image(s) added. ${nextItems.length} image(s) in the workspace.`,
+          t("rotateImage.imagesAdded", {
+            count: addedCount,
+            images: nextItems.length,
+          }),
         );
       } else if (nextItems.length === initialCount && errors.length === 0) {
-        setMessage("These images are already in the workspace.");
+        setMessage(t("rotateImage.imagesAlreadyAdded"));
       }
     } finally {
       if (!committed) {
@@ -451,15 +481,13 @@ export default function RotateImageWorkspace() {
   }
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>): void {
-  const files = Array.from(event.target.files ?? []) as File[];
-  event.target.value = "";
+    const files = Array.from(event.target.files ?? []) as File[];
+    event.target.value = "";
 
-  if (files.length > 0) {
-    void handleFiles(files);
+    if (files.length > 0) {
+      void handleFiles(files);
+    }
   }
-}
-
-  
 
   function setActiveImage(id: string): void {
     const activeItem = itemsRef.current.find((item) => item.id === id);
@@ -509,10 +537,12 @@ export default function RotateImageWorkspace() {
 
     if (nextItems.length > 0) {
       const nextActive =
-        nextItems[Math.min(
-          currentItems.findIndex((item) => item.id === id),
-          nextItems.length - 1,
-        )];
+        nextItems[
+          Math.min(
+            currentItems.findIndex((item) => item.id === id),
+            nextItems.length - 1,
+          )
+        ];
 
       setActiveImage(nextActive.id);
     } else {
@@ -522,7 +552,7 @@ export default function RotateImageWorkspace() {
       setRotation(0);
       setImageReady(false);
       setError("");
-      setMessage("All images have been removed.");
+      setMessage(t("rotateImage.allImagesRemoved"));
     }
   }
 
@@ -534,9 +564,7 @@ export default function RotateImageWorkspace() {
 
     if (activeId) {
       const nextItems = itemsRef.current.map((item) =>
-        item.id === activeId
-          ? { ...item, rotation: nextRotation }
-          : item,
+        item.id === activeId ? { ...item, rotation: nextRotation } : item,
       );
 
       itemsRef.current = nextItems;
@@ -550,13 +578,14 @@ export default function RotateImageWorkspace() {
   function rotateBy(amount: number): void {
     updateRotation(rotation + amount);
   }
+
   function rotateSelectedBy(amount: number): void {
     if (!Number.isFinite(amount)) return;
 
     const selectedItems = itemsRef.current.filter((item) => item.selected);
 
     if (selectedItems.length === 0) {
-      setMessage("Select at least one image to rotate.");
+      setMessage(t("rotateImage.selectImageToRotate"));
       return;
     }
 
@@ -574,7 +603,10 @@ export default function RotateImageWorkspace() {
 
     setError("");
     setMessage(
-      `${selectedItems.length} selected image(s) rotated by ${amount} degrees.`,
+      t("rotateImage.selectedImagesRotated", {
+        count: selectedItems.length,
+        amount,
+      }),
     );
   }
 
@@ -608,9 +640,7 @@ export default function RotateImageWorkspace() {
       dimensions.height > MAX_CANVAS_DIMENSION ||
       dimensions.width * dimensions.height > MAX_OUTPUT_PIXELS
     ) {
-      setError(
-        "The rotated image exceeds the supported output size. Try a smaller rotation or keep the original canvas size.",
-      );
+      setError(t("rotateImage.outputTooLarge"));
       return;
     }
 
@@ -621,10 +651,11 @@ export default function RotateImageWorkspace() {
     const output = document.createElement("canvas");
 
     try {
-      drawTransformedImage(output, source, options, format, false);
+      drawTransformedImage(output, source, options, format, false, t);
 
-      const blob = await canvasToBlob(output, format, quality);
-      const extension = format === "jpeg" ? "jpg" : format === "webp" ? "webp" : "png";
+      const blob = await canvasToBlob(output, format, quality, t);
+      const extension =
+        format === "jpeg" ? "jpg" : format === "webp" ? "webp" : "png";
       const baseName = getBaseName(file.name);
 
       downloadBlob(blob, `${baseName}-rotated.${extension}`);
@@ -636,7 +667,7 @@ export default function RotateImageWorkspace() {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The image could not be exported.",
+          : t("rotateImage.exportError"),
       );
     } finally {
       output.width = 0;
@@ -675,7 +706,9 @@ export default function RotateImageWorkspace() {
           dimensions.width * dimensions.height > MAX_OUTPUT_PIXELS
         ) {
           throw new Error(
-            `${item.file.name}: rotated image exceeds the supported output size.`,
+            t("rotateImage.zipOutputTooLarge", {
+              filename: item.file.name,
+            }),
           );
         }
 
@@ -688,9 +721,10 @@ export default function RotateImageWorkspace() {
             { ...options, rotation: item.rotation },
             format,
             false,
+            t,
           );
 
-          const blob = await canvasToBlob(output, format, quality);
+          const blob = await canvasToBlob(output, format, quality, t);
           const baseName = getBaseName(item.file.name);
           const baseFilename = `${baseName}-rotated`;
           let filename = `${baseFilename}.${extension}`;
@@ -714,18 +748,22 @@ export default function RotateImageWorkspace() {
       downloadBlob(zipBlob, "rotated-images.zip");
 
       setMessage(
-        `${selectedItems.length} image(s) exported to ZIP (${(zipBlob.size / 1024).toFixed(1)} KB).`,
+        t("rotateImage.zipExportSuccess", {
+          count: selectedItems.length,
+          size: (zipBlob.size / 1024).toFixed(1),
+        }),
       );
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The selected images could not be exported.",
+          : t("rotateImage.zipExportError"),
       );
     } finally {
       setExporting(false);
     }
   }
+
   const busy = loading || exporting;
 
   useEffect(() => {
@@ -741,474 +779,614 @@ export default function RotateImageWorkspace() {
   }, [busy, setOpenFilePicker]);
 
   return (
-  <main className={`${styles.page} rotate-image-workspace`}>
-    <section className={`${styles.workspace} tool-workspace`} aria-label="Rotate image workspace">
+    <main className={`${styles.page} rotate-image-workspace`}>
+      <section
+        className={`${styles.workspace} tool-workspace`}
+        aria-label={t("rotateImage.rotate")}
+      >
+        {items.length === 0 && (
+          <div className="circle-crop-empty-state">
+            <div className="tool-page-header">{header}</div>
 
-      {/* אזור העלאה ראשוני */}
-      {items.length === 0 && (
-        <div className="circle-crop-empty-state">
-          <div className="tool-page-header">{header}</div>
+            <GlobalToolUploadArea
+              inputRef={initialInputRef}
+              onChange={handleInputChange}
+              onFilesDrop={(files) => void handleFiles(files)}
+              disabled={busy}
+              multiple
+              accept="image/*,.heic,.heif"
+              emptyState
+              instructionText={t("rotateImage.uploadInstruction")}
+              triggerLabel={t("rotateImage.uploadButton")}
+              helperText={t("upload.privacy")}
+              showTrigger
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+            />
+          </div>
+        )}
 
-          <GlobalToolUploadArea
-            inputRef={initialInputRef}
-            onChange={handleInputChange}
-            onFilesDrop={(files) => void handleFiles(files)}
-            disabled={busy}
-            multiple
-            accept="image/*,.heic,.heif"
-            emptyState
-            instructionText="Drag and drop your images here"
-            triggerLabel="Upload images"
-            helperText="Your files are processed locally in your browser and are not uploaded."
-            showTrigger
-            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
-          />
-        </div>
-      )}
+        <GlobalToolUploadArea
+          inputRef={inputRef}
+          onChange={handleInputChange}
+          onFilesDrop={(files) => void handleFiles(files)}
+          disabled={busy}
+          multiple
+          accept="image/*,.heic,.heif"
+          showTrigger={false}
+          showHelper={false}
+        />
 
-      {/* שדה הוספת קבצים נוספים */}
-      <GlobalToolUploadArea
-        inputRef={inputRef}
-        onChange={handleInputChange}
-        onFilesDrop={(files) => void handleFiles(files)}
-        disabled={busy}
-        multiple
-        accept="image/*,.heic,.heif"
-        showTrigger={false}
-        showHelper={false}
-      />
-
-      {/* אזור התמונות שהועלו */}
-      {items.length > 0 && (
-        <section
-          aria-label="Uploaded images"
-          style={{
-            width: "100%",
-            marginBottom: "1.5rem",
-            padding: "1rem",
-            border: "1px solid var(--border-color, rgba(128,128,128,0.2))",
-            borderRadius: "12px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
+        {items.length > 0 && (
+          <section
+            aria-label={t("rotateImage.uploadedImages")}
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "12px",
-              marginBottom: "1rem",
+              width: "100%",
+              marginBottom: "1.5rem",
+              padding: "1rem",
+              border: "1px solid var(--border-color, rgba(128,128,128,0.2))",
+              borderRadius: "12px",
+              boxSizing: "border-box",
             }}
           >
-            <strong>
-              Images ({items.length}) · {items.filter((item) => item.selected).length} selected
-            </strong>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+                marginBottom: "1rem",
+              }}
+            >
+              <strong>
+                {t("rotateImage.imagesSelected", {
+                  count: items.length,
+                  selected: items.filter((item) => item.selected).length,
+                })}
+              </strong>
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-              <button
-                type="button"
-                className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                onClick={() => setAllImagesSelected(true)}
-                disabled={busy}
-              >
-                Select all
-              </button>
-              <button
-                type="button"
-                className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                onClick={() => setAllImagesSelected(false)}
-                disabled={busy}
-              >
-                Deselect all
-              </button>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            {items.map((item, index) => (
-              <div
-                key={item.id}
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: "12px",
-                  padding: "10px",
-                  borderRadius: "10px",
-                  border: item.id === activeId
-                    ? "1px solid #ff713d"
-                    : "1px solid var(--border-color, rgba(128,128,128,0.15))",
-                  background: item.id === activeId
-                    ? "rgba(255,113,61,0.06)"
-                    : "transparent",
-                  boxSizing: "border-box",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={item.selected}
-                  onChange={() => toggleImageSelection(item.id)}
-                  aria-label={`Select ${item.file.name}`}
-                  disabled={busy}
-                />
-
-                <RotateImageThumbnail bitmap={item.bitmap} />
-
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 <button
                   type="button"
-                  onClick={() => setActiveImage(item.id)}
-                  aria-pressed={item.id === activeId}
+                  className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                  onClick={() => setAllImagesSelected(true)}
                   disabled={busy}
+                >
+                  {t("rotateImage.selectAll")}
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                  onClick={() => setAllImagesSelected(false)}
+                  disabled={busy}
+                >
+                  {t("rotateImage.deselectAll")}
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {items.map((item, index) => (
+                <div
+                  key={item.id}
                   style={{
-                    flex: "1 1 150px",
-                    minWidth: 0,
-                    border: 0,
-                    padding: 0,
-                    background: "transparent",
-                    color: "var(--text-primary, inherit)",
-                    textAlign: "left",
-                    cursor: "pointer",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "12px",
+                    padding: "10px",
+                    borderRadius: "10px",
+                    border:
+                      item.id === activeId
+                        ? "1px solid #ff713d"
+                        : "1px solid var(--border-color, rgba(128,128,128,0.15))",
+                    background:
+                      item.id === activeId
+                        ? "rgba(255,113,61,0.06)"
+                        : "transparent",
+                    boxSizing: "border-box",
                   }}
                 >
-                  <span
+                  <input
+                    type="checkbox"
+                    checked={item.selected}
+                    onChange={() => toggleImageSelection(item.id)}
+                    aria-label={t("rotateImage.selectImage", {
+                      filename: item.file.name,
+                    })}
+                    disabled={busy}
+                  />
+
+                  <RotateImageThumbnail bitmap={item.bitmap} />
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveImage(item.id)}
+                    aria-pressed={item.id === activeId}
+                    disabled={busy}
                     style={{
-                      display: "block",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      fontWeight: item.id === activeId ? 700 : 500,
+                      flex: "1 1 150px",
+                      minWidth: 0,
+                      border: 0,
+                      padding: 0,
+                      background: "transparent",
+                      color: "var(--text-primary, inherit)",
+                      textAlign: "left",
+                      cursor: "pointer",
                     }}
-                    title={item.file.name}
                   >
-                    {index + 1}. <UploadedFileName value={item.file.name} focusable={false} />
-                  </span>
-                  <span style={{ fontSize: "12px", opacity: 0.7 }}>
-                    {item.rotation}°{item.id === activeId ? " · Editing" : ""}
-                  </span>
-                </button>
-
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                  <button
-                    type="button"
-                    className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                    onClick={() => {
-                      const nextRotation = normalizeAngle(item.rotation - 90);
-                      const nextItems = itemsRef.current.map((current) =>
-                        current.id === item.id
-                          ? { ...current, rotation: nextRotation }
-                          : current,
-                      );
-                      itemsRef.current = nextItems;
-                      setItems(nextItems);
-                      if (activeId === item.id) setRotation(nextRotation);
-                    }}
-                    disabled={busy}
-                    aria-label={`Rotate ${item.file.name} left 90 degrees`}
-                  >
-                    -90°
+                    <span
+                      style={{
+                        display: "block",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        fontWeight: item.id === activeId ? 700 : 500,
+                      }}
+                      title={item.file.name}
+                    >
+                      {index + 1}.{" "}
+                      <UploadedFileName
+                        value={item.file.name}
+                        focusable={false}
+                      />
+                    </span>
+                    <span style={{ fontSize: "12px", opacity: 0.7 }}>
+                      {item.rotation}°
+                      {item.id === activeId
+                        ? ` · ${t("rotateImage.editing")}`
+                        : ""}
+                    </span>
                   </button>
-                  <button
-                    type="button"
-                    className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                    onClick={() => {
-                      const nextRotation = normalizeAngle(item.rotation + 90);
-                      const nextItems = itemsRef.current.map((current) =>
-                        current.id === item.id
-                          ? { ...current, rotation: nextRotation }
-                          : current,
-                      );
-                      itemsRef.current = nextItems;
-                      setItems(nextItems);
-                      if (activeId === item.id) setRotation(nextRotation);
-                    }}
-                    disabled={busy}
-                    aria-label={`Rotate ${item.file.name} right 90 degrees`}
-                  >
-                    +90°
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                    onClick={() => removeImage(item.id)}
-                    disabled={busy}
-                    aria-label={`Remove ${item.file.name}`}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
-      {imageReady && file && (
-        <div style={{ width: "100%", boxSizing: "border-box" }}>
-          <div className={`${styles.fileRow} circle-crop-file-row`} style={{ width: "100%", boxSizing: "border-box", marginBottom: "1.5rem" }}>
-            <span className="circle-crop-filename" title={file.name}>
-              <UploadedFileName value={file.name} focusable={false} />
-            </span>
-          </div>
-
-          {/* פריסה דו-טורית */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "2rem", width: "100%", boxSizing: "border-box", alignItems: "flex-start" }}>
-
-            {/* צד שמאל: אזור התפעול והשליטה */}
-            <div style={{ flex: "1 1 350px", display: "flex", flexDirection: "column", gap: "1.5rem", boxSizing: "border-box" }}>
-              <div className={`${styles.controls} rotate-image-controls`} style={{ width: "100%", margin: 0 }}>
-                <div className={`${styles.controlGroup} rotate-image-control-group`}>
-                  <div className={`${styles.controlHeading} rotate-image-control-heading`}>
-                    <span>Rotate</span>
-                    <output>{rotation}°</output>
-                  </div>
-
-                  <div className={`${styles.quickActions} rotate-image-quick-actions`}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                     <button
                       type="button"
                       className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                      onClick={() => rotateBy(-90)}
-                      disabled={busy}
-                    >
-                      Rotate left 90°
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                      onClick={() => rotateBy(90)}
-                      disabled={busy}
-                    >
-                      Rotate right 90°
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                      onClick={() => updateRotation(180)}
-                      disabled={busy}
-                    >
-                      180°
-                    </button>
-                  </div>
-
-                  <div className={`${styles.angleControl} rotate-image-angle-control`}>
-                    <input
-                      type="range"
-                      min="-180"
-                      max="180"
-                      step="1"
-                      value={rotation}
-                      onChange={(event) => updateRotation(Number(event.target.value))}
-                      disabled={busy}
-                      aria-label="Rotation angle"
-                    />
-                    <input
-                      type="number"
-                      min="-180"
-                      max="180"
-                      step="1"
-                      value={rotation}
-                      onChange={(event) => {
-                        if (event.target.value === "") return;
-                        updateRotation(Number(event.target.value));
+                      onClick={() => {
+                        const nextRotation = normalizeAngle(item.rotation - 90);
+                        const nextItems = itemsRef.current.map((current) =>
+                          current.id === item.id
+                            ? { ...current, rotation: nextRotation }
+                            : current,
+                        );
+                        itemsRef.current = nextItems;
+                        setItems(nextItems);
+                        if (activeId === item.id) setRotation(nextRotation);
                       }}
                       disabled={busy}
-                      aria-label="Rotation angle in degrees"
-                    />
-                  </div>
-                </div>
-
-                <div className={`${styles.controlGroup} rotate-image-control-group`}>
-                  <span className="rotate-image-control-title">Rotate selected images</span>
-                  <div className={`${styles.quickActions} rotate-image-quick-actions`}>
-                    <button
-                      type="button"
-                      className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                      onClick={() => rotateSelectedBy(-90)}
-                      disabled={busy || !items.some((item) => item.selected)}
+                      aria-label={t("rotateImage.rotateImageLeft", {
+                        filename: item.file.name,
+                      })}
                     >
                       -90°
                     </button>
                     <button
                       type="button"
                       className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                      onClick={() => rotateSelectedBy(90)}
-                      disabled={busy || !items.some((item) => item.selected)}
+                      onClick={() => {
+                        const nextRotation = normalizeAngle(item.rotation + 90);
+                        const nextItems = itemsRef.current.map((current) =>
+                          current.id === item.id
+                            ? { ...current, rotation: nextRotation }
+                            : current,
+                        );
+                        itemsRef.current = nextItems;
+                        setItems(nextItems);
+                        if (activeId === item.id) setRotation(nextRotation);
+                      }}
+                      disabled={busy}
+                      aria-label={t("rotateImage.rotateImageRight", {
+                        filename: item.file.name,
+                      })}
                     >
                       +90°
                     </button>
                     <button
                       type="button"
                       className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                      onClick={() => rotateSelectedBy(180)}
-                      disabled={busy || !items.some((item) => item.selected)}
+                      onClick={() => removeImage(item.id)}
+                      disabled={busy}
+                      aria-label={t("rotateImage.removeImage", {
+                        filename: item.file.name,
+                      })}
                     >
-                      +180°
+                      {t("rotateImage.remove")}
                     </button>
                   </div>
                 </div>
+              ))}
+            </div>
+          </section>
+        )}
 
-                <div className={`${styles.controlGroup} rotate-image-control-group`}>
-                  <span className="rotate-image-control-title">Flip</span>
-                  <div className={`${styles.quickActions} rotate-image-quick-actions`}>
-                    <button
-                      type="button"
-                      className={`${styles.secondaryButton} rotate-image-secondary-button${flipHorizontal ? " is-active" : ""}`}
-                      aria-pressed={flipHorizontal}
-                      onClick={() => setFlipHorizontal((value) => !value)}
-                      disabled={busy}
-                    >
-                      Flip horizontal
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.secondaryButton} rotate-image-secondary-button${flipVertical ? " is-active" : ""}`}
-                      aria-pressed={flipVertical}
-                      onClick={() => setFlipVertical((value) => !value)}
-                      disabled={busy}
-                    >
-                      Flip vertical
-                    </button>
-                  </div>
-                </div>
+        {imageReady && file && (
+          <div style={{ width: "100%", boxSizing: "border-box" }}>
+            <div
+              className={`${styles.fileRow} circle-crop-file-row`}
+              style={{
+                width: "100%",
+                boxSizing: "border-box",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <span className="circle-crop-filename" title={file.name}>
+                <UploadedFileName value={file.name} focusable={false} />
+              </span>
+            </div>
 
-                <div className={`${styles.controlGroup} rotate-image-control-group`}>
-                  <label className="rotate-image-control-title" htmlFor="rotate-image-canvas-mode">
-                    Canvas size
-                  </label>
-                  <select
-                    id="rotate-image-canvas-mode"
-                    value={canvasMode}
-                    onChange={(event) => setCanvasMode(event.target.value as CanvasMode)}
-                    disabled={busy}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "2rem",
+                width: "100%",
+                boxSizing: "border-box",
+                alignItems: "flex-start",
+              }}
+            >
+              <div
+                style={{
+                  flex: "1 1 350px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "1.5rem",
+                  boxSizing: "border-box",
+                }}
+              >
+                <div
+                  className={`${styles.controls} rotate-image-controls`}
+                  style={{ width: "100%", margin: 0 }}
+                >
+                  <div
+                    className={`${styles.controlGroup} rotate-image-control-group`}
                   >
-                    <option value="expand">Expand canvas — keep the full image</option>
-                    <option value="original">Keep original size — crop overflow</option>
-                  </select>
-                </div>
-
-                <div className={`${styles.controlGroup} rotate-image-control-group`}>
-                  <label className="rotate-image-control-title" htmlFor="rotate-image-background">
-                    Background
-                  </label>
-                  <select
-                    id="rotate-image-background"
-                    value={backgroundMode}
-                    onChange={(event) => setBackgroundMode(event.target.value as BackgroundMode)}
-                    disabled={busy}
-                  >
-                    <option value="transparent">Transparent</option>
-                    <option value="white">White</option>
-                    <option value="custom">Custom color</option>
-                  </select>
-
-                  {backgroundMode === "custom" && (
-                    <div className={`${styles.colorControl} rotate-image-color-control`}>
-                      <input
-                        type="color"
-                        value={backgroundColor}
-                        onChange={(event) => setBackgroundColor(event.target.value)}
-                        disabled={busy}
-                        aria-label="Custom background color"
-                      />
-                      <span>{backgroundColor.toUpperCase()}</span>
+                    <div
+                      className={`${styles.controlHeading} rotate-image-control-heading`}
+                    >
+                      <span>{t("rotateImage.rotate")}</span>
+                      <output>{rotation}°</output>
                     </div>
-                  )}
-                </div>
 
-                <div className={`${styles.exportSettings} rotate-image-export-settings`}>
-                  <label>
-                    Format
+                    <div
+                      className={`${styles.quickActions} rotate-image-quick-actions`}
+                    >
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                        onClick={() => rotateBy(-90)}
+                        disabled={busy}
+                      >
+                        {t("rotateImage.rotateLeft")}
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                        onClick={() => rotateBy(90)}
+                        disabled={busy}
+                      >
+                        {t("rotateImage.rotateRight")}
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                        onClick={() => updateRotation(180)}
+                        disabled={busy}
+                      >
+                        180°
+                      </button>
+                    </div>
+
+                    <div
+                      className={`${styles.angleControl} rotate-image-angle-control`}
+                    >
+                      <input
+                        type="range"
+                        min="-180"
+                        max="180"
+                        step="1"
+                        value={rotation}
+                        onChange={(event) =>
+                          updateRotation(Number(event.target.value))
+                        }
+                        disabled={busy}
+                        aria-label={t("rotateImage.rotationAngle")}
+                      />
+                      <input
+                        type="number"
+                        min="-180"
+                        max="180"
+                        step="1"
+                        value={rotation}
+                        onChange={(event) => {
+                          if (event.target.value === "") return;
+                          updateRotation(Number(event.target.value));
+                        }}
+                        disabled={busy}
+                        aria-label={t("rotateImage.rotationAngleDegrees")}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className={`${styles.controlGroup} rotate-image-control-group`}
+                  >
+                    <span className="rotate-image-control-title">
+                      {t("rotateImage.rotateSelected")}
+                    </span>
+                    <div
+                      className={`${styles.quickActions} rotate-image-quick-actions`}
+                    >
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                        onClick={() => rotateSelectedBy(-90)}
+                        disabled={busy || !items.some((item) => item.selected)}
+                      >
+                        -90°
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                        onClick={() => rotateSelectedBy(90)}
+                        disabled={busy || !items.some((item) => item.selected)}
+                      >
+                        +90°
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                        onClick={() => rotateSelectedBy(180)}
+                        disabled={busy || !items.some((item) => item.selected)}
+                      >
+                        +180°
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`${styles.controlGroup} rotate-image-control-group`}
+                  >
+                    <span className="rotate-image-control-title">
+                      {t("rotateImage.flip")}
+                    </span>
+                    <div
+                      className={`${styles.quickActions} rotate-image-quick-actions`}
+                    >
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button${flipHorizontal ? " is-active" : ""}`}
+                        aria-pressed={flipHorizontal}
+                        onClick={() =>
+                          setFlipHorizontal((value) => !value)
+                        }
+                        disabled={busy}
+                      >
+                        {t("rotateImage.flipHorizontal")}
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.secondaryButton} rotate-image-secondary-button${flipVertical ? " is-active" : ""}`}
+                        aria-pressed={flipVertical}
+                        onClick={() => setFlipVertical((value) => !value)}
+                        disabled={busy}
+                      >
+                        {t("rotateImage.flipVertical")}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`${styles.controlGroup} rotate-image-control-group`}
+                  >
+                    <label
+                      className="rotate-image-control-title"
+                      htmlFor="rotate-image-canvas-mode"
+                    >
+                      {t("rotateImage.canvasSize")}
+                    </label>
                     <select
-                      value={format}
-                      onChange={(event) => setFormat(event.target.value as OutputFormat)}
+                      id="rotate-image-canvas-mode"
+                      value={canvasMode}
+                      onChange={(event) =>
+                        setCanvasMode(event.target.value as CanvasMode)
+                      }
                       disabled={busy}
                     >
-                      <option value="png">PNG</option>
-                      <option value="jpeg">JPEG</option>
-                      <option value="webp">WebP</option>
+                      <option value="expand">
+                        {t("rotateImage.expandCanvas")}
+                      </option>
+                      <option value="original">
+                        {t("rotateImage.keepOriginalSize")}
+                      </option>
                     </select>
-                  </label>
+                  </div>
 
-                  {format !== "png" && (
-                    <label>
-                      {format === "webp" ? "WebP" : "JPEG"} quality
-                      <div className={`${styles.qualityControl} rotate-image-quality-control`}>
-                        <input
-                          type="range"
-                          min="50"
-                          max="100"
-                          step="1"
-                          value={quality}
-                          onChange={(event) => setQuality(Number(event.target.value))}
-                          disabled={busy}
-                        />
-                        <output>{quality}%</output>
-                      </div>
+                  <div
+                    className={`${styles.controlGroup} rotate-image-control-group`}
+                  >
+                    <label
+                      className="rotate-image-control-title"
+                      htmlFor="rotate-image-background"
+                    >
+                      {t("rotateImage.background")}
                     </label>
-                  )}
+                    <select
+                      id="rotate-image-background"
+                      value={backgroundMode}
+                      onChange={(event) =>
+                        setBackgroundMode(
+                          event.target.value as BackgroundMode,
+                        )
+                      }
+                      disabled={busy}
+                    >
+                      <option value="transparent">
+                        {t("rotateImage.transparent")}
+                      </option>
+                      <option value="white">
+                        {t("rotateImage.white")}
+                      </option>
+                      <option value="custom">
+                        {t("rotateImage.customColor")}
+                      </option>
+                    </select>
+
+                    {backgroundMode === "custom" && (
+                      <div
+                        className={`${styles.colorControl} rotate-image-color-control`}
+                      >
+                        <input
+                          type="color"
+                          value={backgroundColor}
+                          onChange={(event) =>
+                            setBackgroundColor(event.target.value)
+                          }
+                          disabled={busy}
+                          aria-label={t(
+                            "rotateImage.customBackgroundColor",
+                          )}
+                        />
+                        <span>{backgroundColor.toUpperCase()}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    className={`${styles.exportSettings} rotate-image-export-settings`}
+                  >
+                    <label>
+                      {t("rotateImage.format")}
+                      <select
+                        value={format}
+                        onChange={(event) =>
+                          setFormat(event.target.value as OutputFormat)
+                        }
+                        disabled={busy}
+                      >
+                        <option value="png">PNG</option>
+                        <option value="jpeg">JPEG</option>
+                        <option value="webp">WebP</option>
+                      </select>
+                    </label>
+
+                    {format !== "png" && (
+                      <label>
+                        {format === "webp" ? "WebP" : "JPEG"}{" "}
+                        {t("rotateImage.quality")}
+                        <div
+                          className={`${styles.qualityControl} rotate-image-quality-control`}
+                        >
+                          <input
+                            type="range"
+                            min="50"
+                            max="100"
+                            step="1"
+                            value={quality}
+                            onChange={(event) =>
+                              setQuality(Number(event.target.value))
+                            }
+                            disabled={busy}
+                          />
+                          <output>{quality}%</output>
+                        </div>
+                      </label>
+                    )}
+                  </div>
+                </div>
+
+                <div
+                  className={`${styles.actions} rotate-image-actions`}
+                  style={{ justifyContent: "flex-start" }}
+                >
+                  <button
+                    type="button"
+                    className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                    onClick={handleReset}
+                    disabled={busy}
+                  >
+                    {t("rotateImage.reset")}
+                  </button>
+                  <button
+                    type="button"
+                    className="rotate-image-download-button"
+                    onClick={() => void handleExport()}
+                    disabled={busy}
+                  >
+                    {exporting
+                      ? t("rotateImage.preparingImage")
+                      : t("rotateImage.downloadImage")}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.secondaryButton} rotate-image-secondary-button`}
+                    onClick={() => void handleExportSelectedZip()}
+                    disabled={busy || !items.some((item) => item.selected)}
+                  >
+                    {exporting
+                      ? t("rotateImage.preparingZip")
+                      : t("rotateImage.downloadSelectedZip")}
+                  </button>
                 </div>
               </div>
 
-              <div className={`${styles.actions} rotate-image-actions`} style={{ justifyContent: "flex-start" }}>
-                <button
-                  type="button"
-                  className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                  onClick={handleReset}
-                  disabled={busy}
+              <div
+                style={{
+                  flex: "1 1 400px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "1rem",
+                  boxSizing: "border-box",
+                  position: "sticky",
+                  top: "1rem",
+                }}
+              >
+                <div
+                  className={`${styles.previewWrap} rotate-image-preview-wrap`}
+                  style={{ margin: 0, width: "100%" }}
                 >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  className="rotate-image-download-button"
-                  onClick={() => void handleExport()}
-                  disabled={busy}
-                >
-                  {exporting ? "Preparing image..." : "Download Image"}
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.secondaryButton} rotate-image-secondary-button`}
-                  onClick={() => void handleExportSelectedZip()}
-                  disabled={busy || !items.some((item) => item.selected)}
-                >
-                  {exporting ? "Preparing ZIP..." : "Download selected (ZIP)"}
-                </button>
+                  <div
+                    className={`${styles.previewStage} rotate-image-preview-stage`}
+                    style={{ width: "100%" }}
+                  >
+                    <canvas
+                      ref={previewCanvasRef}
+                      className={`${styles.preview} rotate-image-preview`}
+                      aria-label={t("rotateImage.livePreview")}
+                    />
+                  </div>
+                </div>
+
+                {outputDimensions && (
+                  <div
+                    className={`${styles.dimensions} rotate-image-dimensions`}
+                    style={{ width: "100%", boxSizing: "border-box" }}
+                  >
+                    <span>{t("rotateImage.outputDimensions")}</span>
+                    <strong>
+                      {formatNumber(outputDimensions.width)} —{" "}
+                      {formatNumber(outputDimensions.height)} px
+                    </strong>
+                  </div>
+                )}
               </div>
             </div>
-
-            {/* צד ימין: תצוגה מקדימה */}
-            <div style={{ flex: "1 1 400px", display: "flex", flexDirection: "column", gap: "1rem", boxSizing: "border-box", position: "sticky", top: "1rem" }}>
-              <div className={`${styles.previewWrap} rotate-image-preview-wrap`} style={{ margin: 0, width: "100%" }}>
-                <div className={`${styles.previewStage} rotate-image-preview-stage`} style={{ width: "100%" }}>
-                  <canvas
-                    ref={previewCanvasRef}
-                    className={`${styles.preview} rotate-image-preview`}
-                    aria-label="Live rotated image preview"
-                  />
-                </div>
-              </div>
-
-              {outputDimensions && (
-                <div className={`${styles.dimensions} rotate-image-dimensions`} style={{ width: "100%", boxSizing: "border-box" }}>
-                  <span>Output dimensions</span>
-                  <strong>
-                    {formatNumber(outputDimensions.width)} — {formatNumber(outputDimensions.height)} px
-                  </strong>
-                </div>
-              )}
-            </div>
-
           </div>
-        </div>
-      )}
+        )}
 
-      {error && <p className={`${styles.error} rotate-image-error`} role="alert">{error}</p>}
-      {message && <p className={`${styles.status} rotate-image-status`} role="status">{message}</p>}
-    </section>
+        {error && (
+          <p className={`${styles.error} rotate-image-error`} role="alert">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p className={`${styles.status} rotate-image-status`} role="status">
+            {message}
+          </p>
+        )}
+      </section>
 
-    {/* כלים נוספים */}
-    <RelatedToolsSection items={relatedTools} />
-  </main>
-);
+      <RelatedToolsSection items={relatedTools} />
+    </main>
+  );
 }

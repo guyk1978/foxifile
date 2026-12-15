@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +12,9 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
+
+type Translate = ReturnType<typeof useLocalization>["t"];
 
 type OutputFormat = "auto" | "webp" | "jpeg" | "png" | "original";
 
@@ -80,6 +84,7 @@ function canvasToFormat(
   canvas: HTMLCanvasElement,
   format: EncodedFormat,
   quality: number,
+  t: Translate,
 ): Promise<Blob> {
   const mimeType =
     format === "jpeg"
@@ -90,7 +95,13 @@ function canvasToFormat(
     canvas.toBlob(
       (blob) => {
         if (!blob || blob.type !== mimeType) {
-          reject(new Error(`${format.toUpperCase()} export is not supported by this browser.`));
+          reject(
+            new Error(
+              t("compressImage.formatExportUnsupported", {
+                format: format.toUpperCase(),
+              }),
+            ),
+          );
           return;
         }
         resolve(blob);
@@ -101,7 +112,7 @@ function canvasToFormat(
   });
 }
 
-function getOriginalFormat(file: File): EncodedFormat {
+function getOriginalFormat(file: File, t: Translate): EncodedFormat {
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   const mime = file.type.toLowerCase();
 
@@ -115,11 +126,12 @@ function getOriginalFormat(file: File): EncodedFormat {
     return "webp";
   }
 
-  throw new Error("The original image format cannot be exported by this browser. Choose WebP, JPEG, or PNG.");
+  throw new Error(t("compressImage.originalFormatUnsupportedError"));
 }
 
 async function compressImageFile(
   file: File,
+  t: Translate,
   quality: number,
   requestedFormat: OutputFormat,
   requestedResize: ResizeSettings,
@@ -136,14 +148,14 @@ async function compressImageFile(
 
   try {
     if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) {
-      throw new Error("Please select a valid image file.");
+      throw new Error(t("compressImage.validImageFile"));
     }
 
     const sourceBlob = await getImageSourceBlob(file);
     bitmap = await createImageBitmap(sourceBlob);
 
     if (!bitmap.width || !bitmap.height) {
-      throw new Error("The selected image has invalid dimensions.");
+      throw new Error(t("compressImage.invalidImageDimensions"));
     }
 
     const maxWidth =
@@ -164,7 +176,7 @@ async function compressImageFile(
 
     const format =
       requestedFormat === "original"
-        ? getOriginalFormat(file)
+        ? getOriginalFormat(file, t)
         : requestedFormat === "auto"
           ? "webp"
           : requestedFormat;
@@ -178,7 +190,7 @@ async function compressImageFile(
       outputQuality: number,
     ): Promise<Blob> => {
       if (!canvas) {
-        throw new Error("Your browser could not process this image.");
+        throw new Error(t("compressImage.browserCouldNotProcess"));
       }
 
       canvas.width = width;
@@ -186,7 +198,7 @@ async function compressImageFile(
 
       const context = canvas.getContext("2d");
       if (!context) {
-        throw new Error("Your browser could not process this image.");
+        throw new Error(t("compressImage.browserCouldNotProcess"));
       }
 
       if (outputFormat === "jpeg") {
@@ -195,7 +207,7 @@ async function compressImageFile(
       }
 
       context.drawImage(bitmap!, 0, 0, width, height);
-      return canvasToFormat(canvas, outputFormat, outputQuality);
+      return canvasToFormat(canvas, outputFormat, outputQuality, t);
     };
 
     const encodeForFormat = async (
@@ -263,7 +275,7 @@ async function compressImageFile(
         }
 
         if (!smallestBlob) {
-          throw new Error("The image could not be encoded.");
+          throw new Error(t("compressImage.imageCouldNotEncode"));
         }
 
         return {
@@ -338,6 +350,8 @@ async function compressImageFile(
 }
 
 export default function CompressImageWorkspace() {
+  const { t } = useLocalization();
+
   const [items, setItems] = useState<ImageItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [globalQuality, setGlobalQuality] = useState(75);
@@ -403,7 +417,11 @@ export default function CompressImageWorkspace() {
           /\.(heic|heif)$/i.test(file.name);
 
         if (!isImage) {
-          failures.push(`${file.name}: Unsupported file type.`);
+          failures.push(
+            t("compressImage.unsupportedFileType", {
+              filename: file.name,
+            }),
+          );
           continue;
         }
 
@@ -423,7 +441,7 @@ export default function CompressImageWorkspace() {
           bitmap = await createImageBitmap(sourceBlob);
 
           if (!bitmap.width || !bitmap.height) {
-            throw new Error("Invalid image dimensions.");
+            throw new Error(t("compressImage.invalidImageDimensions"));
           }
 
           const width = bitmap.width;
@@ -467,7 +485,7 @@ export default function CompressImageWorkspace() {
             `${file.name}: ${
               caught instanceof Error
                 ? caught.message
-                : "The image could not be loaded."
+                : t("compressImage.imageCouldNotLoad")
             }`,
           );
         }
@@ -480,7 +498,9 @@ export default function CompressImageWorkspace() {
       setError(failures.join(" "));
     } else if (addedCount > 0) {
       setMessage(
-        `${addedCount} image${addedCount === 1 ? "" : "s"} added successfully.`,
+        addedCount === 1
+          ? t("compressImage.oneImageAdded")
+          : t("compressImage.manyImagesAdded", { count: addedCount }),
       );
     }
   }
@@ -562,12 +582,17 @@ export default function CompressImageWorkspace() {
 
       const archive = await zip.generateAsync({ type: "blob" });
       downloadBlob(archive, "foxifile-compressed-images.zip");
-      setMessage(`ZIP archive created with ${completedItems.length} compressed images.`);
+
+      setMessage(
+        t("compressImage.zipCreated", {
+          count: completedItems.length,
+        }),
+      );
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The ZIP archive could not be created.",
+          : t("compressImage.zipCouldNotCreate"),
       );
     } finally {
       setIsCreatingZip(false);
@@ -595,7 +620,15 @@ export default function CompressImageWorkspace() {
     );
 
     try {
-      const result = await compressImageFile(itemToCompress.file, quality, requestedFormat, requestedResize, requestedTargetSize);
+      const result = await compressImageFile(
+        itemToCompress.file,
+        t,
+        quality,
+        requestedFormat,
+        requestedResize,
+        requestedTargetSize,
+      );
+
       const compressedBlob = result.blob;
       const baseName = itemToCompress.file.name.replace(/\.[^.]+$/, "") || "image";
       const extension = result.format === "jpeg" ? "jpg" : result.format;
@@ -616,10 +649,16 @@ export default function CompressImageWorkspace() {
         ),
       );
 
-      setMessage(`Image "${itemToCompress.file.name}" compressed successfully.`);
+      setMessage(
+        t("compressImage.imageCompressedSuccessfully", {
+          filename: itemToCompress.file.name,
+        }),
+      );
     } catch (caught) {
       const errorMessage =
-        caught instanceof Error ? caught.message : "The image could not be compressed.";
+        caught instanceof Error
+          ? caught.message
+          : t("compressImage.imageCouldNotCompress");
 
       setItems((current) =>
         current.map((currentItem) =>
@@ -680,7 +719,15 @@ export default function CompressImageWorkspace() {
         );
 
         try {
-          const result = await compressImageFile(item.file, quality, requestedFormat, requestedResize, requestedTargetSize);
+          const result = await compressImageFile(
+            item.file,
+            t,
+            quality,
+            requestedFormat,
+            requestedResize,
+            requestedTargetSize,
+          );
+
           const compressedBlob = result.blob;
           const baseName = item.file.name.replace(/\.[^.]+$/, "") || "image";
           const extension = result.format === "jpeg" ? "jpg" : result.format;
@@ -706,7 +753,7 @@ export default function CompressImageWorkspace() {
           const errorMessage =
             caught instanceof Error
               ? caught.message
-              : "The image could not be compressed.";
+              : t("compressImage.imageCouldNotCompress");
 
           setItems((current) =>
             current.map((currentItem) =>
@@ -727,9 +774,10 @@ export default function CompressImageWorkspace() {
       }
 
       setMessage(
-        `${successCount} of ${queue.length} images compressed successfully.${
-          failureCount > 0 ? ` ${failureCount} failed.` : ""
-        }`,
+        t("compressImage.completedFailedSummary", {
+          completed: successCount,
+          failed: failureCount,
+        }),
       );
     } finally {
       setIsProcessing(false);
@@ -737,69 +785,74 @@ export default function CompressImageWorkspace() {
   }
 
   useEffect(() => {
-  setOpenFilePicker(() => () => inputRef.current?.click());
-  return () => setOpenFilePicker(null);
-}, [setOpenFilePicker]);
+    setOpenFilePicker(() => () => inputRef.current?.click());
+    return () => setOpenFilePicker(null);
+  }, [setOpenFilePicker]);
+
+
 return (
-<main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
-<section
+  <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
+    <section
       className="tool-workspace compress-image-workspace"
-      aria-label="Compress image workspace"
+      aria-label={t("compressImage.imageFiles")}
       onDragOver={(event) => event.preventDefault()}
       onDrop={handleDrop}
       style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
     >
-      
-{items.length === 0 && (
-  <div className="circle-crop-empty-state">
-    <div className="tool-page-header">{header}</div>
+      {items.length === 0 && (
+        <div className="circle-crop-empty-state">
+          <div className="tool-page-header">{header}</div>
 
-    <GlobalToolUploadArea
-      inputRef={initialInputRef}
-      onChange={handleInputChange}
-      onFilesDrop={(files) => addFiles(Array.from(files))}
-      disabled={isProcessing || isLoadingFiles}
-      accept="image/*,.heic,.heif"
-      multiple
-      emptyState
-      instructionText="Drag and drop your images here"
-      triggerLabel="Upload images"
-      helperText="Your files are processed locally in your browser and are not uploaded."
-      showTrigger
-      wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
-      icon={
-        <svg
-          width="48"
-          height="48"
-          viewBox="0 0 64 64"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <rect x="11" y="10" width="42" height="42" rx="6" stroke="#FF713D" strokeWidth="2.2" />
-          <circle cx="23" cy="22" r="4" fill="#8CC4FF" />
-          <path d="M14 46L26 33L34 40L42 29L50 39V46H14Z" fill="#1768C4" stroke="#8CC4FF" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M4 25H15M11 21L15 25L11 29M60 25H49M53 21L49 25L53 29" stroke="#FF713D" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M32 56V47M28 51L32 47L36 51" stroke="#FF713D" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      }
-    />
-  </div>
-)}
+          <GlobalToolUploadArea
+            inputRef={initialInputRef}
+            onChange={handleInputChange}
+            onFilesDrop={(files) => addFiles(Array.from(files))}
+            disabled={isProcessing || isLoadingFiles}
+            accept="image/*,.heic,.heif"
+            multiple
+            emptyState
+            instructionText={t("compressImage.uploadInstruction")}
+            triggerLabel={t("compressImage.uploadImages")}
+            helperText={t("compressImage.privacyNotice")}
+            showTrigger
+            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+            icon={
+              <svg
+                width="48"
+                height="48"
+                viewBox="0 0 64 64"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect x="11" y="10" width="42" height="42" rx="6" stroke="#FF713D" strokeWidth="2.2" />
+                <circle cx="23" cy="22" r="4" fill="#8CC4FF" />
+                <path d="M14 46L26 33L34 40L42 29L50 39V46H14Z" fill="#1768C4" stroke="#8CC4FF" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M4 25H15M11 21L15 25L11 29M60 25H49M53 21L49 25L53 29" stroke="#FF713D" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M32 56V47M28 51L32 47L36 51" stroke="#FF713D" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            }
+          />
+        </div>
+      )}
 
       {items.length > 0 && (
         <div className="ci-workspace-grid">
-          <section className="ci-main-panel" aria-label="Image files">
+          <section className="ci-main-panel" aria-label={t("compressImage.imageFiles")}>
             <div className="ci-preview-heading">
               <div>
-                <h3>Image preview</h3>
-                <p>{activeItem ? `${activeItem.width} × ${activeItem.height} px` : "Select an image to preview it"}</p>
+                <h3>{t("compressImage.imagePreview")}</h3>
+                <p>
+                  {activeItem
+                    ? `${activeItem.width} × ${activeItem.height} px`
+                    : t("compressImage.selectImageToPreview")}
+                </p>
               </div>
               {activeItem && (
                 <span className={`ci-status ci-status-${activeItem.status}`}>
-                  {activeItem.status === "pending" && "Ready"}
-                  {activeItem.status === "processing" && "Compressing"}
-                  {activeItem.status === "completed" && "Compressed"}
-                  {activeItem.status === "failed" && "Failed"}
+                  {activeItem.status === "pending" && t("compressImage.ready")}
+                  {activeItem.status === "processing" && t("compressImage.compressing")}
+                  {activeItem.status === "completed" && t("compressImage.compressed")}
+                  {activeItem.status === "failed" && t("compressImage.failed")}
                 </span>
               )}
             </div>
@@ -812,24 +865,34 @@ return (
                 <div className="ci-preview-caption">
                   <strong title={activeItem.file.name}><UploadedFileName value={activeItem.file.name} /></strong>
                   <span>{formatBytes(activeItem.file.size)} · {activeItem.width} × {activeItem.height} px</span>
-                  {activeItem.resultBlob && <span className="ci-result-summary">Compressed: {formatBytes(activeItem.resultBlob.size)}</span>}
+                  {activeItem.resultBlob && (
+                    <span className="ci-result-summary">
+                      {t("compressImage.compressed")}: {formatBytes(activeItem.resultBlob.size)}
+                    </span>
+                  )}
                 </div>
               </div>
             ) : (
-              <div className="ci-empty-preview">Select an image from the list to preview it here.</div>
+              <div className="ci-empty-preview">
+                {t("compressImage.selectImageFromList")}
+              </div>
             )}
 
             <div className="ci-list-heading">
               <div>
-                <h3>Your images</h3>
-                <p>{items.length} image{items.length === 1 ? "" : "s"} in this workspace</p>
+                <h3>{t("compressImage.yourImages")}</h3>
+                <p>
+                  {items.length === 1
+                    ? t("compressImage.oneImageInWorkspace")
+                    : t("compressImage.manyImagesInWorkspace", { count: items.length })}
+                </p>
               </div>
               <div className="ci-list-toolbar">
                 <button type="button" className="ci-secondary-button" onClick={() => inputRef.current?.click()} disabled={isProcessing || isLoadingFiles}>
-                  Add more images
+                  {t("compressImage.addMoreImages")}
                 </button>
                 <button type="button" className="ci-secondary-button" onClick={clearAll} disabled={isProcessing || isLoadingFiles}>
-                  Clear all
+                  {t("compressImage.clearAll")}
                 </button>
                 <button
                   type="button"
@@ -837,12 +900,12 @@ return (
                   onClick={handleDownloadAll}
                   disabled={isProcessing || isCreatingZip || !items.some((item) => item.status === "completed" && item.resultBlob)}
                 >
-                  {isCreatingZip ? "Creating ZIP..." : "Download all ZIP"}
+                  {isCreatingZip ? t("compressImage.creatingZip") : t("compressImage.downloadAllZip")}
                 </button>
               </div>
             </div>
 
-            <div className="ci-image-list" aria-label="Uploaded images">
+            <div className="ci-image-list" aria-label={t("compressImage.uploadedImages")}>
               {items.map((item) => {
                 const savedBytes = item.resultBlob ? item.file.size - item.resultBlob.size : 0;
                 const savedPercent = item.resultBlob && item.file.size > 0 ? Math.round((savedBytes / item.file.size) * 100) : 0;
@@ -863,50 +926,56 @@ return (
                         <img src={item.previewUrl} alt="" className="ci-thumbnail" width={64} height={64} draggable={false} />
                         <span className="ci-image-details">
                           <strong title={item.file.name}><UploadedFileName value={item.file.name} focusable={false} /></strong>
-                          <span>Original: {formatBytes(item.file.size)} · {item.width} × {item.height} px</span>
+                          <span>
+                            {t("compressImage.original")}: {formatBytes(item.file.size)} · {item.width} × {item.height} px
+                          </span>
                           {item.resultBlob ? (
                             <span className="ci-result-summary">
                               {formatBytes(item.resultBlob.size)}
-                              {savedBytes > 0 ? ` · ${savedPercent}% smaller` : savedBytes < 0 ? ` · ${Math.abs(savedPercent)}% larger` : " · Same size"}
+                              {savedBytes > 0
+                                ? ` · ${savedPercent}% ${t("compressImage.smaller")}`
+                                : savedBytes < 0
+                                  ? ` · ${Math.abs(savedPercent)}% ${t("compressImage.larger")}`
+                                  : ` · ${t("compressImage.sameSize")}`}
                             </span>
                           ) : (
-                            <span>Quality: {item.qualityOverride ?? globalQuality}%</span>
+                            <span>{t("compressImage.quality")}: {item.qualityOverride ?? globalQuality}%</span>
                           )}
                           {item.processingError && <span className="ci-item-error" role="alert">{item.processingError}</span>}
                         </span>
                       </button>
 
                       <span className={`ci-status ci-status-${item.status}`}>
-                        {item.status === "pending" && "Waiting"}
-                        {item.status === "processing" && "Processing"}
-                        {item.status === "completed" && "Complete"}
-                        {item.status === "failed" && "Failed"}
+                        {item.status === "pending" && t("compressImage.waiting")}
+                        {item.status === "processing" && t("compressImage.processing")}
+                        {item.status === "completed" && t("compressImage.complete")}
+                        {item.status === "failed" && t("compressImage.failed")}
                       </span>
 
                       <div className="ci-item-actions">
                         {item.status === "completed" && item.resultBlob && item.outputName && (
                           <button type="button" className="ci-secondary-button" onClick={() => downloadBlob(item.resultBlob!, item.outputName!)} disabled={isCreatingZip}>
-                            Download
+                            {t("compressImage.download")}
                           </button>
                         )}
                         <button type="button" className="ci-secondary-button" onClick={() => void handleCompressSingle(item)} disabled={isProcessing}>
-                          Compress
+                          {t("compressImage.compress")}
                         </button>
                         <button type="button" className="ci-remove-button" onClick={() => removeItem(item.id)} disabled={isProcessing || isLoadingFiles || isCreatingZip}>
-                          Remove
+                          {t("compressImage.remove")}
                         </button>
                       </div>
                     </div>
 
                     <details className="ci-item-settings">
                       <summary>
-                        Image-specific settings
-                        {customSettings && <span className="ci-override-indicator">Custom settings</span>}
+                        {t("compressImage.imageSpecificSettings")}
+                        {customSettings && <span className="ci-override-indicator">{t("compressImage.customSettings")}</span>}
                       </summary>
 
                       <div className="ci-settings-grid">
                         <label className="ci-field ci-field-wide">
-                          <span>Quality: {item.qualityOverride ?? globalQuality}%</span>
+                          <span>{t("compressImage.quality")}: {item.qualityOverride ?? globalQuality}%</span>
                           <input type="range" min="10" max="100" value={item.qualityOverride ?? globalQuality} disabled={isProcessing}
                             onChange={(event) => {
                               const value = Number(event.target.value);
@@ -918,7 +987,7 @@ return (
                         </label>
 
                         <label className="ci-field">
-                          <span>Output format</span>
+                          <span>{t("compressImage.outputFormat")}</span>
                           <select value={item.formatOverride ?? globalFormat} disabled={isProcessing}
                             onChange={(event) => {
                               const value = event.target.value as OutputFormat;
@@ -927,14 +996,14 @@ return (
                                 : entry));
                             }}
                           >
-                            <option value="auto">Auto (WebP)</option>
-                            <option value="original">Original format</option>
+                            <option value="auto">{t("compressImage.autoWebp")}</option>
+                            <option value="original">{t("compressImage.originalFormat")}</option>
                             <option value="webp">WebP</option>
                             <option value="jpeg">JPEG</option>
                             <option value="png">PNG</option>
                           </select>
                           {(item.formatOverride ?? globalFormat) === "original" && !/\.(jpe?g|png|webp)$/i.test(item.file.name) &&
-                            <small>Original format may not be supported for this file.</small>}
+                            <small>{t("compressImage.unsupportedOriginalFormat")}</small>}
                         </label>
 
                         <div className="ci-field ci-field-wide">
@@ -947,11 +1016,11 @@ return (
                                   : entry));
                               }}
                             />
-                            <span>Resize this image</span>
+                            <span>{t("compressImage.resizeThisImage")}</span>
                           </label>
                           <div className="ci-inline-fields">
                             <label className="ci-field">
-                              <span>Max width (px)</span>
+                              <span>{t("compressImage.maxWidth")}</span>
                               <input type="number" min="1" max="20000" value={itemResize.width ?? ""} disabled={isProcessing || !itemResize.enabled}
                                 onChange={(event) => {
                                   const next = { ...itemResize, width: event.target.value ? Math.max(1, Number(event.target.value)) : null };
@@ -962,7 +1031,7 @@ return (
                               />
                             </label>
                             <label className="ci-field">
-                              <span>Max height (px)</span>
+                              <span>{t("compressImage.maxHeight")}</span>
                               <input type="number" min="1" max="20000" value={itemResize.height ?? ""} disabled={isProcessing || !itemResize.enabled}
                                 onChange={(event) => {
                                   const next = { ...itemResize, height: event.target.value ? Math.max(1, Number(event.target.value)) : null };
@@ -985,10 +1054,10 @@ return (
                                   : entry));
                               }}
                             />
-                            <span>Target file size</span>
+                            <span>{t("compressImage.targetFileSize")}</span>
                           </label>
                           <label className="ci-field">
-                            <span>Maximum size (KB)</span>
+                            <span>{t("compressImage.maximumSizeKb")}</span>
                             <input type="number" min="1" max="1000000" value={Math.max(1, Math.round(itemTarget.targetBytes / 1024))} disabled={isProcessing || !itemTarget.enabled}
                               onChange={(event) => {
                                 const next = { ...itemTarget, targetBytes: Math.max(1, Number(event.target.value) || 1) * 1024 };
@@ -1007,7 +1076,7 @@ return (
                                   : entry));
                               }}
                             />
-                            <span>Allow additional resizing to reach target</span>
+                            <span>{t("compressImage.allowAdditionalResize")}</span>
                           </label>
                         </div>
 
@@ -1016,7 +1085,7 @@ return (
                             ? { ...entry, qualityOverride: null, formatOverride: null, resizeOverride: null, targetSizeOverride: null, targetSizePresetOverride: null, resultBlob: null, outputName: null, targetSizeResult: null, status: "pending", processingError: null }
                             : entry))}
                         >
-                          Reset to global settings
+                          {t("compressImage.resetGlobalSettings")}
                         </button>
                       </div>
                     </details>
@@ -1027,23 +1096,37 @@ return (
 
             <div className="ci-batch-progress" role="status" aria-live="polite">
               <div>
-                <strong>{items.filter((item) => item.status === "completed" || item.status === "failed").length} of {items.length} images processed</strong>
-                <span>{items.filter((item) => item.status === "completed").length} completed · {items.filter((item) => item.status === "failed").length} failed</span>
+                <strong>
+                  {t("compressImage.imagesProcessedSummary", {
+                    processed: items.filter((item) => item.status === "completed" || item.status === "failed").length,
+                    total: items.length,
+                  })}
+                </strong>
+                <span>
+                  {t("compressImage.completedFailedSummary", {
+                    completed: items.filter((item) => item.status === "completed").length,
+                    failed: items.filter((item) => item.status === "failed").length,
+                  })}
+                </span>
               </div>
               <progress value={items.filter((item) => item.status === "completed" || item.status === "failed").length} max={items.length} />
             </div>
           </section>
 
-          <aside className="ci-settings-panel" aria-label="Compression settings">
+          <aside className="ci-settings-panel" aria-label={t("compressImage.compressionSettings")}>
             <div className="ci-settings-header">
-              <h3>Compression settings</h3>
-              <p>These settings apply to all images unless an image has its own custom settings.</p>
+              <h3>{t("compressImage.compressionSettings")}</h3>
+              <p>{t("compressImage.settingsApplyToAll")}</p>
             </div>
 
             <section className="ci-settings-section">
-              <h4>Compression quality</h4>
+              <h4>{t("compressImage.compressionQuality")}</h4>
               <div className="ci-preset-options">
-                {[{ value: 55, title: "Smaller file", subtitle: "55% quality" }, { value: 75, title: "Balanced", subtitle: "75% · Recommended" }, { value: 90, title: "Best quality", subtitle: "90% quality" }].map((preset) => (
+                {[
+                  { value: 55, title: t("compressImage.smallerFile"), subtitle: "55% quality" },
+                  { value: 75, title: t("compressImage.balanced"), subtitle: `75% · ${t("compressImage.recommended")}` },
+                  { value: 90, title: t("compressImage.bestQuality"), subtitle: "90% quality" },
+                ].map((preset) => (
                   <button key={preset.value} type="button" className={`ci-preset-button ${globalQuality === preset.value ? "is-active" : ""}`} aria-pressed={globalQuality === preset.value} disabled={isProcessing}
                     onClick={() => {
                       setGlobalQuality(preset.value);
@@ -1056,7 +1139,7 @@ return (
                 ))}
               </div>
               <label className="ci-field">
-                <span>Quality: {globalQuality}%</span>
+                <span>{t("compressImage.quality")}: {globalQuality}%</span>
                 <input type="range" min="10" max="100" value={globalQuality} disabled={isProcessing}
                   onChange={(event) => {
                     const value = Number(event.target.value);
@@ -1068,27 +1151,27 @@ return (
             </section>
 
             <section className="ci-settings-section">
-              <h4>Output format</h4>
+              <h4>{t("compressImage.outputFormat")}</h4>
               <label className="ci-field">
-                <span>Convert images to</span>
+                <span>{t("compressImage.convertImagesTo")}</span>
                 <select value={globalFormat} disabled={isProcessing}
                   onChange={(event) => {
                     setGlobalFormat(event.target.value as OutputFormat);
                     setItems((current) => current.map((item) => ({ ...item, formatOverride: null, resultBlob: null, outputName: null, targetSizeResult: null, status: "pending", processingError: null })));
                   }}
                 >
-                  <option value="auto">Auto (WebP)</option>
-                  <option value="original">Original format</option>
+                  <option value="auto">{t("compressImage.autoWebp")}</option>
+                  <option value="original">{t("compressImage.originalFormat")}</option>
                   <option value="webp">WebP</option>
                   <option value="jpeg">JPEG</option>
                   <option value="png">PNG</option>
                 </select>
-                <small>Auto uses WebP. Original is supported for JPEG, PNG and WebP source images.</small>
+                <small>{t("compressImage.autoFormatHelp")}</small>
               </label>
             </section>
 
             <section className="ci-settings-section">
-              <h4>Resize dimensions</h4>
+              <h4>{t("compressImage.resizeDimensions")}</h4>
               <label className="ci-check-row">
                 <input type="checkbox" checked={globalResize.enabled} disabled={isProcessing}
                   onChange={(event) => {
@@ -1096,11 +1179,11 @@ return (
                     setItems((current) => current.map((item) => ({ ...item, resizeOverride: null, resultBlob: null, outputName: null, targetSizeResult: null, status: "pending", processingError: null })));
                   }}
                 />
-                <span>Enable resizing</span>
+                <span>{t("compressImage.enableResizing")}</span>
               </label>
               <div className="ci-inline-fields">
                 <label className="ci-field">
-                  <span>Max width (px)</span>
+                  <span>{t("compressImage.maxWidth")}</span>
                   <input type="number" min="1" max="20000" value={globalResize.width ?? ""} disabled={isProcessing || !globalResize.enabled}
                     onChange={(event) => {
                       const value = event.target.value ? Math.max(1, Number(event.target.value)) : null;
@@ -1110,7 +1193,7 @@ return (
                   />
                 </label>
                 <label className="ci-field">
-                  <span>Max height (px)</span>
+                  <span>{t("compressImage.maxHeight")}</span>
                   <input type="number" min="1" max="20000" value={globalResize.height ?? ""} disabled={isProcessing || !globalResize.enabled}
                     onChange={(event) => {
                       const value = event.target.value ? Math.max(1, Number(event.target.value)) : null;
@@ -1120,11 +1203,11 @@ return (
                   />
                 </label>
               </div>
-              <small>Images keep their aspect ratio and are never enlarged.</small>
+              <small>{t("compressImage.aspectRatioNotice")}</small>
             </section>
 
             <section className="ci-settings-section">
-              <h4>Target file size</h4>
+              <h4>{t("compressImage.targetFileSize")}</h4>
               <label className="ci-check-row">
                 <input type="checkbox" checked={globalTargetSize.enabled} disabled={isProcessing}
                   onChange={(event) => {
@@ -1132,10 +1215,10 @@ return (
                     setItems((current) => current.map((item) => ({ ...item, targetSizeOverride: null, resultBlob: null, outputName: null, targetSizeResult: null, status: "pending", processingError: null })));
                   }}
                 />
-                <span>Enable target size</span>
+                <span>{t("compressImage.enableTargetSize")}</span>
               </label>
               <label className="ci-field">
-                <span>Maximum size (KB)</span>
+                <span>{t("compressImage.maximumSizeKb")}</span>
                 <input type="number" min="1" max="1000000" value={Math.max(1, Math.round(globalTargetSize.targetBytes / 1024))} disabled={isProcessing || !globalTargetSize.enabled}
                   onChange={(event) => {
                     const value = Math.max(1, Number(event.target.value) || 1) * 1024;
@@ -1151,23 +1234,23 @@ return (
                     setItems((current) => current.map((item) => ({ ...item, targetSizeOverride: null, resultBlob: null, outputName: null, targetSizeResult: null, status: "pending", processingError: null })));
                   }}
                 />
-                <span>Allow additional resizing to reach target</span>
+                <span>{t("compressImage.allowAdditionalResize")}</span>
               </label>
-              <small>The compressor adjusts quality first. Additional resizing is optional.</small>
+              <small>{t("compressImage.compressorAdjustsQuality")}</small>
             </section>
 
             <button type="button" className="ci-primary-button" disabled={items.length === 0 || isProcessing} onClick={handleCompressAll}>
-              {isProcessing ? "Compressing all images..." : "Compress all images"}
+              {isProcessing ? t("compressImage.compressingAll") : t("compressImage.compressAllImages")}
             </button>
             {error && <p className="ci-message ci-error" role="alert">{error}</p>}
             {message && <p className="ci-message ci-success" role="status">{message}</p>}
           </aside>
         </div>
-  )}
-</section>
+      )}
+    </section>
 
-{/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-<RelatedToolsSection items={relatedTools} />
-</main>
+    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+    <RelatedToolsSection items={relatedTools} />
+  </main>
 );
 }

@@ -5,6 +5,7 @@ import { getChunkedAssetObjectUrl } from "@/lib/chunked-assets";
 
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import UploadedFileName from "@/components/UploadedFileName";
@@ -61,6 +62,8 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function Mp4ToGifWorkspace() {
+  const { t } = useLocalization();
+
   const [files, setFiles] = useState<VideoEntry[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isGlobalProcessing, setIsGlobalProcessing] = useState(false);
@@ -141,13 +144,18 @@ export default function Mp4ToGifWorkspace() {
     }
 
     if (added.length === 0 && rejected > 0) {
-      setError("Please select valid MP4 video files under 250 MB.");
+      setError(t("mp4ToGif.invalidFiles"));
     } else if (rejected > 0) {
       setMessage(
-        `${added.length} video(s) added successfully. ${rejected} file(s) were skipped.`
+        t("mp4ToGif.filesAddedWithSkipped", {
+          count: added.length,
+          rejected,
+        })
       );
     } else if (added.length > 0) {
-      setMessage(`${added.length} video(s) added successfully.`);
+      setMessage(
+        t("mp4ToGif.filesAdded", { count: added.length })
+      );
     }
   }
 
@@ -217,20 +225,18 @@ export default function Mp4ToGifWorkspace() {
     entry: VideoEntry
   ): Promise<{ blob: Blob; name: string }> {
     if (typeof Worker === "undefined" || typeof WebAssembly === "undefined") {
-      throw new Error(
-        "Your browser does not support the required video conversion features."
-      );
+      throw new Error(t("mp4ToGif.browserUnsupported"));
     }
 
     const start = Number(entry.startTime);
     const duration = Number(entry.clipDuration);
 
     if (!Number.isFinite(start) || start < 0) {
-      throw new Error("Please enter a valid start time.");
+      throw new Error(t("mp4ToGif.invalidStartTime"));
     }
 
     if (!Number.isFinite(duration) || duration <= 0) {
-      throw new Error("Please enter a valid clip duration.");
+      throw new Error(t("mp4ToGif.invalidClipDuration"));
     }
 
     if (
@@ -238,7 +244,7 @@ export default function Mp4ToGifWorkspace() {
       (start >= entry.videoDuration ||
         start + duration > entry.videoDuration + 0.05)
     ) {
-      throw new Error("The selected clip extends beyond the video duration.");
+      throw new Error(t("mp4ToGif.clipBeyondVideo"));
     }
 
     const { FFmpeg } = await import("@ffmpeg/ffmpeg");
@@ -292,7 +298,7 @@ export default function Mp4ToGifWorkspace() {
       ]);
 
       if (paletteExitCode !== 0) {
-        throw new Error("GIF palette generation failed.");
+        throw new Error(t("mp4ToGif.paletteGenerationFailed"));
       }
 
       currentPass = "gif";
@@ -326,13 +332,13 @@ export default function Mp4ToGifWorkspace() {
       ]);
 
       if (exitCode !== 0) {
-        throw new Error("GIF conversion failed during the final rendering pass.");
+        throw new Error(t("mp4ToGif.gifConversionFailed"));
       }
 
       const outputData = await engine.readFile("output.gif");
 
       if (typeof outputData === "string" || outputData.length === 0) {
-        throw new Error("The GIF output could not be created.");
+        throw new Error(t("mp4ToGif.gifOutputFailed"));
       }
 
       const outputBlob = new Blob([new Uint8Array(outputData)], {
@@ -392,10 +398,14 @@ export default function Mp4ToGifWorkspace() {
       );
 
       downloadBlob(result.blob, result.name);
-      setMessage(`Successfully converted "${entry.file.name}" to GIF.`);
+      setMessage(
+        t("mp4ToGif.conversionSuccess", { filename: entry.file.name })
+      );
     } catch (caught) {
       const errorText =
-        caught instanceof Error ? caught.message : "Conversion error.";
+        caught instanceof Error
+          ? caught.message
+          : t("mp4ToGif.conversionError");
 
       setFiles((current) =>
         current.map((item) =>
@@ -476,7 +486,9 @@ export default function Mp4ToGifWorkspace() {
           successCount++;
         } catch (caught) {
           const errorText =
-            caught instanceof Error ? caught.message : "Conversion error.";
+            caught instanceof Error
+              ? caught.message
+              : t("mp4ToGif.conversionError");
 
           setFiles((current) =>
             current.map((item) =>
@@ -498,13 +510,17 @@ export default function Mp4ToGifWorkspace() {
       }
 
       if (successCount === 0) {
-        setError("None of the selected videos could be converted.");
+        setError(t("mp4ToGif.noneConverted"));
       } else {
-        setMessage(`Successfully converted ${successCount} video(s) to GIF.`);
+        setMessage(
+          t("mp4ToGif.batchConversionSuccess", { count: successCount })
+        );
       }
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Batch conversion failed."
+        caught instanceof Error
+          ? caught.message
+          : t("mp4ToGif.batchConversionFailed")
       );
     } finally {
       setIsGlobalProcessing(false);
@@ -515,7 +531,7 @@ export default function Mp4ToGifWorkspace() {
     <main className={styles.page}>
       <section
         className={`tool-workspace ${styles.workspace}`}
-        aria-label="MP4 to GIF workspace"
+        aria-label={t("mp4ToGif.workspaceLabel")}
       >
         {files.length === 0 && (
           <div className="tool-page-header">{header}</div>
@@ -538,9 +554,9 @@ export default function Mp4ToGifWorkspace() {
             emptyState={files.length === 0}
             accept=".mp4,video/mp4"
             multiple
-            triggerLabel="Upload MP4 videos"
-            instructionText="Drag and drop your MP4 video files here"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            triggerLabel={t("mp4ToGif.uploadTrigger")}
+            instructionText={t("mp4ToGif.uploadInstruction")}
+            helperText={t("upload.privacy")}
             wrapperClassName="clean-upload-area"
             icon={
               <svg
@@ -611,7 +627,7 @@ export default function Mp4ToGifWorkspace() {
             <div className={styles.sidebar}>
               <div className={styles.panel}>
                 <div className={styles.sectionHeading}>
-                  <span>MP4 Videos</span>
+                  <span>{t("mp4ToGif.sectionTitle")}</span>
                   <span>{files.length}</span>
                 </div>
 
@@ -644,9 +660,13 @@ export default function Mp4ToGifWorkspace() {
                           <small>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · Converting (${entry.progress}%)`}
-                            {entry.status === "done" && " · Done ✓"}
-                            {entry.status === "error" && " · Failed"}
+                              ` · ${t("mp4ToGif.convertingProgress", {
+                                progress: entry.progress,
+                              })}`}
+                            {entry.status === "done" &&
+                              ` · ${t("mp4ToGif.done")} ✓`}
+                            {entry.status === "error" &&
+                              ` · ${t("mp4ToGif.failed")}`}
                           </small>
                         </span>
                       </button>
@@ -661,9 +681,9 @@ export default function Mp4ToGifWorkspace() {
                             onClick={() =>
                               downloadBlob(entry.outputBlob!, entry.outputName!)
                             }
-                            title="Download GIF"
+                            title={t("mp4ToGif.downloadGif")}
                           >
-                            Save
+                            {t("common.save")}
                           </button>
                         ) : (
                           <button
@@ -678,7 +698,7 @@ export default function Mp4ToGifWorkspace() {
                           >
                             {entry.status === "converting"
                               ? `${entry.progress}%`
-                              : "Convert"}
+                              : t("mp4ToGif.convert")}
                           </button>
                         )}
 
@@ -690,8 +710,10 @@ export default function Mp4ToGifWorkspace() {
                             isGlobalProcessing ||
                             entry.status === "converting"
                           }
-                          aria-label={`Remove ${entry.file.name}`}
-                          title="Remove file"
+                          aria-label={t("mp4ToGif.removeFileAria", {
+                            filename: entry.file.name,
+                          })}
+                          title={t("mp4ToGif.removeFile")}
                         >
                           ×
                         </button>
@@ -704,13 +726,14 @@ export default function Mp4ToGifWorkspace() {
               {selectedVideo && (
                 <div className={styles.panel}>
                   <h2 className={styles.settingsTitle}>
-                    GIF Settings for:{" "}
-                    <UploadedFileName value={selectedVideo.file.name} />
+                    {t("mp4ToGif.settingsTitle", {
+                      filename: selectedVideo.file.name,
+                    })}
                   </h2>
 
                   <div className={styles.settingsGrid}>
                     <label className={styles.field}>
-                      <span>Start time (sec)</span>
+                      <span>{t("mp4ToGif.startTime")}</span>
                       <input
                         type="number"
                         min="0"
@@ -730,7 +753,7 @@ export default function Mp4ToGifWorkspace() {
                     </label>
 
                     <label className={styles.field}>
-                      <span>Duration (sec)</span>
+                      <span>{t("mp4ToGif.duration")}</span>
                       <input
                         type="number"
                         min="0.1"
@@ -750,7 +773,7 @@ export default function Mp4ToGifWorkspace() {
                     </label>
 
                     <label className={styles.field}>
-                      <span>Frame rate</span>
+                      <span>{t("mp4ToGif.frameRate")}</span>
                       <select
                         value={selectedVideo.fps}
                         onChange={(event) =>
@@ -770,7 +793,7 @@ export default function Mp4ToGifWorkspace() {
                     </label>
 
                     <label className={styles.field}>
-                      <span>GIF width</span>
+                      <span>{t("mp4ToGif.gifWidth")}</span>
                       <select
                         value={selectedVideo.width}
                         onChange={(event) =>
@@ -799,10 +822,10 @@ export default function Mp4ToGifWorkspace() {
                 onClick={() => void handleConvertAll()}
               >
                 {isGlobalProcessing
-                  ? "Converting videos to GIFs..."
+                  ? t("mp4ToGif.convertingAll")
                   : files.length > 1
-                    ? `Convert all videos to GIFs (${files.length})`
-                    : "Convert to GIF"}
+                    ? t("mp4ToGif.convertAll", { count: files.length })
+                    : t("mp4ToGif.convertToGif")}
               </button>
             </div>
 
@@ -810,7 +833,7 @@ export default function Mp4ToGifWorkspace() {
               {selectedVideo && (
                 <div className={styles.previewPanel}>
                   <div className={styles.sectionHeading}>
-                    <span>Video & GIF Preview</span>
+                    <span>{t("mp4ToGif.previewTitle")}</span>
                     <span>{selectedVideo.sizeFormatted}</span>
                   </div>
 
@@ -821,7 +844,7 @@ export default function Mp4ToGifWorkspace() {
                       controls
                       playsInline
                       preload="metadata"
-                      aria-label="Selected video preview"
+                      aria-label={t("mp4ToGif.selectedVideoPreviewAria")}
                       onLoadedMetadata={(event) =>
                         handleVideoMetadata(
                           event.currentTarget.duration,
@@ -834,12 +857,12 @@ export default function Mp4ToGifWorkspace() {
                   {selectedVideo.outputUrl && selectedVideo.outputName && (
                     <div className={styles.outputPanel}>
                       <span className={styles.outputTitle}>
-                        Generated GIF Result:
+                        {t("mp4ToGif.generatedGifResult")}
                       </span>
 
                       <img
                         src={selectedVideo.outputUrl}
-                        alt="Generated GIF preview"
+                        alt={t("mp4ToGif.generatedGifPreviewAlt")}
                         className={styles.gifPreview}
                       />
 
@@ -853,7 +876,7 @@ export default function Mp4ToGifWorkspace() {
                           )
                         }
                       >
-                        Download GIF file
+                        {t("mp4ToGif.downloadGifFile")}
                       </button>
                     </div>
                   )}

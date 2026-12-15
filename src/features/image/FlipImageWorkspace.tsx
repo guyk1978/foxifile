@@ -10,6 +10,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import styles from "./FlipImageWorkspace.module.css";
+import useLocalization from "@/features/localization/useLocalization";
 
 const MAX_OUTPUT_PIXELS = 100_000_000;
 const MAX_CANVAS_DIMENSION = 32_767;
@@ -64,7 +65,7 @@ function canvasToBlob(
     canvas.toBlob(
       (blob) => {
         if (!blob || blob.type !== mime) {
-          reject(new Error(`${format.toUpperCase()} export is not supported by this browser.`));
+          reject(new Error("flipImage.exportFormatUnsupported"));
           return;
         }
         resolve(blob);
@@ -110,7 +111,7 @@ function drawFlippedImage(
 
   const context = canvas.getContext("2d", { alpha: format === "png" });
   if (!context) {
-    throw new Error("Your browser could not render this image.");
+    throw new Error("flipImage.browserCouldNotRenderImage");
   }
 
   context.clearRect(0, 0, width, height);
@@ -131,6 +132,7 @@ function drawFlippedImage(
 }
 
 export default function FlipImageWorkspace() {
+  const { t } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const initialInputRef = useRef<HTMLInputElement>(null);
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
@@ -195,7 +197,7 @@ export default function FlipImageWorkspace() {
         drawFlippedImage(canvas, bitmap, entry.mode, true, format);
       } catch {
         if (!cancelled) {
-          setError("The image preview could not be generated.");
+          setError(t("flipImage.previewCouldNotBeGenerated"));
         }
       } finally {
         bitmap?.close();
@@ -240,9 +242,7 @@ export default function FlipImageWorkspace() {
             bitmap.width > MAX_CANVAS_DIMENSION ||
             bitmap.height > MAX_CANVAS_DIMENSION
           ) {
-            throw new Error(
-              "This image exceeds the safe processing size of 100 megapixels.",
-            );
+            throw new Error("flipImage.imageExceedsSafeProcessingSize");
           }
 
           const previewUrl = URL.createObjectURL(sourceBlob);
@@ -270,11 +270,20 @@ export default function FlipImageWorkspace() {
       }
 
       if (added.length === 0 && rejected > 0) {
-        setError("No supported images could be opened. Please check the selected files.");
+        setError(t("flipImage.noSupportedImages"));
       } else if (rejected > 0) {
-        setMessage(`${added.length} image(s) added. ${rejected} file(s) could not be opened.`);
+        setMessage(
+  t("flipImage.imagesAddedWithFailures", {
+    added: added.length,
+    rejected,
+  }),
+);
       } else if (added.length > 0) {
-        setMessage(`${added.length} image(s) added successfully.`);
+        setMessage(
+  t("flipImage.imagesAddedSuccessfully", {
+    added: added.length,
+  }),
+);
       }
     } finally {
       setLoading(false);
@@ -336,7 +345,11 @@ export default function FlipImageWorkspace() {
             bitmap.width > MAX_CANVAS_DIMENSION ||
             bitmap.height > MAX_CANVAS_DIMENSION
           ) {
-            throw new Error(`${entry.file.name} exceeds the safe output dimensions.`);
+            throw new Error(
+  t("flipImage.imageExceedsSafeOutputDimensions", {
+    name: entry.file.name,
+  }),
+);
           }
 
           canvas = document.createElement("canvas");
@@ -377,241 +390,263 @@ export default function FlipImageWorkspace() {
       }
 
       setMessage(
-        snapshot.length === 1
-          ? "Your flipped image is ready."
-          : `${snapshot.length} images exported successfully.`,
-      );
+  snapshot.length === 1
+    ? t("flipImage.imageReady")
+    : t("flipImage.imagesExportedSuccessfully", {
+        count: snapshot.length,
+      }),
+);
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "The images could not be exported. Please try again.",
-      );
-    } finally {
-      setExporting(false);
-    }
+  const errorMessage =
+    caught instanceof Error ? caught.message : "";
+
+  if (errorMessage === "flipImage.exportFormatUnsupported") {
+    setError(
+      t("flipImage.exportFormatUnsupported", {
+        format: format.toUpperCase(),
+      }),
+    );
+  } else if (
+    errorMessage === "flipImage.browserCouldNotRenderImage"
+  ) {
+    setError(t("flipImage.browserCouldNotRenderImage"));
+  } else if (errorMessage) {
+    setError(errorMessage);
+  } else {
+    setError(t("flipImage.imagesCouldNotExport"));
+  }
+} finally {
+  setExporting(false);
+}
   }
 
-  return (
-  <main className={styles.page}>
-    <section
-      className={`${styles.workspace} tool-workspace remove-background-workspace`}
-      style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
-      aria-label="Flip image workspace"
-    >
-      {files.length === 0 && (
-        <div className="circle-crop-empty-state">
-          <div className="tool-page-header">{header}</div>
+    return (
+    <main className={styles.page}>
+      <section
+        className={`${styles.workspace} tool-workspace remove-background-workspace`}
+        style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
+        aria-label={t("flipImage.workspaceAriaLabel")}
+      >
+        {files.length === 0 && (
+          <div className="circle-crop-empty-state">
+            <div className="tool-page-header">{header}</div>
 
-          <GlobalToolUploadArea
-            inputRef={initialInputRef}
-            onChange={handleInputChange}
-            onFilesDrop={(files) => void addFiles(Array.from(files))}
-            disabled={busy}
-            accept="image/*,.heic,.heif"
-            multiple
-            emptyState
-            instructionText="Drag and drop your images here"
-            triggerLabel="Upload images"
-            helperText="Your files are processed locally in your browser and are not uploaded."
-            showTrigger
-            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
-          />
-        </div>
-      )}
+            <GlobalToolUploadArea
+              inputRef={initialInputRef}
+              onChange={handleInputChange}
+              onFilesDrop={(files) => void addFiles(Array.from(files))}
+              disabled={busy}
+              accept="image/*,.heic,.heif"
+              multiple
+              emptyState
+              instructionText={t("flipImage.dragDropImages")}
+              triggerLabel={t("flipImage.uploadImages")}
+              helperText={t("flipImage.localProcessingNotice")}
+              showTrigger
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+            />
+          </div>
+        )}
 
-      {files.length > 0 && (
-        <div className={styles.editor}>
-          <aside className={styles.filePanel}>
-            <div className={styles.panelHeading}>
-              <h2>Images</h2>
-              <span className={styles.count}>{files.length}</span>
-            </div>
+        {files.length > 0 && (
+          <div className={styles.editor}>
+            <aside className={styles.filePanel}>
+              <div className={styles.panelHeading}>
+                <h2>{t("flipImage.images")}</h2>
+                <span className={styles.count}>{files.length}</span>
+              </div>
 
-            <div className={styles.fileList}>
-              {files.map((entry) => (
-                <div
-                  className={`${styles.fileRow}${selectedImage?.id === entry.id ? ` ${styles.selected}` : ""}`}
-                  key={entry.id}
-                >
+              <div className={styles.fileList}>
+                {files.map((entry) => (
+                  <div
+                    className={`${styles.fileRow}${selectedImage?.id === entry.id ? ` ${styles.selected}` : ""}`}
+                    key={entry.id}
+                  >
+                    <button
+                      type="button"
+                      className={styles.fileSelect}
+                      onClick={() => setSelectedId(entry.id)}
+                      disabled={busy}
+                      aria-pressed={selectedImage?.id === entry.id}
+                    >
+                      <span className={styles.thumbnail}>
+                        <img src={entry.previewUrl} alt="" />
+                      </span>
+                      <span className={styles.fileDetails}>
+                        <strong title={entry.file.name}>
+                          <UploadedFileName value={entry.file.name} focusable={false} />
+                        </strong>
+                        <small>{formatNumber(entry.width)} × {formatNumber(entry.height)} px</small>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.removeButton}
+                      onClick={() => removeFile(entry.id)}
+                      disabled={busy}
+                      aria-label={t("flipImage.removeFile", { name: entry.file.name })}
+                      title={t("flipImage.removeImage")}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <p className={styles.fileHint}>{t("flipImage.selectImageHint")}</p>
+            </aside>
+
+            <div className={styles.mainPanel}>
+              <section className={styles.previewPanel}>
+                <div className={styles.panelHeading}>
+                  <h2>{t("flipImage.livePreview")}</h2>
+                  {selectedImage && (
+                    <span className={styles.dimensions}>
+                      {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
+                    </span>
+                  )}
+                </div>
+                <div className={styles.previewStage}>
+                  {selectedImage ? (
+                    <canvas
+                      ref={previewCanvasRef}
+                      className={styles.previewCanvas}
+                      aria-label={t("flipImage.flippedImagePreview")}
+                    />
+                  ) : (
+                    <p className={styles.previewPlaceholder}>
+                      {t("flipImage.selectImagePlaceholder")}
+                    </p>
+                  )}
+                </div>
+                {selectedImage && (
+                  <p className={styles.previewName} title={selectedImage.file.name}>
+                    <UploadedFileName value={selectedImage.file.name} />
+                  </p>
+                )}
+              </section>
+
+              <section className={styles.settingsPanel}>
+                <div className={styles.settingsGroup}>
+                  <h2>{t("flipImage.flipDirection")}</h2>
+                  <div className={styles.modeOptions}>
+                    <button
+                      type="button"
+                      className={`${styles.modeButton}${selectedImage?.mode === "horizontal" ? ` ${styles.active}` : ""}`}
+                      onClick={() => updateSelectedMode("horizontal")}
+                      disabled={busy}
+                      aria-pressed={selectedImage?.mode === "horizontal"}
+                    >
+                      <span className={styles.modeIcon} aria-hidden="true">↔</span>
+                      <strong>{t("flipImage.horizontal")}</strong>
+                      <small>{t("flipImage.leftRight")}</small>
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.modeButton}${selectedImage?.mode === "vertical" ? ` ${styles.active}` : ""}`}
+                      onClick={() => updateSelectedMode("vertical")}
+                      disabled={busy}
+                      aria-pressed={selectedImage?.mode === "vertical"}
+                    >
+                      <span className={styles.modeIcon} aria-hidden="true">↕</span>
+                      <strong>{t("flipImage.vertical")}</strong>
+                      <small>{t("flipImage.topBottom")}</small>
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.modeButton}${selectedImage?.mode === "both" ? ` ${styles.active}` : ""}`}
+                      onClick={() => updateSelectedMode("both")}
+                      disabled={busy}
+                      aria-pressed={selectedImage?.mode === "both"}
+                    >
+                      <span className={styles.modeIcon} aria-hidden="true">⤢</span>
+                      <strong>{t("flipImage.both")}</strong>
+                      <small>{t("flipImage.horizontalVertical")}</small>
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    className={styles.fileSelect}
-                    onClick={() => setSelectedId(entry.id)}
-                    disabled={busy}
-                    aria-pressed={selectedImage?.id === entry.id}
+                    className={styles.resetButton}
+                    onClick={() => updateSelectedMode("none")}
+                    disabled={busy || !selectedImage || selectedImage.mode === "none"}
                   >
-                    <span className={styles.thumbnail}>
-                      <img src={entry.previewUrl} alt="" />
-                    </span>
-                    <span className={styles.fileDetails}>
-                      <strong title={entry.file.name}>
-                        <UploadedFileName value={entry.file.name} focusable={false} />
-                      </strong>
-                      <small>{formatNumber(entry.width)} × {formatNumber(entry.height)} px</small>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.removeButton}
-                    onClick={() => removeFile(entry.id)}
-                    disabled={busy}
-                    aria-label={`Remove ${entry.file.name}`}
-                    title="Remove image"
-                  >
-                    ×
+                    {t("flipImage.reset")}
                   </button>
                 </div>
-              ))}
-            </div>
-            <p className={styles.fileHint}>Select an image to preview its flipped result</p>
-          </aside>
 
-          <div className={styles.mainPanel}>
-            <section className={styles.previewPanel}>
-              <div className={styles.panelHeading}>
-                <h2>Live preview</h2>
-                {selectedImage && (
-                  <span className={styles.dimensions}>
-                    {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
+                <div className={styles.outputSettings}>
+                  <label className={styles.formatControl}>
+                    <span>{t("flipImage.outputFormat")}</span>
+                    <select
+                      value={format}
+                      onChange={(event) => setFormat(event.target.value as OutputFormat)}
+                      disabled={busy}
+                    >
+                      <option value="png">PNG</option>
+                      <option value="jpeg">JPEG</option>
+                    </select>
+                  </label>
+
+                  {format === "jpeg" && (
+                    <label className={styles.qualityControl}>
+                      <span>
+                        {t("flipImage.jpegQuality")} <output>{quality}%</output>
+                      </span>
+                      <input
+                        type="range"
+                        min="60"
+                        max="100"
+                        step="1"
+                        value={quality}
+                        onChange={(event) => setQuality(Number(event.target.value))}
+                        disabled={busy}
+                      />
+                    </label>
+                  )}
+                </div>
+              </section>
+
+              <div className={styles.exportArea}>
+                {exporting && (
+                  <span className={styles.progress}>
+                    {t("flipImage.processingProgress", {
+                      progress,
+                      total: files.length,
+                    })}
                   </span>
                 )}
-              </div>
-              <div className={styles.previewStage}>
-                {selectedImage ? (
-                  <canvas
-                    ref={previewCanvasRef}
-                    className={styles.previewCanvas}
-                    aria-label="Flipped image preview"
-                  />
-                ) : (
-                  <p className={styles.previewPlaceholder}>Select an image to see its preview</p>
-                )}
-              </div>
-              {selectedImage && (
-                <p className={styles.previewName} title={selectedImage.file.name}>
-                  <UploadedFileName value={selectedImage.file.name} />
-                </p>
-              )}
-            </section>
-
-            <section className={styles.settingsPanel}>
-              <div className={styles.settingsGroup}>
-                <h2>Flip direction</h2>
-                <div className={styles.modeOptions}>
-                  <button
-                    type="button"
-                    className={`${styles.modeButton}${selectedImage?.mode === "horizontal" ? ` ${styles.active}` : ""}`}
-                    onClick={() => updateSelectedMode("horizontal")}
-                    disabled={busy}
-                    aria-pressed={selectedImage?.mode === "horizontal"}
-                  >
-                    <span className={styles.modeIcon} aria-hidden="true">↔</span>
-                    <strong>Horizontal</strong>
-                    <small>Left ↔ Right</small>
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.modeButton}${selectedImage?.mode === "vertical" ? ` ${styles.active}` : ""}`}
-                    onClick={() => updateSelectedMode("vertical")}
-                    disabled={busy}
-                    aria-pressed={selectedImage?.mode === "vertical"}
-                  >
-                    <span className={styles.modeIcon} aria-hidden="true">↕</span>
-                    <strong>Vertical</strong>
-                    <small>Top ↕ Bottom</small>
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.modeButton}${selectedImage?.mode === "both" ? ` ${styles.active}` : ""}`}
-                    onClick={() => updateSelectedMode("both")}
-                    disabled={busy}
-                    aria-pressed={selectedImage?.mode === "both"}
-                  >
-                    <span className={styles.modeIcon} aria-hidden="true">⤢</span>
-                    <strong>Both</strong>
-                    <small>Horizontal + Vertical</small>
-                  </button>
-                </div>
                 <button
                   type="button"
-                  className={styles.resetButton}
-                  onClick={() => updateSelectedMode("none")}
-                  disabled={busy || !selectedImage || selectedImage.mode === "none"}
+                  className={styles.exportButton}
+                  onClick={() => void handleExport()}
+                  disabled={busy || files.length === 0}
                 >
-                  Reset
+                  {exporting
+                    ? t("flipImage.processing")
+                    : files.length > 1
+                      ? t("flipImage.flipAndDownloadImages", { count: files.length })
+                      : t("flipImage.flipAndDownloadImage")}
                 </button>
               </div>
-
-              <div className={styles.outputSettings}>
-                <label className={styles.formatControl}>
-                  <span>Output format</span>
-                  <select
-                    value={format}
-                    onChange={(event) => setFormat(event.target.value as OutputFormat)}
-                    disabled={busy}
-                  >
-                    <option value="png">PNG</option>
-                    <option value="jpeg">JPEG</option>
-                  </select>
-                </label>
-
-                {format === "jpeg" && (
-                  <label className={styles.qualityControl}>
-                    <span>JPEG quality <output>{quality}%</output></span>
-                    <input
-                      type="range"
-                      min="60"
-                      max="100"
-                      step="1"
-                      value={quality}
-                      onChange={(event) => setQuality(Number(event.target.value))}
-                      disabled={busy}
-                    />
-                  </label>
-                )}
-              </div>
-            </section>
-
-            <div className={styles.exportArea}>
-              {exporting && (
-                <span className={styles.progress}>
-                  Processing {progress} of {files.length}…
-                </span>
-              )}
-              <button
-                type="button"
-                className={styles.exportButton}
-                onClick={() => void handleExport()}
-                disabled={busy || files.length === 0}
-              >
-                {exporting
-                  ? "Processing..."
-                  : files.length > 1
-                    ? `Flip and download ${files.length} images`
-                    : "Flip and download image"}
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      {message && <p className={styles.status} role="status">{message}</p>}
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {message && <p className={styles.status} role="status">{message}</p>}
 
-      <GlobalToolUploadArea
-        inputRef={inputRef}
-        onChange={handleInputChange}
-        onFilesDrop={(files) => void addFiles(Array.from(files))}
-        disabled={busy}
-        accept="image/*,.heic,.heif"
-        multiple
-        showTrigger={false}
-        showHelper={false}
-      />
-    </section>
+        <GlobalToolUploadArea
+          inputRef={inputRef}
+          onChange={handleInputChange}
+          onFilesDrop={(files) => void addFiles(Array.from(files))}
+          disabled={busy}
+          accept="image/*,.heic,.heif"
+          multiple
+          showTrigger={false}
+          showHelper={false}
+        />
+      </section>
 
-    <RelatedToolsSection items={relatedTools} />
-  </main>
-);
+      <RelatedToolsSection items={relatedTools} />
+    </main>
+  );
 }

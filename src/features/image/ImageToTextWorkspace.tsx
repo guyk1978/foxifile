@@ -15,6 +15,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import styles from "./ImageToTextWorkspace.module.css";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 
 
 const LANGUAGES = [
@@ -59,13 +60,26 @@ function isSupportedImage(file: File): boolean {
   ].includes(extension);
 }
 
-function getProgressLabel(status: string): string {
-  if (status.includes("loading tesseract core")) return "Loading OCR engine...";
-  if (status.includes("initializing tesseract")) return "Initializing OCR...";
-  if (status.includes("loading language")) return "Loading language data...";
-  if (status.includes("initializing api")) return "Preparing recognition...";
-  if (status.includes("recognizing text")) return "Recognizing text...";
-  return "Preparing OCR...";
+function getProgressLabel(
+  status: string,
+  t: (key: string) => string
+): string {
+  if (status.includes("loading tesseract core")) {
+    return t("imageToText.loadingOcrEngine");
+  }
+  if (status.includes("initializing tesseract")) {
+    return t("imageToText.initializingOcr");
+  }
+  if (status.includes("loading language")) {
+    return t("imageToText.loadingLanguageData");
+  }
+  if (status.includes("initializing api")) {
+    return t("imageToText.preparingRecognition");
+  }
+  if (status.includes("recognizing text")) {
+    return t("imageToText.recognizingText");
+  }
+  return t("imageToText.preparingOcr");
 }
 
 function formatNumber(value: number): string {
@@ -96,6 +110,7 @@ function downloadBlob(blob: Blob, filename: string): void {
 }
 
 export default function ImageToTextWorkspace() {
+  const { t } = useLocalization();
   const {
     header,
     setHasFiles,
@@ -198,13 +213,22 @@ export default function ImageToTextWorkspace() {
         setSelectedId((current) => current ?? added[0].id);
       }
 
-      if (added.length === 0 && rejected > 0) {
-        setError("No valid images could be loaded.");
-      } else if (rejected > 0) {
-        setMessage(`${added.length} image(s) added. ${rejected} file(s) failed or were skipped.`);
-      } else if (added.length > 0) {
-        setMessage(`${added.length} image(s) added successfully.`);
-      }
+     if (added.length === 0 && rejected > 0) {
+  setError(t("imageToText.noValidImages"));
+} else if (rejected > 0) {
+  setMessage(
+    t("imageToText.imagesAddedWithFailures", {
+      added: added.length,
+      rejected,
+    })
+  );
+} else if (added.length > 0) {
+  setMessage(
+    t("imageToText.imagesAddedSuccessfully", {
+      count: added.length,
+    })
+  );
+}
     } finally {
       setLoading(false);
     }
@@ -271,7 +295,7 @@ export default function ImageToTextWorkspace() {
 
       const context = canvas.getContext("2d", { alpha: false });
       if (!context) {
-        throw new Error("Your browser could not prepare the image for OCR.");
+        throw new Error("IMAGE_TO_TEXT_PREPARE_FAILED");
       }
 
       context.fillStyle = "#FFFFFF";
@@ -284,7 +308,7 @@ export default function ImageToTextWorkspace() {
         canvas,
         languages,
         (event) => {
-          setProgress(getProgressLabel(event.status));
+          setProgress(getProgressLabel(event.status, t));
           if (event.status.includes("recognizing text") && typeof event.progress === "number") {
             setProgressPercent(Math.max(0, Math.min(100, Math.round(event.progress * 100))));
           }
@@ -305,14 +329,14 @@ export default function ImageToTextWorkspace() {
     if (files.length === 0 || busy) return;
 
     if (!languages.length) {
-      setError("Please select at least one language.");
+      setError(t("imageToText.selectAtLeastOneLanguage"));
       return;
     }
 
     setProcessing(true);
     setError("");
     setMessage("");
-    setProgress("Preparing image...");
+    setProgress(t("imageToText.preparingImage"));
     setProgressPercent(null);
 
     const snapshot = [...files];
@@ -353,19 +377,22 @@ export default function ImageToTextWorkspace() {
       }
 
       setMessage(
-        snapshot.length === 1
-          ? "Text successfully extracted and downloaded."
-          : `${snapshot.length} images processed and texts exported successfully.`,
-      );
+  snapshot.length === 1
+    ? t("imageToText.textExtractedAndDownloaded")
+    : t("imageToText.imagesProcessedAndExported", {
+        count: snapshot.length,
+      }),
+);
 
       setProgress("");
       setProgressPercent(null);
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : "Something went wrong while extracting text.",
-      );
+  caught instanceof Error &&
+    caught.message === "IMAGE_TO_TEXT_PREPARE_FAILED"
+    ? t("imageToText.browserCouldNotPrepareImage")
+    : t("imageToText.somethingWentWrong"),
+);
       setProgress("");
       setProgressPercent(null);
     } finally {
@@ -378,10 +405,10 @@ export default function ImageToTextWorkspace() {
 
     try {
       await navigator.clipboard.writeText(selectedImage.result);
-      setMessage("Text copied to clipboard.");
+      setMessage(t("imageToText.textCopied"));
       setError("");
     } catch {
-      setError("Could not copy the text. Please select and copy it manually.");
+      setError(t("imageToText.copyFailed"));
     }
   }
 
@@ -413,7 +440,7 @@ return (
   <main className={styles.page}>
     <section
       className={`${styles.workspace} tool-workspace image-to-text-workspace`}
-      aria-label="Image to text workspace"
+      aria-label={t("imageToText.workspaceAriaLabel")}
     >
       {/* אזור פתיחה – הכותרת ואזור ההעלאה באותו קונטיינר */}
       {files.length === 0 && (
@@ -431,9 +458,13 @@ return (
             accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp,.heic,.heif"
             multiple
             emptyState
-            triggerLabel={loading ? "Loading images..." : "Upload images"}
-            instructionText="Drag and drop your images here"
-            helperText="Extract text from images using advanced OCR securely right in your browser."
+            triggerLabel={
+              loading
+                ? t("imageToText.loadingImages")
+                : t("imageToText.uploadImages")
+            }
+            instructionText={t("imageToText.dragDropImages")}
+            helperText={t("imageToText.uploadHelper")}
             icon={
               <svg
                 width="48"
@@ -461,7 +492,7 @@ return (
           <div className={styles.sidebar}>
             <section className={styles.filePanel}>
               <div className={styles.panelHeading}>
-                <h2>Images</h2>
+                <h2>{t("imageToText.images")}</h2>
                 <span className={styles.count}>{files.length}</span>
               </div>
 
@@ -500,8 +531,10 @@ return (
                       className={styles.removeButton}
                       onClick={() => removeFile(entry.id)}
                       disabled={busy}
-                      aria-label={`Remove ${entry.file.name}`}
-                      title="Remove image"
+                      aria-label={t("imageToText.removeFile", {
+                        name: entry.file.name,
+                      })}
+                      title={t("imageToText.removeImage")}
                     >
                       ×
                     </button>
@@ -510,17 +543,17 @@ return (
               </div>
 
               <p className={styles.fileHint}>
-                Select an image to view and edit its extracted text.
+                {t("imageToText.selectImageHint")}
               </p>
             </section>
 
             <section className={styles.settingsPanel}>
               <div className={styles.panelHeading}>
-                <h2>Recognition languages</h2>
+                <h2>{t("imageToText.recognitionLanguages")}</h2>
               </div>
 
               <p className={styles.languageHint}>
-                Select one or more languages for OCR recognition.
+                {t("imageToText.languageHint")}
               </p>
 
               <div className={styles.languageGrid}>
@@ -542,7 +575,7 @@ return (
           <div className={styles.mainPanel}>
             <section className={styles.previewPanel}>
               <div className={styles.panelHeading}>
-                <h2>Preview & Result</h2>
+                <h2>{t("imageToText.previewAndResult")}</h2>
                 {selectedImage && (
                   <span className={styles.dimensions}>
                     {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
@@ -554,7 +587,7 @@ return (
                 {selectedImage && (
                   <img
                     src={selectedImage.previewUrl}
-                    alt="Selected image preview"
+                    alt={t("imageToText.selectedImagePreview")}
                     className={styles.previewImage}
                   />
                 )}
@@ -597,12 +630,12 @@ return (
 
               <div className={styles.resultArea}>
                 <div className={styles.resultHeading}>
-                  <h3>Extracted text</h3>
+                  <h3>{t("imageToText.extractedText")}</h3>
                   <span>
                     {selectedImage?.result
                       ? selectedImage.result.length.toLocaleString()
                       : 0}{" "}
-                    characters
+                    {t("imageToText.characters")}
                   </span>
                 </div>
 
@@ -622,8 +655,8 @@ return (
                   }}
                   dir="auto"
                   spellCheck={false}
-                  placeholder="Extracted text will appear here after clicking Extract Text..."
-                  aria-label="Extracted text"
+                  placeholder={t("imageToText.resultPlaceholder")}
+                  aria-label={t("imageToText.extractedText")}
                 />
               </div>
             </section>
@@ -636,10 +669,12 @@ return (
                 disabled={busy || languages.length === 0 || files.length === 0}
               >
                 {processing
-                  ? "Extracting text..."
+                  ? t("imageToText.extractingText")
                   : files.length > 1
-                    ? `Extract text from ${files.length} images`
-                    : "Extract Text"}
+                    ? t("imageToText.extractTextFromImages", {
+                        count: files.length,
+                      })
+                    : t("imageToText.extractText")}
               </button>
 
               {selectedImage?.result?.trim() && (
@@ -649,7 +684,7 @@ return (
                     className={styles.secondaryButton}
                     onClick={() => void handleCopy()}
                   >
-                    Copy Text
+                    {t("imageToText.copyText")}
                   </button>
 
                   <button
@@ -657,7 +692,7 @@ return (
                     className={styles.secondaryButton}
                     onClick={handleDownloadSingle}
                   >
-                    Download TXT
+                    {t("imageToText.downloadTxt")}
                   </button>
                 </>
               )}

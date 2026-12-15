@@ -2,6 +2,7 @@
 "use client";
 
 import { getChunkedAssetObjectUrl } from "@/lib/chunked-assets";
+import useLocalization from "@/features/localization/useLocalization";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
@@ -59,6 +60,7 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function M4aToMp3Workspace() {
+  const { t } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
 
   const [files, setFiles] = useState<AudioEntry[]>([]);
@@ -138,16 +140,23 @@ export default function M4aToMp3Workspace() {
       }
 
       if (added.length === 0 && rejected > 0) {
-        setError("Please select valid M4A audio files under 250 MB.");
+        setError(t("m4aToMp3.invalidFiles"));
       } else if (rejected > 0) {
         setMessage(
-          `${added.length} audio file(s) added successfully. ${rejected} file(s) were skipped.`
+          t("m4aToMp3.filesAddedWithSkipped", {
+            count: added.length,
+            rejected,
+          })
         );
       } else if (added.length > 0) {
-        setMessage(`${added.length} audio file(s) added successfully.`);
+        setMessage(
+          t("m4aToMp3.filesAdded", {
+            count: added.length,
+          })
+        );
       }
     },
-    [isGlobalProcessing]
+    [isGlobalProcessing, t]
   );
 
   const handleInputChange = useCallback(
@@ -195,9 +204,7 @@ export default function M4aToMp3Workspace() {
       typeof Worker === "undefined" ||
       typeof WebAssembly === "undefined"
     ) {
-      throw new Error(
-        "Your browser does not support the required audio conversion features."
-      );
+      throw new Error(t("m4aToMp3.browserUnsupported"));
     }
 
     const { FFmpeg } = await import("@ffmpeg/ffmpeg");
@@ -222,10 +229,13 @@ export default function M4aToMp3Workspace() {
     try {
       await engine.load({
         coreURL: "/ffmpeg/ffmpeg-core.js",
-        wasmURL: await getChunkedAssetObjectUrl([
-          "/ffmpeg/ffmpeg-core.part-0",
-          "/ffmpeg/ffmpeg-core.part-1",
-        ], "application/wasm"),
+        wasmURL: await getChunkedAssetObjectUrl(
+          [
+            "/ffmpeg/ffmpeg-core.part-0",
+            "/ffmpeg/ffmpeg-core.part-1",
+          ],
+          "application/wasm"
+        ),
       });
 
       const inputData = new Uint8Array(await entry.file.arrayBuffer());
@@ -247,15 +257,13 @@ export default function M4aToMp3Workspace() {
       ]);
 
       if (exitCode !== 0) {
-        throw new Error(
-          "Conversion failed. The M4A file may be damaged or unsupported."
-        );
+        throw new Error(t("m4aToMp3.conversionFailedDamaged"));
       }
 
       const outputData = await engine.readFile("output.mp3");
 
       if (typeof outputData === "string" || outputData.length === 0) {
-        throw new Error("The MP3 file could not be created.");
+        throw new Error(t("m4aToMp3.mp3CreationFailed"));
       }
 
       const outputBuffer = new Uint8Array(outputData.length);
@@ -333,10 +341,16 @@ export default function M4aToMp3Workspace() {
 
       downloadBlob(result.blob, result.filename);
 
-      setMessage(`Successfully converted "${entry.file.name}" to MP3.`);
+      setMessage(
+        t("m4aToMp3.conversionSuccess", {
+          filename: entry.file.name,
+        })
+      );
     } catch (caught) {
       const errText =
-        caught instanceof Error ? caught.message : "Conversion error.";
+        caught instanceof Error
+          ? caught.message
+          : t("m4aToMp3.conversionError");
 
       setFiles((current) =>
         current.map((item) =>
@@ -420,7 +434,9 @@ export default function M4aToMp3Workspace() {
           successCount++;
         } catch (caught) {
           const errText =
-            caught instanceof Error ? caught.message : "Conversion error.";
+            caught instanceof Error
+              ? caught.message
+              : t("m4aToMp3.conversionError");
 
           setFiles((current) =>
             current.map((item) =>
@@ -442,13 +458,15 @@ export default function M4aToMp3Workspace() {
       }
 
       setMessage(
-        `Successfully converted ${successCount} audio file(s) to MP3.`
+        t("m4aToMp3.batchConversionSuccess", {
+          count: successCount,
+        })
       );
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "Batch conversion failed."
+          : t("m4aToMp3.batchConversionFailed")
       );
     } finally {
       setIsGlobalProcessing(false);
@@ -459,7 +477,7 @@ export default function M4aToMp3Workspace() {
     <main className={styles.page}>
       <section
         className={`tool-workspace remove-background-workspace ${styles.workspace}`}
-        aria-label="M4A to MP3 workspace"
+        aria-label={t("m4aToMp3.workspaceLabel")}
       >
         {files.length === 0 && (
           <div className={`tool-page-header ${styles.workspaceHeader}`}>
@@ -486,9 +504,9 @@ export default function M4aToMp3Workspace() {
             emptyState={files.length === 0}
             multiple
             accept=".m4a,audio/mp4,audio/x-m4a"
-            triggerLabel="Upload M4A audio files"
-            helperText="Your files are processed locally in your browser and are not uploaded."
-            instructionText="Drag and drop your M4A audio files here"
+            triggerLabel={t("m4aToMp3.uploadTrigger")}
+            helperText={t("upload.privacy")}
+            instructionText={t("m4aToMp3.uploadInstruction")}
             icon={
               <svg
                 width="48"
@@ -552,7 +570,7 @@ export default function M4aToMp3Workspace() {
             <div className={styles.fileColumn}>
               <div className={styles.filePanel}>
                 <div className={styles.sectionHeading}>
-                  <span>M4A Audio Files</span>
+                  <span>{t("m4aToMp3.sectionTitle")}</span>
                   <span className={styles.fileCount}>{files.length}</span>
                 </div>
 
@@ -586,9 +604,13 @@ export default function M4aToMp3Workspace() {
                           <small>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · Converting (${entry.progress}%)`}
-                            {entry.status === "done" && " · Done ✓"}
-                            {entry.status === "error" && " · Failed"}
+                              ` · ${t("m4aToMp3.convertingProgress", {
+                                progress: entry.progress,
+                              })}`}
+                            {entry.status === "done" &&
+                              ` · ${t("m4aToMp3.done")} ✓`}
+                            {entry.status === "error" &&
+                              ` · ${t("m4aToMp3.failed")}`}
                           </small>
                         </span>
                       </button>
@@ -606,9 +628,9 @@ export default function M4aToMp3Workspace() {
                                 entry.outputFilename!
                               )
                             }
-                            title="Download MP3"
+                            title={t("m4aToMp3.downloadMp3")}
                           >
-                            Save
+                            {t("common.save")}
                           </button>
                         ) : (
                           <button
@@ -622,7 +644,7 @@ export default function M4aToMp3Workspace() {
                           >
                             {entry.status === "converting"
                               ? `${entry.progress}%`
-                              : "Convert"}
+                              : t("m4aToMp3.convert")}
                           </button>
                         )}
 
@@ -634,8 +656,10 @@ export default function M4aToMp3Workspace() {
                             isGlobalProcessing ||
                             entry.status === "converting"
                           }
-                          aria-label={`Remove ${entry.file.name}`}
-                          title="Remove file"
+                          aria-label={t("m4aToMp3.removeFileAria", {
+                            filename: entry.file.name,
+                          })}
+                          title={t("m4aToMp3.removeFile")}
                         >
                           ×
                         </button>
@@ -652,10 +676,12 @@ export default function M4aToMp3Workspace() {
                 onClick={() => void handleConvertAll()}
               >
                 {isGlobalProcessing
-                  ? "Converting audio files to MP3..."
+                  ? t("m4aToMp3.convertingAll")
                   : files.length > 1
-                    ? `Convert all audio files to MP3 (${files.length})`
-                    : "Convert to MP3"}
+                    ? t("m4aToMp3.convertAll", {
+                        count: files.length,
+                      })
+                    : t("m4aToMp3.convertToMp3")}
               </button>
             </div>
 
@@ -663,7 +689,7 @@ export default function M4aToMp3Workspace() {
               {selectedAudio && (
                 <div className={styles.previewPanel}>
                   <div className={styles.sectionHeading}>
-                    <span>Audio Preview</span>
+                    <span>{t("m4aToMp3.audioPreview")}</span>
                     <span className={styles.previewSize}>
                       {selectedAudio.sizeFormatted}
                     </span>
@@ -672,7 +698,7 @@ export default function M4aToMp3Workspace() {
                   <div className={styles.audioPreview}>
                     <div className={styles.audioSection}>
                       <span className={styles.audioLabel}>
-                        Original M4A Audio
+                        {t("m4aToMp3.originalAudio")}
                       </span>
 
                       <audio
@@ -680,7 +706,7 @@ export default function M4aToMp3Workspace() {
                         src={selectedAudio.previewUrl}
                         controls
                         preload="metadata"
-                        aria-label="Original M4A audio preview"
+                        aria-label={t("m4aToMp3.originalPreviewAria")}
                       />
                     </div>
 
@@ -688,7 +714,7 @@ export default function M4aToMp3Workspace() {
                       selectedAudio.outputFilename && (
                         <div className={styles.audioSectionConverted}>
                           <span className={styles.audioLabel}>
-                            Converted MP3 Audio
+                            {t("m4aToMp3.convertedAudio")}
                           </span>
 
                           <audio
@@ -696,7 +722,7 @@ export default function M4aToMp3Workspace() {
                             src={selectedAudio.outputUrl}
                             controls
                             preload="metadata"
-                            aria-label="Converted MP3 audio preview"
+                            aria-label={t("m4aToMp3.convertedPreviewAria")}
                           />
 
                           <button
@@ -709,7 +735,7 @@ export default function M4aToMp3Workspace() {
                               )
                             }
                           >
-                            Download MP3 file
+                            {t("m4aToMp3.downloadMp3File")}
                           </button>
                         </div>
                       )}
@@ -721,14 +747,17 @@ export default function M4aToMp3Workspace() {
                     </h4>
 
                     <p>
-                      Status:{" "}
+                      {t("m4aToMp3.statusLabel")}{" "}
                       {selectedAudio.status === "done"
-                        ? "Ready for download"
+                        ? t("m4aToMp3.readyForDownload")
                         : selectedAudio.status === "converting"
-                          ? `Converting (${selectedAudio.progress}%)`
+                          ? t("m4aToMp3.convertingProgress", {
+                              progress: selectedAudio.progress,
+                            })
                           : selectedAudio.status === "error"
-                            ? selectedAudio.errorMsg || "Conversion failed"
-                            : "Waiting for conversion"}
+                            ? selectedAudio.errorMsg ||
+                              t("m4aToMp3.conversionFailed")
+                            : t("m4aToMp3.waitingForConversion")}
                     </p>
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
@@ -11,8 +12,10 @@ import JSZip from "jszip";
 import { fetchChunkedAsset } from "@/lib/chunked-assets";
 import styles from "./ImageUpscalerWorkspace.module.css";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 type OutputFormat = "png" | "webp" | "jpeg";
+type Translate = ReturnType<typeof useLocalization>["t"];
 
 type RuntimeSession = {
   session: InferenceSession;
@@ -41,8 +44,10 @@ const TILE_SIZE = 256;
 const MAX_OUTPUT_PIXELS = 24_000_000;
 const MAX_OUTPUT_DIMENSION = 32767;
 
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "An unexpected error occurred.";
+function getErrorMessage(error: unknown, t: Translate): string {
+  return error instanceof Error
+    ? error.message
+    : t("imageUpscaler.unexpectedError");
 }
 
 function getTileStarts(length: number): number[] {
@@ -73,6 +78,7 @@ function clampByte(value: number): number {
 function canvasToBlob(
   canvas: HTMLCanvasElement,
   format: OutputFormat,
+  t: Translate,
 ): Promise<Blob> {
   const mimeType = format === "jpeg" ? "image/jpeg" : `image/${format}`;
 
@@ -80,7 +86,13 @@ function canvasToBlob(
     canvas.toBlob(
       (blob) => {
         if (!blob || blob.type !== mimeType) {
-          reject(new Error(`${format.toUpperCase()} export is not supported by this browser.`));
+          reject(
+            new Error(
+              t("imageUpscaler.formatExportUnsupported", {
+                format: format.toUpperCase(),
+              }),
+            ),
+          );
           return;
         }
 
@@ -92,7 +104,7 @@ function canvasToBlob(
   });
 }
 
-async function createRuntimeSession(): Promise<RuntimeSession> {
+async function createRuntimeSession(t: Translate): Promise<RuntimeSession> {
   let webGpuError = "";
 
   const hasWebGpu = Boolean(
@@ -124,10 +136,10 @@ async function createRuntimeSession(): Promise<RuntimeSession> {
       return { session, Tensor: ort.Tensor, engine: "WebGPU" };
     } catch (error) {
       resetWebGpuWasmBinary?.();
-      webGpuError = getErrorMessage(error);
+      webGpuError = getErrorMessage(error, t);
     }
   } else {
-    webGpuError = "WebGPU is not available in this browser.";
+    webGpuError = t("imageUpscaler.webGpuUnavailable");
   }
 
   try {
@@ -145,10 +157,13 @@ async function createRuntimeSession(): Promise<RuntimeSession> {
 
     return { session, Tensor: ort.Tensor, engine: "WASM" };
   } catch (error) {
-    const wasmError = getErrorMessage(error);
+    const wasmError = getErrorMessage(error, t);
 
     throw new Error(
-      `The AI model could not start. WebGPU: ${webGpuError}. WASM: ${wasmError}`,
+      t("imageUpscaler.aiModelStartFailed", {
+        webgpuError: webGpuError,
+        wasmError: wasmError,
+      }),
     );
   }
 }
@@ -162,6 +177,7 @@ async function runUpscaling(
   runtime: RuntimeSession,
   format: OutputFormat,
   onProgress: (message: string) => void,
+  t: Translate,
 ): Promise<HTMLCanvasElement> {
   const outputWidth = bitmap.width * 4;
   const outputHeight = bitmap.height * 4;
@@ -171,9 +187,7 @@ async function runUpscaling(
     outputHeight > MAX_OUTPUT_DIMENSION ||
     outputWidth * outputHeight > MAX_OUTPUT_PIXELS
   ) {
-    throw new Error(
-      "This image is too large for safe 4\u00D7 processing in your browser. Please use a smaller image.",
-    );
+    throw new Error(t("imageUpscaler.imageTooLargeDetailed"));
   }
 
   const outputCanvas = document.createElement("canvas");
@@ -185,7 +199,7 @@ async function runUpscaling(
   });
 
   if (!outputContext) {
-    throw new Error("Your browser could not create the output canvas.");
+    throw new Error(t("imageUpscaler.outputCanvasUnavailable"));
   }
 
   const tileCanvas = document.createElement("canvas");
@@ -194,7 +208,7 @@ async function runUpscaling(
   });
 
   if (!tileContext) {
-    throw new Error("Your browser could not prepare the image tiles.");
+    throw new Error(t("imageUpscaler.tileCanvasUnavailable"));
   }
 
   const xStarts = getTileStarts(bitmap.width);
@@ -251,6 +265,7 @@ async function runUpscaling(
           await yieldToBrowser();
         }
       }
+
       const inputTensor = new runtime.Tensor(
         "float32",
         inputData,
@@ -264,7 +279,7 @@ async function runUpscaling(
       const output = results.output;
 
       if (!(output.data instanceof Float32Array)) {
-        throw new Error("The AI model returned an unsupported output format.");
+        throw new Error(t("imageUpscaler.unsupportedModelOutput"));
       }
 
       const outputTileWidth = tileWidth * 4;
@@ -278,7 +293,7 @@ async function runUpscaling(
         output.dims[3] !== outputTileWidth ||
         output.data.length !== outputPlaneSize * 3
       ) {
-        throw new Error("The AI model returned unexpected image dimensions.");
+        throw new Error(t("imageUpscaler.unexpectedImageDimensions"));
       }
 
       const previousX = column > 0 ? xStarts[column - 1] : null;
@@ -306,7 +321,7 @@ async function runUpscaling(
       const coreHeight = coreY1 - coreY0;
 
       if (coreWidth < 1 || coreHeight < 1) {
-        throw new Error("The image could not be divided into valid processing tiles.");
+        throw new Error(t("imageUpscaler.invalidProcessingTiles"));
       }
 
       const coreOutputWidth = coreWidth * 4;
@@ -321,7 +336,7 @@ async function runUpscaling(
       });
 
       if (!alphaContext) {
-        throw new Error("Your browser could not preserve image transparency.");
+        throw new Error(t("imageUpscaler.transparencyUnsupported"));
       }
 
       alphaContext.drawImage(
@@ -383,6 +398,7 @@ async function runUpscaling(
           await yieldToBrowser();
         }
       }
+
       outputContext.putImageData(
         imageData,
         coreX0 * 4,
@@ -390,7 +406,12 @@ async function runUpscaling(
       );
 
       completedTiles += 1;
-      onProgress(`Processing tile ${completedTiles} of ${totalTiles}...`);
+      onProgress(
+        t("imageUpscaler.processingTile", {
+          completed: completedTiles,
+          total: totalTiles,
+        }),
+      );
     }
   }
 
@@ -409,15 +430,18 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function ImageUpscalerWorkspace() {
+  const { t } = useLocalization();
+
   const [items, setItems] = useState<UpscaleItem[]>([]);
   const [globalError, setGlobalError] = useState("");
-  
+
   const [isBatchBusy, setIsBatchBusy] = useState(false);
   const [isZipBusy, setIsZipBusy] = useState(false);
   const [previewTarget, setPreviewTarget] = useState<{
     itemId: string;
     source: "original" | "upscaled";
   } | null>(null);
+
   const relatedTools = getRelatedTools("image-upscaler", "image", 12) ?? [];
 
   const runtimeRef = useRef<RuntimeSession | null>(null);
@@ -436,6 +460,7 @@ export default function ImageUpscalerWorkspace() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [previewTarget]);
+
   useEffect(() => {
     setHasFiles(items.length > 0);
   }, [items.length, setHasFiles]);
@@ -469,7 +494,7 @@ export default function ImageUpscalerWorkspace() {
     if (runtimeRef.current) return runtimeRef.current;
     if (runtimePromiseRef.current) return runtimePromiseRef.current;
 
-    const promise = createRuntimeSession();
+    const promise = createRuntimeSession(t);
     runtimePromiseRef.current = promise;
 
     try {
@@ -484,12 +509,13 @@ export default function ImageUpscalerWorkspace() {
   async function processFiles(fileList: FileList | File[]) {
     setGlobalError("");
     const selectedFiles = Array.from(fileList);
+
     const validFiles = selectedFiles.filter(
       (file) => file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name)
     );
 
     if (validFiles.length === 0) {
-      setGlobalError("Please select valid image files.");
+      setGlobalError(t("imageUpscaler.validImagesRequired"));
       return;
     }
 
@@ -517,13 +543,13 @@ export default function ImageUpscalerWorkspace() {
           imageHeight: height,
           format: "png",
           status: "pending",
-          progressText: "Ready",
+          progressText: t("imageUpscaler.ready"),
           error: "",
         };
 
         setItems((current) => [...current, newItem]);
       } catch (err) {
-        // התעלמות מקבצים שגויים
+        // Ignore invalid files.
       }
     }
   }
@@ -535,12 +561,6 @@ export default function ImageUpscalerWorkspace() {
     event.target.value = "";
   }
 
-  
-
-  
-
-  
-
   function updateItem(id: string, update: Partial<UpscaleItem>) {
     setItems((current) =>
       current.map((item) => (item.id === id ? { ...item, ...update } : item))
@@ -551,7 +571,11 @@ export default function ImageUpscalerWorkspace() {
     const target = items.find((item) => item.id === id);
     if (!target || target.status === "processing") return;
 
-    updateItem(id, { status: "processing", progressText: "Loading AI model...", error: "" });
+    updateItem(id, {
+      status: "processing",
+      progressText: t("imageUpscaler.loadingAiModel"),
+      error: "",
+    });
 
     try {
       const sourceBlob = await getImageSourceBlob(target.file);
@@ -566,27 +590,33 @@ export default function ImageUpscalerWorkspace() {
         outputWidth * outputHeight > MAX_OUTPUT_PIXELS
       ) {
         bitmap.close();
-        throw new Error("This image is too large for safe 4× processing.");
+        throw new Error(t("imageUpscaler.imageTooLarge"));
       }
 
       const runtime = await getRuntime();
+
       if (!mountedRef.current) {
         bitmap.close();
         return;
       }
 
-      updateItem(id, { progressText: `Using ${runtime.engine}...` });
+      updateItem(id, {
+        progressText: t("imageUpscaler.usingEngine", {
+          engine: runtime.engine,
+        }),
+      });
 
       const canvas = await runUpscaling(
         bitmap,
         runtime,
         target.format,
         (msg) => updateItem(id, { progressText: msg }),
+        t,
       );
 
       bitmap.close();
 
-      const outputBlob = await canvasToBlob(canvas, target.format);
+      const outputBlob = await canvasToBlob(canvas, target.format, t);
       const baseName = target.file.name.replace(/\.[^.]+$/, "") || "image";
       const extension = target.format === "jpeg" ? "jpg" : target.format;
       const filename = `${baseName}-upscaled-4x.${extension}`;
@@ -598,13 +628,16 @@ export default function ImageUpscalerWorkspace() {
         status: "done",
         outputUrl: url,
         outputName: filename,
-        progressText: `Done (${outputWidth} × ${outputHeight})`,
+        progressText: t("imageUpscaler.doneDimensions", {
+          width: outputWidth,
+          height: outputHeight,
+        }),
       });
     } catch (caught) {
       updateItem(id, {
         status: "error",
-        error: getErrorMessage(caught),
-        progressText: "Failed",
+        error: getErrorMessage(caught, t),
+        progressText: t("imageUpscaler.failed"),
       });
     }
   }
@@ -614,6 +647,7 @@ export default function ImageUpscalerWorkspace() {
     setIsBatchBusy(true);
 
     const pending = items.filter((item) => item.status !== "done");
+
     for (const item of pending) {
       await upscaleSingle(item.id);
     }
@@ -622,17 +656,23 @@ export default function ImageUpscalerWorkspace() {
   }
 
   async function downloadAllZip() {
-    const completed = items.filter((item) => item.status === "done" && item.outputUrl);
+    const completed = items.filter(
+      (item) => item.status === "done" && item.outputUrl
+    );
+
     if (completed.length === 0) return;
 
     setIsZipBusy(true);
+
     try {
       const zip = new JSZip();
+
       for (const item of completed) {
         const response = await fetch(item.outputUrl);
         const blob = await response.blob();
         zip.file(item.outputName, blob);
       }
+
       const archive = await zip.generateAsync({ type: "blob" });
       downloadBlob(archive, "foxifile-upscaled-images.zip");
     } finally {
@@ -647,48 +687,52 @@ export default function ImageUpscalerWorkspace() {
           if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
           if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
         }
+
         return item.id !== id;
       })
     );
   }
 
   const completedCount = items.filter((item) => item.status === "done").length;
+
   const previewItem = previewTarget
     ? items.find((item) => item.id === previewTarget.itemId)
     : undefined;
+
   const previewUrl = previewItem
     ? previewTarget?.source === "upscaled"
       ? previewItem.outputUrl
       : previewItem.previewUrl
     : "";
 
+
   
 return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
     <section
       className="tool-workspace"
-      aria-label="Image upscaler workspace"
+      aria-label={t("imageUpscaler.workspaceLabel")}
       style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
     >
       <div
         className="circle-crop-empty-state"
         style={{ display: items.length === 0 ? undefined : "none" }}
       >
-          <div className="tool-page-header">{header}</div>
-          <GlobalToolUploadArea
-            inputRef={inputRef}
-            onChange={handleFileChange}
-            onFilesDrop={(files) => void processFiles(files)}
-            disabled={isBatchBusy}
-            accept="image/*,.heic,.heif"
-            multiple
-            emptyState
-            instructionText="Drag and drop your images here"
-            triggerLabel="Upload images"
-            helperText="Your files are processed locally in your browser and are not uploaded."
-            showTrigger
-            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
-          />
+        <div className="tool-page-header">{header}</div>
+        <GlobalToolUploadArea
+          inputRef={inputRef}
+          onChange={handleFileChange}
+          onFilesDrop={(files) => void processFiles(files)}
+          disabled={isBatchBusy}
+          accept="image/*,.heic,.heif"
+          multiple
+          emptyState
+          instructionText={t("imageUpscaler.dragDropImages")}
+          triggerLabel={t("imageUpscaler.uploadImages")}
+          helperText="Your files are processed locally in your browser and are not uploaded."
+          showTrigger
+          wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+        />
       </div>
 
       {globalError && <p className="pdf-error" role="alert">{globalError}</p>}
@@ -698,16 +742,22 @@ return (
           <div className={styles.batchToolbar}>
             <div className={styles.selectionSummary}>
               <span className={styles.selectedCount}>
-                {items.length} image{items.length === 1 ? "" : "s"} selected
+                {t("imageUpscaler.selectedImages", { count: items.length })}
               </span>
-              <span className={styles.completedCount}>({completedCount} upscaled)</span>
+              <span className={styles.completedCount}>
+                {t("imageUpscaler.upscaledCount", { count: completedCount })}
+              </span>
             </div>
             <div className={styles.batchActions}>
               <button type="button" className={styles.secondaryButton} onClick={upscaleAll} disabled={isBatchBusy}>
-                {isBatchBusy ? "Processing..." : "Upscale All"}
+                {isBatchBusy
+                  ? t("imageUpscaler.processing")
+                  : t("imageUpscaler.upscaleAll")}
               </button>
               <button type="button" className={styles.primaryButton} onClick={downloadAllZip} disabled={isZipBusy || completedCount === 0}>
-                {isZipBusy ? "Creating ZIP..." : "Download All (ZIP)"}
+                {isZipBusy
+                  ? t("imageUpscaler.creatingZip")
+                  : t("imageUpscaler.downloadAllZip")}
               </button>
             </div>
           </div>
@@ -722,7 +772,7 @@ return (
                         type="button"
                         className={styles.thumbnailButton}
                         onClick={() => setPreviewTarget({ itemId: item.id, source: "upscaled" })}
-                        aria-label={`Enlarge ${item.file.name}`}
+                        aria-label={t("imageUpscaler.enlargeImage", { filename: item.file.name })}
                       >
                         <div className={styles.thumbnail}><img src={item.outputUrl} alt="" /></div>
                       </button>
@@ -731,7 +781,7 @@ return (
                         type="button"
                         className={styles.thumbnailButton}
                         onClick={() => setPreviewTarget({ itemId: item.id, source: "original" })}
-                        aria-label={`Enlarge ${item.file.name}`}
+                        aria-label={t("imageUpscaler.enlargeImage", { filename: item.file.name })}
                       >
                         <div className={styles.thumbnail}><img src={item.previewUrl} alt="" /></div>
                       </button>
@@ -746,13 +796,15 @@ return (
                     </div>
                   </div>
                   <button type="button" className={styles.removeButton} onClick={() => removeItem(item.id)}>
-                    Remove
+                    {t("imageUpscaler.remove")}
                   </button>
                 </div>
 
                 <div className={styles.itemControls}>
                   <div className={styles.formatControl}>
-                    <label htmlFor={`format-${item.id}`} className={styles.formatLabel}>Format:</label>
+                    <label htmlFor={`format-${item.id}`} className={styles.formatLabel}>
+                      {t("imageUpscaler.format")}
+                    </label>
                     <select
                       id={`format-${item.id}`}
                       className={styles.formatSelect}
@@ -773,11 +825,13 @@ return (
                         onClick={() => upscaleSingle(item.id)}
                         disabled={item.status === "processing"}
                       >
-                        {item.status === "processing" ? item.progressText : "Upscale 4×"}
+                        {item.status === "processing"
+                          ? item.progressText
+                          : t("imageUpscaler.upscale4x")}
                       </button>
                     ) : (
                       <a className={styles.downloadButton} href={item.outputUrl} download={item.outputName}>
-                        Download 4× Image
+                        {t("imageUpscaler.download4xImage")}
                       </a>
                     )}
                   </div>
@@ -803,14 +857,14 @@ return (
             className={styles.previewDialog}
             role="dialog"
             aria-modal="true"
-            aria-label="Image preview"
+            aria-label={t("imageUpscaler.imagePreview")}
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               className={styles.previewClose}
               onClick={() => setPreviewTarget(null)}
-              aria-label="Close image preview"
+              aria-label={t("imageUpscaler.closeImagePreview")}
             >
               ×
             </button>

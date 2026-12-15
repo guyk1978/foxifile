@@ -285,7 +285,7 @@ export function renderTextImage(
 
   const context = canvas.getContext("2d", { alpha: true });
   if (!context) {
-    throw new Error("Your browser could not render the image.");
+    throw new Error("addTextToImage.renderFailed");
   }
 
   context.clearRect(0, 0, width, height);
@@ -327,12 +327,12 @@ export function canvasToBlob(
     canvas.toBlob(
       (blob) => {
         if (!blob) {
-          reject(new Error("The image could not be exported."));
+          reject(new Error("addTextToImage.blobExportFailed"));
           return;
         }
 
         if (blob.type !== mimeType) {
-          reject(new Error("This image format is not supported by your browser."));
+          reject(new Error("addTextToImage.formatUnsupported"));
           return;
         }
 

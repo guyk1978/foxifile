@@ -8,6 +8,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 
 const PREVIEW_SIZE = 640;
@@ -92,11 +93,14 @@ function drawCircleCrop(
   context.restore();
 }
 
-function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
+function canvasToPng(
+  canvas: HTMLCanvasElement,
+  errorMessage: string,
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob || blob.type !== "image/png") {
-        reject(new Error("The PNG image could not be created."));
+        reject(new Error(errorMessage));
         return;
       }
 
@@ -134,6 +138,7 @@ function isSupportedImageFile(file: File): boolean {
 }
 
 export default function CircleCropWorkspace() {
+  const { t } = useLocalization();
   const initialInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -192,7 +197,7 @@ export default function CircleCropWorkspace() {
     const validFiles = files.filter(isSupportedImageFile);
 
     if (validFiles.length === 0) {
-      setGlobalError("Please choose valid image files.");
+      setGlobalError(t("circleCrop.chooseValidFiles"));
       return;
     }
 
@@ -324,7 +329,7 @@ export default function CircleCropWorkspace() {
       if (!context) throw new Error("Could not prepare PNG.");
 
       drawCircleCrop(context, outputSide, selectedItem.bitmap, selectedItem.zoom, selectedItem.offset);
-      const blob = await canvasToPng(canvas);
+      const blob = await canvasToPng(canvas, t("circleCrop.pngCreateFailed"));
       const filename = `${getBaseName(selectedItem.name)}-circle.png`;
 
       downloadBlob(blob, filename);
@@ -351,7 +356,7 @@ export default function CircleCropWorkspace() {
         const context = canvas.getContext("2d", { alpha: true });
         if (context) {
           drawCircleCrop(context, outputSide, item.bitmap, item.zoom, item.offset);
-          const blob = await canvasToPng(canvas);
+          const blob = await canvasToPng(canvas, t("circleCrop.pngCreateFailed"));
           zip.file(`${getBaseName(item.name)}-circle.png`, blob);
         }
       }
@@ -382,7 +387,7 @@ export default function CircleCropWorkspace() {
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
     <section
       className="tool-workspace circle-crop-workspace"
-      aria-label="Circle crop workspace"
+      aria-label={t("circleCrop.workspaceLabel")}
       style={{
         width: "100%",
         maxWidth: "100%",
@@ -390,7 +395,6 @@ export default function CircleCropWorkspace() {
         boxSizing: "border-box",
       }}
     >
-      {/* אזור העלאה */}
       {items.length === 0 && (
         <div className="circle-crop-empty-state">
           <div className="tool-page-header">{header}</div>
@@ -402,9 +406,9 @@ export default function CircleCropWorkspace() {
             multiple
             accept="image/*,.heic,.heif"
             emptyState
-            instructionText="Drag and drop your images here"
-            triggerLabel="Upload images"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("circleCrop.uploadInstruction")}
+            triggerLabel={t("circleCrop.uploadTrigger")}
+            helperText={t("upload.privacy")}
             icon={
               <svg
                 width="48"
@@ -431,7 +435,6 @@ export default function CircleCropWorkspace() {
         </div>
       )}
 
-      {/* שדה הוספת קבצים נוספים */}
       <GlobalToolUploadArea
         inputRef={fileInputRef}
         onChange={handleInputChange}
@@ -443,12 +446,15 @@ export default function CircleCropWorkspace() {
         showHelper={false}
       />
 
-      {globalError && <p className="pdf-error" role="alert">{globalError}</p>}
+      {globalError && (
+        <p className="pdf-error" role="alert">
+          {globalError}
+        </p>
+      )}
 
-      {/* אזור עריכה פעיל עבור התמונה הנבחרת */}
       {items.length > 0 && (
         <div
-          aria-label="Uploaded images"
+          aria-label={t("circleCrop.uploadedImages")}
           style={{
             display: "flex",
             flexWrap: "wrap",
@@ -478,7 +484,7 @@ export default function CircleCropWorkspace() {
                   type="button"
                   onClick={() => setSelectedId(item.id)}
                   aria-pressed={isSelected}
-                  title={`Edit ${item.name}`}
+                  title={t("circleCrop.editImage").replace("{filename}", item.name)}
                   style={{
                     display: "flex",
                     width: "100%",
@@ -523,7 +529,7 @@ export default function CircleCropWorkspace() {
                     <UploadedFileName value={item.name} focusable={false} />
                   </span>
                   <span style={{ fontSize: "10px", color: isSelected ? "#2563eb" : "var(--muted, #888)" }}>
-                    {isSelected ? "Editing" : "Select image"}
+                    {isSelected ? t("circleCrop.editing") : t("circleCrop.selectImage")}
                   </span>
                 </button>
                 <button
@@ -540,7 +546,7 @@ export default function CircleCropWorkspace() {
                     cursor: isZipBusy ? "not-allowed" : "pointer",
                   }}
                 >
-                  Remove
+                  {t("circleCrop.remove")}
                 </button>
               </div>
             );
@@ -573,7 +579,7 @@ export default function CircleCropWorkspace() {
           >
             <div>
               <div style={{ fontSize: "12px", color: "var(--muted, #888)", marginBottom: "5px" }}>
-                Editing image
+                {t("circleCrop.editingImage")}
               </div>
               <div
                 title={selectedItem.name}
@@ -600,7 +606,7 @@ export default function CircleCropWorkspace() {
                   fontSize: "13px",
                 }}
               >
-                <label htmlFor="circle-crop-zoom">Zoom</label>
+                <label htmlFor="circle-crop-zoom">{t("circleCrop.zoom")}</label>
                 <output htmlFor="circle-crop-zoom">{selectedItem.zoom.toFixed(2)}x</output>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -608,8 +614,8 @@ export default function CircleCropWorkspace() {
                   type="button"
                   onClick={() => handleZoomChange(selectedItem.zoom - 0.1)}
                   disabled={selectedItem.zoom <= MIN_ZOOM}
-                  aria-label="Zoom out"
-                  title="Zoom out"
+                  aria-label={t("circleCrop.zoomOut")}
+                  title={t("circleCrop.zoomOut")}
                   style={{
                     width: "34px",
                     height: "34px",
@@ -638,8 +644,8 @@ export default function CircleCropWorkspace() {
                   type="button"
                   onClick={() => handleZoomChange(selectedItem.zoom + 0.1)}
                   disabled={selectedItem.zoom >= MAX_ZOOM}
-                  aria-label="Zoom in"
-                  title="Zoom in"
+                  aria-label={t("circleCrop.zoomIn")}
+                  title={t("circleCrop.zoomIn")}
                   style={{
                     width: "34px",
                     height: "34px",
@@ -671,7 +677,7 @@ export default function CircleCropWorkspace() {
                   cursor: "pointer",
                 }}
               >
-                Center image
+                {t("circleCrop.centerImage")}
               </button>
               <button
                 type="button"
@@ -687,7 +693,7 @@ export default function CircleCropWorkspace() {
                   cursor: "pointer",
                 }}
               >
-                Reset
+                {t("circleCrop.reset")}
               </button>
               <button
                 type="button"
@@ -703,7 +709,7 @@ export default function CircleCropWorkspace() {
                   cursor: "pointer",
                 }}
               >
-                Download PNG
+                {t("circleCrop.downloadPng")}
               </button>
             </div>
 
@@ -732,7 +738,7 @@ export default function CircleCropWorkspace() {
               ref={stageRef}
               className="circle-crop-stage"
               role="group"
-              aria-label="Circular image crop preview. Drag to reposition the image."
+              aria-label={t("circleCrop.previewLabel")}
               tabIndex={0}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -750,7 +756,7 @@ export default function CircleCropWorkspace() {
               <canvas
                 ref={canvasRef}
                 className="circle-crop-preview"
-                aria-label="Live circular crop preview"
+                aria-label={t("circleCrop.livePreviewLabel")}
                 style={{ display: "block", width: "100%", height: "100%" }}
               />
             </div>
@@ -758,7 +764,6 @@ export default function CircleCropWorkspace() {
         </div>
       )}
 
-      {/* סרגל ניהול קבוצתי להורדת הכל ב-ZIP */}
       {items.length > 0 && (
         <div
           style={{
@@ -775,7 +780,9 @@ export default function CircleCropWorkspace() {
           }}
         >
           <div style={{ color: "var(--text-primary, inherit)", fontWeight: "600", fontSize: "14px" }}>
-            {items.length} image{items.length === 1 ? "" : "s"} in queue
+            {t("circleCrop.queueCount")
+              .replace("{count}", String(items.length))
+              .replace("{plural}", items.length === 1 ? "" : "s")}
           </div>
           <div>
             <button
@@ -793,15 +800,14 @@ export default function CircleCropWorkspace() {
                 opacity: isZipBusy ? 0.75 : 1,
               }}
             >
-              {isZipBusy ? "Creating ZIP..." : "Download All (ZIP)"}
+              {isZipBusy ? t("circleCrop.creatingZip") : t("circleCrop.downloadAllZip")}
             </button>
           </div>
         </div>
       )}
     </section>
 
-    {/* אזור כלים נוספים */}
-<RelatedToolsSection items={relatedTools} />
+    <RelatedToolsSection items={relatedTools} />
   </main>
 );
 }

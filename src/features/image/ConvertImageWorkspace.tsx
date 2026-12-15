@@ -11,6 +11,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 type OutputFormat = "webp" | "jpeg" | "png";
 
@@ -75,7 +76,7 @@ function canvasToBlob(
     canvas.toBlob(
       (blob) => {
         if (!blob || blob.type !== mimeType) {
-          reject(new Error(`${format.toUpperCase()} export is not supported by this browser.`));
+          reject(new Error("convertImage.exportFormatUnsupported"));
           return;
         }
         resolve(blob);
@@ -103,7 +104,7 @@ async function convertSingleImage(
 
     const pixels = bitmap.width * bitmap.height;
     if (bitmap.width > 32767 || bitmap.height > 32767 || pixels > 100_000_000) {
-      throw new Error("This image is too large to process in your browser.");
+      throw new Error("convertImage.imageTooLarge");
     }
 
     canvas = document.createElement("canvas");
@@ -112,7 +113,7 @@ async function convertSingleImage(
 
     const context = canvas.getContext("2d");
     if (!context) {
-      throw new Error("Your browser could not prepare the image for conversion.");
+      throw new Error("convertImage.browserCouldNotPrepareImage");
     }
 
     if (settings.format === "jpeg") {
@@ -138,6 +139,7 @@ async function convertSingleImage(
 }
 
 export default function ConvertImageWorkspace() {
+  const { t } = useLocalization();
   const [items, setItems] = useState<ImageItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -202,7 +204,7 @@ export default function ConvertImageWorkspace() {
         const isJfifInput = extension === "jfif";
         const isAllowedJfifMime = isJfifInput && file.type === "image/jfif";
         if (!expectedMime || (!isHeicInput && file.type && file.type !== expectedMime && !isAllowedJfifMime)) {
-          failures.push(`${file.name}: Unsupported file type.`);
+          failures.push(`${file.name}: ${t("convertImage.unsupportedFileType")}`);
           continue;
         }
 
@@ -218,7 +220,7 @@ export default function ConvertImageWorkspace() {
           bitmap = await createImageBitmap(sourceBlob);
 
           if (!bitmap.width || !bitmap.height) {
-            throw new Error("Invalid image dimensions.");
+            throw new Error("convertImage.invalidImageDimensions");
           }
 
           const width = bitmap.width;
@@ -249,7 +251,14 @@ export default function ConvertImageWorkspace() {
           bitmap?.close();
           if (previewUrl) URL.revokeObjectURL(previewUrl);
           knownFilesRef.current.delete(fileKey);
-          failures.push(`${file.name}: ${caught instanceof Error ? caught.message : "Failed to load image."}`);
+          const errorKey = caught instanceof Error ? caught.message : "";
+
+const errorText =
+  errorKey === "convertImage.invalidImageDimensions"
+    ? t("convertImage.invalidImageDimensions")
+    : t("convertImage.failedToLoadImage");
+
+failures.push(`${file.name}: ${errorText}`);
         }
       }
     } finally {
@@ -257,7 +266,7 @@ export default function ConvertImageWorkspace() {
     }
 
     if (failures.length) setError(failures.join(" "));
-    else if (addedCount > 0) setMessage(`${addedCount} image(s) added successfully.`);
+    else if (addedCount > 0) setMessage(t("convertImage.imagesAddedSuccessfully", { count: addedCount }));
   }
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
@@ -343,9 +352,24 @@ export default function ConvertImageWorkspace() {
       );
 
       downloadBlob(blob, outputName);
-      setMessage(`Image "${itemToConvert.file.name}" converted successfully.`);
+      setMessage(
+  t("convertImage.imageConvertedSuccessfully", {
+    name: itemToConvert.file.name,
+  })
+);
     } catch (caught) {
-      const errText = caught instanceof Error ? caught.message : "Failed to convert image.";
+      const errorKey = caught instanceof Error ? caught.message : "";
+
+const errText =
+  errorKey === "convertImage.imageTooLarge"
+    ? t("convertImage.imageTooLarge")
+    : errorKey === "convertImage.browserCouldNotPrepareImage"
+      ? t("convertImage.browserCouldNotPrepareImage")
+      : errorKey === "convertImage.exportFormatUnsupported"
+        ? t("convertImage.exportFormatUnsupported", {
+            format: settings.format.toUpperCase(),
+          })
+        : t("convertImage.failedToConvertImage");
       setItems((curr) =>
         curr.map((it) => (it.id === itemToConvert.id ? { ...it, status: "failed", processingError: errText } : it)),
       );
@@ -393,7 +417,18 @@ export default function ConvertImageWorkspace() {
         );
         successCount += 1;
       } catch (caught) {
-        const errText = caught instanceof Error ? caught.message : "Failed to convert.";
+        const errorKey = caught instanceof Error ? caught.message : "";
+
+const errText =
+  errorKey === "convertImage.imageTooLarge"
+    ? t("convertImage.imageTooLarge")
+    : errorKey === "convertImage.browserCouldNotPrepareImage"
+      ? t("convertImage.browserCouldNotPrepareImage")
+      : errorKey === "convertImage.exportFormatUnsupported"
+        ? t("convertImage.exportFormatUnsupported", {
+            format: settings.format.toUpperCase(),
+          })
+        : t("convertImage.failedToConvert");
         setItems((curr) =>
           curr.map((it) => (it.id === item.id ? { ...it, status: "failed", processingError: errText } : it)),
         );
@@ -402,7 +437,12 @@ export default function ConvertImageWorkspace() {
     }
 
     setIsProcessing(false);
-    setMessage(`${successCount} of ${items.length} images converted successfully.${failureCount > 0 ? ` ${failureCount} failed.` : ""}`);
+    setMessage(
+  `${t("convertImage.imagesConvertedSuccessfully", {
+    success: successCount,
+    total: items.length,
+  })}${failureCount > 0 ? ` ${t("convertImage.imagesFailed", { count: failureCount })}` : ""}`
+);
   }
 
   async function handleDownloadAllZip() {
@@ -434,18 +474,26 @@ export default function ConvertImageWorkspace() {
 
       const archive = await zip.generateAsync({ type: "blob" });
       downloadBlob(archive, "converted-images.zip");
-      setMessage(`ZIP archive created with ${completed.length} converted images.`);
+      setMessage(
+  t("convertImage.zipCreatedSuccessfully", { count: completed.length })
+);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Failed to create ZIP.");
+      setError(t("convertImage.failedToCreateZip"));
     } finally {
       setIsCreatingZip(false);
     }
   }
 
   
+
+
 return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
-    <section className="tool-workspace remove-background-workspace" aria-label="Remove background workspace" style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}>
+    <section
+      className="tool-workspace remove-background-workspace"
+      aria-label={t("convertImage.workspaceAriaLabel")}
+      style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
+    >
       {items.length === 0 && (
         <div className="circle-crop-empty-state">
           <div className="tool-page-header">{header}</div>
@@ -457,29 +505,26 @@ return (
             accept=".jpg,.jpeg,.jfif,.png,.webp,.heic,.heif,image/jpeg,image/jfif,image/png,image/webp,image/heic,image/heif"
             multiple
             emptyState
-            instructionText="Drag and drop your images here"
-            triggerLabel="Upload images"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("upload.dropImages")}
+            triggerLabel={t("upload.uploadImages")}
+            helperText={t("upload.privacy")}
             showTrigger
             wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
           />
         </div>
       )}
 
-      {/* אזור העבודה והתפעול: פקדים בשמאל (420px) ותצוגה ורשימה מימין (1fr) */}
       {items.length > 0 && (
         <div className="convert-image-workspace" style={{ display: "grid", gridTemplateColumns: "420px 1fr", gap: "24px", marginTop: "24px", alignItems: "start", minWidth: 0 }}>
-
-          {/* צד שמאל: אזור תפעול והגדרות מעוצב */}
           <div style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "12px", padding: "20px", display: "flex", flexDirection: "column", gap: "20px", background: "var(--card-bg, inherit)", minWidth: 0, overflow: "hidden" }}>
             <div>
-              <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "6px" }}>Conversion Settings</h3>
-              <p style={{ fontSize: "13px", opacity: 0.7 }}>Choose output format and quality.</p>
+              <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "6px" }}>{t("convertImage.conversionSettings")}</h3>
+              <p style={{ fontSize: "13px", opacity: 0.7 }}>{t("convertImage.chooseFormatQuality")}</p>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "14px", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.2))", paddingTop: "16px" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                <label style={{ fontSize: "12px", opacity: 0.8 }}>Output format</label>
+                <label style={{ fontSize: "12px", opacity: 0.8 }}>{t("convertImage.outputFormat")}</label>
                 <select
                   value={activeSettings.format}
                   disabled={isProcessing}
@@ -499,7 +544,7 @@ return (
               {activeSettings.format !== "png" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                   <label style={{ fontSize: "12px", opacity: 0.8 }}>
-                    Image quality: {activeSettings.quality}%
+                    {t("convertImage.imageQuality")}: {activeSettings.quality}%
                   </label>
                   <input
                     type="range"
@@ -535,10 +580,9 @@ return (
                     opacity: items.length === 0 || isProcessing ? 0.6 : 1
                   }}
                 >
-                  {isProcessing ? "Converting All Images..." : "Convert All Images"}
+                  {isProcessing ? t("convertImage.convertingAll") : t("convertImage.convertAllImages")}
                 </button>
 
-                {/* כפתור המרה ספציפי עם הגנה לשמות ארוכים */}
                 {activeItem && (
                   <button
                     type="button"
@@ -560,11 +604,11 @@ return (
                       whiteSpace: "nowrap",
                       boxSizing: "border-box"
                     }}
-                    title={`Convert this image (${activeItem.file.name})`}
+                    title={t("convertImage.convertThisImage", { name: activeItem.file.name })}
                   >
                     {activeItem.status === "processing"
-                      ? "Converting image..."
-                      : `Convert this image (${activeItem.file.name})`}
+                      ? t("convertImage.convertingImage")
+                      : t("convertImage.convertThisImage", { name: activeItem.file.name })}
                   </button>
                 )}
               </div>
@@ -574,28 +618,26 @@ return (
             {message && <p style={{ color: "#10b981", fontSize: "13px", marginTop: "8px" }} role="status">{message}</p>}
           </div>
 
-          {/* צד ימין: תצוגה מקדימה ראשית ורשימת הקבצים */}
           <div style={{ display: "flex", flexDirection: "column", gap: "20px", minWidth: "0" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <h3 style={{ fontSize: "18px", fontWeight: "600" }}>Image preview</h3>
+                <h3 style={{ fontSize: "18px", fontWeight: "600" }}>{t("convertImage.imagePreview")}</h3>
                 <p style={{ fontSize: "13px", opacity: 0.7 }}>
                   {activeItem
                     ? `${activeItem.originalWidth} × ${activeItem.originalHeight} px`
-                    : "Select an image to preview"}
+                    : t("convertImage.selectImageToPreview")}
                 </p>
               </div>
               {activeItem && (
                 <span style={{ padding: "4px 10px", borderRadius: "6px", fontSize: "12px", border: "1px solid currentColor", opacity: 0.8 }}>
-                  {activeItem.status === "pending" && "Ready"}
-                  {activeItem.status === "processing" && "Converting"}
-                  {activeItem.status === "completed" && "Converted"}
-                  {activeItem.status === "failed" && "Failed"}
+                  {activeItem.status === "pending" && t("convertImage.ready")}
+                  {activeItem.status === "processing" && t("convertImage.converting")}
+                  {activeItem.status === "completed" && t("convertImage.converted")}
+                  {activeItem.status === "failed" && t("convertImage.failed")}
                 </span>
               )}
             </div>
 
-            {/* תצוגה מקדימה ראשית */}
             {activeItem ? (
               <div style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "12px", padding: "16px", textAlign: "center", background: "var(--card-bg, inherit)", minWidth: 0, overflow: "hidden" }}>
                 <div style={{ maxHeight: "400px", display: "flex", justifyContent: "center", alignItems: "center", overflow: "hidden" }}>
@@ -612,14 +654,18 @@ return (
               </div>
             ) : (
               <div style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "12px", padding: "40px", textAlign: "center", opacity: 0.6 }}>
-                <p>No image selected.</p>
+                <p>{t("convertImage.noImageSelected")}</p>
               </div>
             )}
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "10px" }}>
               <div>
-                <h3 style={{ fontSize: "16px", fontWeight: "600" }}>Your images</h3>
-                <p style={{ fontSize: "12px", opacity: 0.7 }}>{items.length} image{items.length === 1 ? "" : "s"} in workspace</p>
+                <h3 style={{ fontSize: "16px", fontWeight: "600" }}>{t("convertImage.yourImages")}</h3>
+                <p style={{ fontSize: "12px", opacity: 0.7 }}>
+                  {items.length === 1
+                    ? t("convertImage.imageInWorkspace")
+                    : t("convertImage.imagesInWorkspace", { count: items.length })}
+                </p>
               </div>
               <div style={{ display: "flex", gap: "8px" }}>
                 <button
@@ -628,7 +674,7 @@ return (
                   disabled={isProcessing || isLoadingFiles}
                   style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid currentColor", opacity: 0.8, background: "transparent", cursor: "pointer" }}
                 >
-                  Clear all
+                  {t("convertImage.clearAll")}
                 </button>
                 <button
                   type="button"
@@ -636,12 +682,11 @@ return (
                   disabled={isProcessing || isCreatingZip || !items.some((it) => it.status === "completed")}
                   style={{ padding: "6px 12px", borderRadius: "6px", background: "#ff5722", border: "none", color: "#fff", cursor: "pointer", fontWeight: "500" }}
                 >
-                  {isCreatingZip ? "Creating ZIP..." : "Download all ZIP"}
+                  {isCreatingZip ? t("convertImage.creatingZip") : t("convertImage.downloadAllZip")}
                 </button>
               </div>
             </div>
 
-            {/* רשימת הקבצים */}
             <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "300px", overflowY: "auto", paddingRight: "4px" }}>
               {items.map((item) => (
                 <div
@@ -691,7 +736,7 @@ return (
                         disabled={isCreatingZip}
                         style={{ padding: "4px 8px", background: "#10b981", color: "#fff", border: "none", borderRadius: "4px", fontSize: "11px", cursor: "pointer" }}
                       >
-                        Download
+                        {t("convertImage.download")}
                       </button>
                     )}
                     <button
@@ -700,19 +745,17 @@ return (
                       disabled={isProcessing || isLoadingFiles}
                       style={{ padding: "4px 8px", background: "rgba(239, 68, 68, 0.2)", color: "#ef4444", border: "none", borderRadius: "4px", fontSize: "11px", cursor: "pointer" }}
                     >
-                      Remove
+                      {t("convertImage.remove")}
                     </button>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-
         </div>
       )}
     </section>
 
-    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
     <GlobalToolUploadArea
       inputRef={inputRef}
       onChange={handleInputChange}
@@ -724,21 +767,23 @@ return (
       multiple
     />
 
-        <RelatedToolsSection
+    <RelatedToolsSection
       items={relatedTools}
       beforeGrid={
         <UploadSourceMenu
-      inputRef={inputRef}
-      onChange={handleInputChange}
-      disabled={isProcessing || isLoadingFiles}
-      accept="image/*,.heic,.heif"
-      multiple
-      showTrigger={false}
-      showHelper={false}
-    />
+          inputRef={inputRef}
+          onChange={handleInputChange}
+          disabled={isProcessing || isLoadingFiles}
+          accept="image/*,.heic,.heif"
+          multiple
+          showTrigger={false}
+          showHelper={false}
+        />
       }
     />
   </main>
 );
+
+
 
 }

@@ -9,6 +9,7 @@ import { getImageSourceBlob } from "./imageFileDecoder";
 import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
+import useLocalization from "@/features/localization/useLocalization";
 
 type ImageFormat = "jpeg" | "png" | "webp" | "heic";
 
@@ -96,15 +97,19 @@ async function isAnimatedWebP(file: File): Promise<boolean> {
   return false;
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement, mime: string): Promise<Blob> {
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  mime: string,
+  t: (key: string) => string,
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob) {
-        reject(new Error("The image could not be exported. Please try another file."));
+        reject(new Error(t("removeImageMetadata.imageExportFailed")));
         return;
       }
       if (blob.type !== mime) {
-        reject(new Error("This browser does not support exporting this image format."));
+        reject(new Error(t("removeImageMetadata.unsupportedFormat")));
         return;
       }
       resolve(blob);
@@ -135,6 +140,8 @@ function downloadBlob(blob: Blob, filename: string): void {
 }
 
 export default function RemoveImageMetadataWorkspace() {
+  const { t } = useLocalization();
+
   const inputRef = useRef<HTMLInputElement>(null);
   const initialInputRef = useRef<HTMLInputElement>(null);
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
@@ -149,7 +156,7 @@ export default function RemoveImageMetadataWorkspace() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  
+
   const relatedTools = getRelatedTools("remove-image-metadata", "image", 12) ?? [];
 
   const busy = loading || processing || processingId !== null;
@@ -163,6 +170,7 @@ export default function RemoveImageMetadataWorkspace() {
     setOpenFilePicker(() => () => inputRef.current?.click());
     return () => setOpenFilePicker(null);
   }, [setOpenFilePicker]);
+
   useEffect(() => {
     return () => {
       for (const url of objectUrlsRef.current) {
@@ -235,11 +243,20 @@ export default function RemoveImageMetadataWorkspace() {
       }
 
       if (added.length === 0 && rejected > 0) {
-        setError("No valid static images could be loaded.");
+        setError(t("removeImageMetadata.invalidImages"));
       } else if (rejected > 0) {
-        setMessage(`${added.length} image(s) added. ${rejected} file(s) were skipped.`);
+        setMessage(
+          t("removeImageMetadata.imagesAddedSkipped")
+            .replace("{added}", String(added.length))
+            .replace("{skipped}", String(rejected)),
+        );
       } else if (added.length > 0) {
-        setMessage(`${added.length} image(s) added successfully.`);
+        setMessage(
+          t("removeImageMetadata.imagesAdded").replace(
+            "{count}",
+            String(added.length),
+          ),
+        );
       }
     } finally {
       setLoading(false);
@@ -251,8 +268,6 @@ export default function RemoveImageMetadataWorkspace() {
     event.target.value = "";
     void addFiles(selected);
   }
-
-  
 
   function removeFile(id: number) {
     if (busy) return;
@@ -274,15 +289,23 @@ export default function RemoveImageMetadataWorkspace() {
     setMessage("");
   }
 
-  async function processSingleImage(loaded: LoadedImage): Promise<{ filename: string; blob: Blob }> {
+  async function processSingleImage(
+    loaded: LoadedImage,
+  ): Promise<{ filename: string; blob: Blob }> {
     const bitmap = await createImageBitmap(loaded.blob);
     const canvas = document.createElement("canvas");
+
     try {
       canvas.width = bitmap.width;
       canvas.height = bitmap.height;
 
-      const context = canvas.getContext("2d", { alpha: loaded.format !== "jpeg" });
-      if (!context) throw new Error("Your browser could not prepare the image for processing.");
+      const context = canvas.getContext("2d", {
+        alpha: loaded.format !== "jpeg",
+      });
+
+      if (!context) {
+        throw new Error(t("removeImageMetadata.browserPrepareFailed"));
+      }
 
       if (loaded.format === "jpeg") {
         context.fillStyle = "#FFFFFF";
@@ -298,7 +321,7 @@ export default function RemoveImageMetadataWorkspace() {
           ? "image/webp"
           : "image/png";
 
-      const outputBlob = await canvasToBlob(canvas, mime);
+      const outputBlob = await canvasToBlob(canvas, mime, t);
       const extension = FORMAT_EXTENSIONS[loaded.format];
       const filename = `${getSafeBaseName(loaded.file.name)}-metadata-removed.${extension}`;
 
@@ -320,9 +343,19 @@ export default function RemoveImageMetadataWorkspace() {
     try {
       const { filename, blob } = await processSingleImage(item);
       downloadBlob(blob, filename);
-      setMessage(`Metadata removed and downloaded: ${item.file.name}`);
+
+      setMessage(
+        t("removeImageMetadata.metadataRemovedDownloaded").replace(
+          "{filename}",
+          item.file.name,
+        ),
+      );
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Something went wrong while removing image metadata.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : t("removeImageMetadata.unexpectedError"),
+      );
     } finally {
       setProcessingId(null);
     }
@@ -348,12 +381,14 @@ export default function RemoveImageMetadataWorkspace() {
 
         let uniqueName = filename;
         let suffix = 2;
+
         while (usedNames.has(uniqueName.toLowerCase())) {
           const base = getSafeBaseName(item.file.name);
           const ext = FORMAT_EXTENSIONS[item.format];
           uniqueName = `${base}-metadata-removed-${suffix}.${ext}`;
           suffix++;
         }
+
         usedNames.add(uniqueName.toLowerCase());
 
         if (zip) {
@@ -364,187 +399,309 @@ export default function RemoveImageMetadataWorkspace() {
       }
 
       if (zip) {
-        const archive = await zip.generateAsync({ type: "blob", compression: "STORE" });
+        const archive = await zip.generateAsync({
+          type: "blob",
+          compression: "STORE",
+        });
+
         downloadBlob(archive, "images-metadata-removed.zip");
       }
 
       setMessage(
         snapshot.length === 1
-          ? "Image metadata successfully removed and downloaded."
-          : `${snapshot.length} images processed and exported successfully.`,
+          ? t("removeImageMetadata.metadataRemovedSingle")
+          : t("removeImageMetadata.imagesProcessed").replace(
+              "{count}",
+              String(snapshot.length),
+            ),
       );
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Something went wrong while removing image metadata.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : t("removeImageMetadata.unexpectedError"),
+      );
     } finally {
       setProcessing(false);
     }
   }
 
-  
-return (
-  <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
-    <section
-      className={`tool-workspace remove-image-metadata-workspace ${styles.workspace}`}
-      aria-label="Remove image metadata workspace"
-      style={{ width: "100%", maxWidth: "100%", margin: "0 auto", padding: "1.5rem 1rem", boxSizing: "border-box" }}
+  return (
+    <main
+      style={{
+        width: "100%",
+        maxWidth: "100%",
+        boxSizing: "border-box",
+        paddingBottom: "4rem",
+      }}
     >
-      {/* אזור העלאה קבוע פרוס לכל הרוחב */}
-      {files.length === 0 && (
-        <div className="circle-crop-empty-state">
-          <div className="tool-page-header">{header}</div>
-          <GlobalToolUploadArea
-            inputRef={initialInputRef}
-            onChange={handleInputChange}
-            onFilesDrop={(files) => void addFiles(Array.from(files))}
-            disabled={busy}
-            showTrigger
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif"
-            multiple
-            emptyState
-            triggerLabel={loading ? "Loading images..." : "Upload images"}
-            instructionText="Drag and drop your images here"
-            helperText="Remove EXIF, GPS, and sensitive metadata from your images securely right in your browser."
-            icon={
-              <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="5" y="12" width="39" height="39" rx="5" stroke="#FF713D" strokeWidth="2.2" />
-                <circle cx="16" cy="22" r="3.2" fill="#8CC4FF" />
-                <path d="M8 44L19 32L26 39L34 29L41 38V46H8V44Z" fill="#1768C4" stroke="#8CC4FF" strokeWidth="1.3" strokeLinejoin="round" />
-                <rect x="35" y="9" width="24" height="35" rx="4" fill="#25354D" stroke="#8CC4FF" strokeWidth="1.8" />
-                <path d="M41 17H53M41 23H53M41 29H49" stroke="#8CC4FF" strokeWidth="1.8" strokeLinecap="round" />
-                <circle cx="49" cy="43" r="9" fill="#FF5722" stroke="#FF9A73" strokeWidth="1.4" />
-                <path d="M45 43H53" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-            }
-            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
-          />
-        </div>
-      )}
+      <section
+        className={`tool-workspace remove-image-metadata-workspace ${styles.workspace}`}
+        aria-label={t("removeImageMetadata.workspaceLabel")}
+        style={{
+          width: "100%",
+          maxWidth: "100%",
+          margin: "0 auto",
+          padding: "1.5rem 1rem",
+          boxSizing: "border-box",
+        }}
+      >
+        {files.length === 0 && (
+          <div className="circle-crop-empty-state">
+            <div className="tool-page-header">{header}</div>
 
-      {files.length > 0 && (
-        <div className={styles.editor}>
-          <div className={styles.operationsColumn}>
-            <section className={styles.filePanel}>
-              <div className={styles.panelHeading}>
-                <h2>Images</h2>
-                <span className={styles.count}>{files.length}</span>
-              </div>
-              <div className={styles.fileList}>
-                {files.map((entry) => (
-                  <div
-                    className={`${styles.fileRow}${selectedImage?.id === entry.id ? ` ${styles.selected}` : ""}`}
-                    key={entry.id}
-                  >
-                    <button
-                      type="button"
-                      className={styles.fileSelect}
-                      onClick={() => setSelectedId(entry.id)}
-                      disabled={busy}
-                      aria-pressed={selectedImage?.id === entry.id}
-                    >
-                      <img src={entry.previewUrl} alt="" className={styles.thumbnail} />
-                      <span className={styles.fileDetails}>
-                        <strong title={entry.file.name}>
-                          <UploadedFileName value={entry.file.name} focusable={false} />
-                        </strong>
-                        <small>
-                          {entry.width.toLocaleString()} × {entry.height.toLocaleString()} px · {(entry.file.size / (1024 * 1024)).toFixed(2)} MB
-                        </small>
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.singleAction}
-                      onClick={() => void handleRemoveSingleMetadata(entry)}
-                      disabled={busy}
-                      aria-label={`Remove metadata and download ${entry.file.name}`}
-                      title="Remove metadata and download this image"
-                    >
-                      {processingId === entry.id ? "..." : "Clean"}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.removeButton}
-                      onClick={() => removeFile(entry.id)}
-                      disabled={busy}
-                      aria-label={`Remove ${entry.file.name}`}
-                      title="Remove image"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <div className={styles.actions}>
-              {processing && (
-                <span className={styles.progress}>
-                  Processing {progress} of {files.length}...
-                </span>
-              )}
-              <button
-                type="button"
-                className="remove-image-metadata-action"
-                onClick={() => void handleRemoveMetadata()}
-                disabled={busy || files.length === 0}
-              >
-                {processing
-                  ? "Removing metadata..."
-                  : files.length > 1
-                    ? `Remove metadata & download ${files.length} images`
-                    : "Remove Metadata & Download"}
-              </button>
-            </div>
+            <GlobalToolUploadArea
+              inputRef={initialInputRef}
+              onChange={handleInputChange}
+              onFilesDrop={(files) => void addFiles(Array.from(files))}
+              disabled={busy}
+              showTrigger
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif"
+              multiple
+              emptyState
+              triggerLabel={
+                loading
+                  ? t("removeImageMetadata.loadingImages")
+                  : t("removeImageMetadata.uploadTrigger")
+              }
+              instructionText={t("removeImageMetadata.uploadInstruction")}
+              helperText={t("removeImageMetadata.uploadHelper")}
+              icon={
+                <svg
+                  width="48"
+                  height="48"
+                  viewBox="0 0 64 64"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    x="5"
+                    y="12"
+                    width="39"
+                    height="39"
+                    rx="5"
+                    stroke="#FF713D"
+                    strokeWidth="2.2"
+                  />
+                  <circle cx="16" cy="22" r="3.2" fill="#8CC4FF" />
+                  <path
+                    d="M8 44L19 32L26 39L34 29L41 38V46H8V44Z"
+                    fill="#1768C4"
+                    stroke="#8CC4FF"
+                    strokeWidth="1.3"
+                    strokeLinejoin="round"
+                  />
+                  <rect
+                    x="35"
+                    y="9"
+                    width="24"
+                    height="35"
+                    rx="4"
+                    fill="#25354D"
+                    stroke="#8CC4FF"
+                    strokeWidth="1.8"
+                  />
+                  <path
+                    d="M41 17H53M41 23H53M41 29H49"
+                    stroke="#8CC4FF"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <circle
+                    cx="49"
+                    cy="43"
+                    r="9"
+                    fill="#FF5722"
+                    stroke="#FF9A73"
+                    strokeWidth="1.4"
+                  />
+                  <path
+                    d="M45 43H53"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              }
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+            />
           </div>
+        )}
 
-          <section className={styles.previewPanel}>
-            <div className={styles.panelHeading}>
-              <h2>Preview</h2>
-              {selectedImage && (
-                <span>
-                  {selectedImage.width.toLocaleString()} × {selectedImage.height.toLocaleString()} px
-                </span>
-              )}
+        {files.length > 0 && (
+          <div className={styles.editor}>
+            <div className={styles.operationsColumn}>
+              <section className={styles.filePanel}>
+                <div className={styles.panelHeading}>
+                  <h2>{t("removeImageMetadata.images")}</h2>
+                  <span className={styles.count}>{files.length}</span>
+                </div>
+
+                <div className={styles.fileList}>
+                  {files.map((entry) => (
+                    <div
+                      className={`${styles.fileRow}${selectedImage?.id === entry.id ? ` ${styles.selected}` : ""}`}
+                      key={entry.id}
+                    >
+                      <button
+                        type="button"
+                        className={styles.fileSelect}
+                        onClick={() => setSelectedId(entry.id)}
+                        disabled={busy}
+                        aria-pressed={selectedImage?.id === entry.id}
+                      >
+                        <img
+                          src={entry.previewUrl}
+                          alt=""
+                          className={styles.thumbnail}
+                        />
+
+                        <span className={styles.fileDetails}>
+                          <strong title={entry.file.name}>
+                            <UploadedFileName
+                              value={entry.file.name}
+                              focusable={false}
+                            />
+                          </strong>
+
+                          <small>
+                            {entry.width.toLocaleString()} ×{" "}
+                            {entry.height.toLocaleString()} px ·{" "}
+                            {(entry.file.size / (1024 * 1024)).toFixed(2)} MB
+                          </small>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={styles.singleAction}
+                        onClick={() => void handleRemoveSingleMetadata(entry)}
+                        disabled={busy}
+                        aria-label={t(
+                          "removeImageMetadata.cleanDownloadAria",
+                        ).replace("{filename}", entry.file.name)}
+                        title={t("removeImageMetadata.cleanDownloadTitle")}
+                      >
+                        {processingId === entry.id
+                          ? "..."
+                          : t("removeImageMetadata.clean")}
+                      </button>
+
+                      <button
+                        type="button"
+                        className={styles.removeButton}
+                        onClick={() => removeFile(entry.id)}
+                        disabled={busy}
+                        aria-label={t(
+                          "removeImageMetadata.removeFileAria",
+                        ).replace("{filename}", entry.file.name)}
+                        title={t("removeImageMetadata.removeImageTitle")}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <div className={styles.actions}>
+                {processing && (
+                  <span className={styles.progress}>
+                    {t("removeImageMetadata.processingProgress")
+                      .replace("{current}", String(progress))
+                      .replace("{total}", String(files.length))}
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  className="remove-image-metadata-action"
+                  onClick={() => void handleRemoveMetadata()}
+                  disabled={busy || files.length === 0}
+                >
+                  {processing
+                    ? t("removeImageMetadata.removingMetadata")
+                    : files.length > 1
+                      ? t("removeImageMetadata.removeMetadataDownloadCount").replace(
+                          "{count}",
+                          String(files.length),
+                        )
+                      : t("removeImageMetadata.removeMetadataDownload")}
+                </button>
+              </div>
             </div>
-            <div className={styles.previewStage}>
+
+            <section className={styles.previewPanel}>
+              <div className={styles.panelHeading}>
+                <h2>{t("removeImageMetadata.preview")}</h2>
+
+                {selectedImage && (
+                  <span>
+                    {selectedImage.width.toLocaleString()} ×{" "}
+                    {selectedImage.height.toLocaleString()} px
+                  </span>
+                )}
+              </div>
+
+              <div className={styles.previewStage}>
+                {selectedImage && (
+                  <img
+                    src={selectedImage.previewUrl}
+                    alt={selectedImage.file.name}
+                    className={styles.previewImage}
+                  />
+                )}
+              </div>
+
               {selectedImage && (
-                <img
-                  src={selectedImage.previewUrl}
-                  alt={selectedImage.file.name}
-                  className={styles.previewImage}
-                />
+                <p
+                  className={styles.previewName}
+                  title={selectedImage.file.name}
+                >
+                  {selectedImage.file.name.length > 25
+                    ? selectedImage.file.name.slice(0, 25) + "…"
+                    : selectedImage.file.name}{" "}
+                  ({t("removeImageMetadata.output")}:{" "}
+                  {selectedImage.format === "heic"
+                    ? "PNG"
+                    : selectedImage.format.toUpperCase()})
+                </p>
               )}
-            </div>
-            {selectedImage && (
-              <p className={styles.previewName} title={selectedImage.file.name}>
-                {selectedImage.file.name.length > 25
-                  ? selectedImage.file.name.slice(0, 25) + "…"
-                  : selectedImage.file.name} (Output: {selectedImage.format === "heic" ? "PNG" : selectedImage.format.toUpperCase()})
-              </p>
-            )}
-          </section>
-        </div>
-      )}
+            </section>
+          </div>
+        )}
 
-      {error && <p className="remove-image-metadata-message is-error" role="alert">{error}</p>}
-      {message && <p className="remove-image-metadata-message is-success" role="status">{message}</p>}
+        {error && (
+          <p
+            className="remove-image-metadata-message is-error"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
 
-      {/* אזור הוספת תמונות נוספות */}
-      <GlobalToolUploadArea
-        inputRef={inputRef}
-        onChange={handleInputChange}
-        onFilesDrop={(files) => void addFiles(Array.from(files))}
-        disabled={busy}
-        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif"
-        multiple
-        showTrigger={false}
-        showHelper={false}
-      />
-    </section>
+        {message && (
+          <p
+            className="remove-image-metadata-message is-success"
+            role="status"
+          >
+            {message}
+          </p>
+        )}
 
-    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-    <RelatedToolsSection items={relatedTools} />
-  </main>
-);
+        <GlobalToolUploadArea
+          inputRef={inputRef}
+          onChange={handleInputChange}
+          onFilesDrop={(files) => void addFiles(Array.from(files))}
+          disabled={busy}
+          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif"
+          multiple
+          showTrigger={false}
+          showHelper={false}
+        />
+      </section>
 
+      <RelatedToolsSection items={relatedTools} />
+    </main>
+  );
 }

@@ -372,7 +372,7 @@ export default function WordToPdfWorkspace() {
 
   return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
-    <section className="tool-workspace word-to-pdf-workspace" aria-label="Word to PDF workspace" style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}>
+    <section className="tool-workspace word-to-pdf-workspace" aria-label={t("wordToPdf.workspaceLabel")} style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}>
       {items.length === 0 ? (
         <div className="word-to-pdf-empty-state">
           <div className="tool-page-header">{header}</div>
@@ -381,9 +381,9 @@ export default function WordToPdfWorkspace() {
             multiple
             accept={DOCX_ACCEPT}
             emptyState
-            instructionText="Drag and drop your Word documents here"
-            triggerLabel="Upload Word files"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("wordToPdf.uploadInstruction")}
+            triggerLabel={t("wordToPdf.uploadButton")}
+            helperText={t("wordToPdf.privacyNotice")}
             wrapperClassName="word-to-pdf-upload-area clean-upload-area"
             onChange={(event) => {
               const selectedFiles = Array.from(event.currentTarget.files ?? []);
@@ -422,9 +422,9 @@ export default function WordToPdfWorkspace() {
         <div className="word-to-pdf-multi-content" style={{ marginTop: "24px" }}>
           <div className="word-to-pdf-multi-toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", background: "var(--card-bg, rgba(255,255,255,0.02))", border: "1px solid var(--border-color, rgba(125,125,125,0.2))", borderRadius: "12px", padding: "16px" }}>
             <div className="word-to-pdf-multi-count" aria-live="polite" style={{ display: "flex", gap: "12px", fontSize: "14px" }}>
-              <strong>{items.length}</strong> Word file(s)
-              <span>{completedCount} converted</span>
-              {failedCount > 0 && <span>{failedCount} failed</span>}
+              <strong>{items.length}</strong> {t("wordToPdf.wordFiles")}
+              <span>{completedCount} {t("wordToPdf.converted")}</span>
+              {failedCount > 0 && <span>{failedCount} {t("wordToPdf.failed")}</span>}
             </div>
 
             <div className="word-to-pdf-multi-toolbar-actions" style={{ display: "flex", gap: "10px" }}>
@@ -435,7 +435,7 @@ export default function WordToPdfWorkspace() {
                 disabled={busy || zipBusy || !hasConvertibleFiles}
                 style={{ padding: "8px 16px", background: "#ff5722", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" }}
               >
-                {busy ? "Converting..." : "Convert All"}
+                {busy ? t("wordToPdf.converting") : t("wordToPdf.convertAll")}
               </button>
 
               <button
@@ -445,7 +445,7 @@ export default function WordToPdfWorkspace() {
                 disabled={busy || zipBusy || !hasZipFiles}
                 style={{ padding: "8px 16px", background: "var(--button-bg, rgba(125,125,125,0.2))", border: "none", color: "var(--text-primary, inherit)", borderRadius: "6px", cursor: "pointer", fontWeight: "600" }}
               >
-                {zipBusy ? "Preparing ZIP..." : "Download All (ZIP)"}
+                {zipBusy ? t("wordToPdf.preparingZip") : t("wordToPdf.downloadAllZip")}
               </button>
             </div>
           </div>
@@ -513,7 +513,7 @@ export default function WordToPdfWorkspace() {
                   {item.passwordRequired && (
                     <div className="word-to-pdf-multi-password" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                       <label htmlFor={`word-to-pdf-password-${item.id}`} style={{ fontSize: "12px", opacity: 0.8 }}>
-                        Document password
+                        {t("wordToPdf.documentPassword")}
                       </label>
                       <input
                         id={`word-to-pdf-password-${item.id}`}
@@ -525,7 +525,7 @@ export default function WordToPdfWorkspace() {
                           })
                         }
                         autoComplete="off"
-                        placeholder="Enter password"
+                        placeholder={t("wordToPdf.enterPassword")}
                         disabled={busy || zipBusy}
                         style={{ padding: "6px 8px", borderRadius: "6px", background: "var(--card-bg, transparent)", border: "1px solid var(--border-color, rgba(125,125,125,0.3))", color: "inherit", fontSize: "13px" }}
                       />
@@ -541,11 +541,11 @@ export default function WordToPdfWorkspace() {
                       style={{ fontSize: "12px" }}
                     >
                       {item.status === "pending" && (
-                        <span style={{ opacity: 0.7 }}>Ready to convert</span>
+                        <span style={{ opacity: 0.7 }}>{t("wordToPdf.readyToConvert")}</span>
                       )}
 
                       {item.status === "processing" && (
-                        <span style={{ color: "#ff5722" }}>{item.progress || "Converting..."}</span>
+                        <span style={{ color: "#ff5722" }}>{item.progress || t("wordToPdf.converting")}</span>
                       )}
 
                       {item.status === "done" && (
@@ -587,10 +587,10 @@ export default function WordToPdfWorkspace() {
                         style={{ width: "100%", padding: "8px", background: "#ff5722", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "12px" }}
                       >
                         {item.status === "processing"
-                          ? "Converting..."
+                          ? t("wordToPdf.converting")
                           : item.status === "error"
-                            ? "Try Again"
-                            : "Convert to PDF"}
+                            ? t("wordToPdf.tryAgain")
+                            : t("wordToPdf.convertToPdf")}
                       </button>
                     )}
                   </div>
@@ -600,18 +600,18 @@ export default function WordToPdfWorkspace() {
                       item.losses.degraded > 0 ||
                       item.losses.substituted > 0) && (
                       <div className="word-to-pdf-multi-losses" style={{ fontSize: "11px", opacity: 0.8, display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <strong>Conversion notes</strong>
+                        <strong>{t("wordToPdf.conversionNotes")}</strong>
                         {item.losses.dropped > 0 && (
-                          <span>{item.losses.dropped} item(s) omitted</span>
+                          <span>{t("wordToPdf.itemsOmitted", { count: item.losses.dropped })}</span>
                         )}
                         {item.losses.degraded > 0 && (
                           <span>
-                            {item.losses.degraded} item(s) may look different
+                            {t("wordToPdf.itemsMayDiffer", { count: item.losses.degraded })}
                           </span>
                         )}
                         {item.losses.substituted > 0 && (
                           <span>
-                            {item.losses.substituted} font or element substitution(s)
+                            {t("wordToPdf.substitutions", { count: item.losses.substituted })}
                           </span>
                         )}
                       </div>
@@ -632,8 +632,7 @@ export default function WordToPdfWorkspace() {
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
 
-  <RelatedToolsSection items={relatedTools} />
-
+    <RelatedToolsSection items={relatedTools} />
   </main>
 );
 }

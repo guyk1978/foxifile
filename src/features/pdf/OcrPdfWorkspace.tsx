@@ -12,6 +12,7 @@ import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 type OcrLanguage = "eng" | "heb" | "eng+heb";
 
@@ -38,12 +39,18 @@ function downloadBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+
+type OcrPdfTranslate = ReturnType<typeof useLocalization>["t"];
+
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  t: OcrPdfTranslate,
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => {
         if (blob) resolve(blob);
-        else reject(new Error("The browser could not create the page image."));
+        else reject(new Error(t("ocrPdf.browserCouldNotCreatePageImage")));
       },
       "image/jpeg",
       0.94,
@@ -52,6 +59,7 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 export default function OcrPdfWorkspace() {
+  const { t } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
   const processingRef = useRef(false);
@@ -92,7 +100,7 @@ export default function OcrPdfWorkspace() {
       const source = await loadingTask.promise;
 
       if (source.numPages < 1) {
-        throw new Error("The PDF does not contain any pages.");
+        throw new Error(t("ocrPdf.pdfNoPages"));
       }
 
       updateItem(item.id, {
@@ -104,9 +112,10 @@ export default function OcrPdfWorkspace() {
       updateItem(item.id, {
         status: "error",
         error:
-          caught instanceof Error
+          caught instanceof Error &&
+          caught.message === t("ocrPdf.pdfNoPages")
             ? caught.message
-            : "The PDF could not be opened.",
+            : t("ocrPdf.pdfCouldNotOpen"),
       });
     } finally {
       if (loadingTask) {
@@ -131,7 +140,7 @@ export default function OcrPdfWorkspace() {
         language: "eng+heb",
         status: isPdf ? "loading" : "error",
         progress: "",
-        error: isPdf ? "" : "Please select a PDF file.",
+        error: isPdf ? "" : t("ocrPdf.selectPdf"),
         output: null,
         outputName: "",
       };
@@ -190,7 +199,7 @@ export default function OcrPdfWorkspace() {
 
     updateItem(id, {
       status: "processing",
-      progress: "Preparing the PDF...",
+      progress: t("ocrPdf.preparingPdf"),
       error: "",
       output: null,
       outputName: "",
@@ -212,7 +221,9 @@ export default function OcrPdfWorkspace() {
 
       pdfDocument = await loadingTask.promise;
 
-      updateItem(id, { progress: "Loading the local OCR engine..." });
+      updateItem(id, {
+        progress: t("ocrPdf.loadingEngine"),
+      });
 
       worker = await createWorker(item.language, 1, {
         workerPath: "/ocr/worker.min.js",
@@ -228,20 +239,24 @@ export default function OcrPdfWorkspace() {
             typeof event.progress === "number"
           ) {
             updateItem(id, {
-              progress: `Recognizing text... ${Math.round(event.progress * 100)}%`,
+              progress: t("ocrPdf.recognizingText", {
+                percent: Math.round(event.progress * 100),
+              }),
             });
           }
         },
       });
 
-      updateItem(id, { progress: "Loading the text font..." });
+      updateItem(id, {
+        progress: t("ocrPdf.loadingFont"),
+      });
 
       const fontResponse = await fetch(
         "/ocr/noto-sans-hebrew-latin-400.ttf",
       );
 
       if (!fontResponse.ok) {
-        throw new Error("The local OCR font could not be loaded.");
+        throw new Error(t("ocrPdf.fontLoadFailed"));
       }
 
       const fontBytes = new Uint8Array(await fontResponse.arrayBuffer());
@@ -257,7 +272,10 @@ export default function OcrPdfWorkspace() {
 
       for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
         updateItem(id, {
-          progress: `Rendering page ${pageNumber} of ${totalPages}...`,
+          progress: t("ocrPdf.renderingPage", {
+            page: pageNumber,
+            total: totalPages,
+          }),
         });
 
         const sourcePage = await pdfDocument.getPage(pageNumber);
@@ -266,7 +284,7 @@ export default function OcrPdfWorkspace() {
         const context = canvas.getContext("2d");
 
         if (!context) {
-          throw new Error("Your browser could not prepare the page canvas.");
+          throw new Error(t("ocrPdf.browserCanvasFailed"));
         }
 
         canvas.width = Math.ceil(viewport.width);
@@ -279,7 +297,10 @@ export default function OcrPdfWorkspace() {
           }).promise;
 
           updateItem(id, {
-            progress: `Recognizing text on page ${pageNumber} of ${totalPages}...`,
+            progress: t("ocrPdf.recognizingPage", {
+              page: pageNumber,
+              total: totalPages,
+            }),
           });
 
           const result = await worker.recognize(
@@ -295,7 +316,7 @@ export default function OcrPdfWorkspace() {
           const pageHeight = viewport.height / renderScale;
           const outputPage = outputPdf.addPage([pageWidth, pageHeight]);
 
-          const imageBlob = await canvasToBlob(canvas);
+          const imageBlob = await canvasToBlob(canvas, t);
           const imageBytes = new Uint8Array(await imageBlob.arrayBuffer());
           const background = await outputPdf.embedJpg(imageBytes);
 
@@ -380,7 +401,10 @@ export default function OcrPdfWorkspace() {
           );
 
           updateItem(id, {
-            progress: `Completed page ${pageNumber} of ${totalPages}...`,
+            progress: t("ocrPdf.completedPage", {
+              page: pageNumber,
+              total: totalPages,
+            }),
           });
         } finally {
           sourcePage.cleanup();
@@ -389,7 +413,9 @@ export default function OcrPdfWorkspace() {
         }
       }
 
-      updateItem(id, { progress: "Adding FoxiFile branding..." });
+      updateItem(id, {
+        progress: t("ocrPdf.branding"),
+      });
 
       const brandedBytes = await saveBrandedPdf(outputPdf);
       const outputBuffer = brandedBytes.buffer.slice(
@@ -416,13 +442,20 @@ export default function OcrPdfWorkspace() {
       downloadBlob(outputBlob, outputName);
       completed = true;
     } catch (caught) {
+      const localizedErrors = [
+        t("ocrPdf.fontLoadFailed"),
+        t("ocrPdf.browserCanvasFailed"),
+        t("ocrPdf.browserCouldNotCreatePageImage"),
+      ];
+
       updateItem(id, {
         status: "error",
         progress: "",
         error:
-          caught instanceof Error
+          caught instanceof Error &&
+          localizedErrors.includes(caught.message)
             ? caught.message
-            : "The PDF could not be processed. Please try another file.",
+            : t("ocrPdf.processFallback"),
       });
     } finally {
       if (worker) {
@@ -447,6 +480,7 @@ export default function OcrPdfWorkspace() {
     }
   }
 
+
   const hasItems = items.length > 0;
   const isProcessing = items.some((item) => item.status === "processing");
 
@@ -463,7 +497,7 @@ return (
   >
     <section
       className="tool-workspace"
-      aria-label="OCR PDF workspace"
+      aria-label={t("ocrPdf.workspaceLabel")}
       style={{
         width: "100%",
         boxSizing: "border-box",
@@ -484,9 +518,9 @@ return (
             emptyState
             multiple
             accept="application/pdf,.pdf"
-            instructionText="Drag and drop your PDF files here"
-            helperText="Your files are processed locally in your browser and are not uploaded."
-            triggerLabel="Upload PDF files"
+            instructionText={t("ocrPdf.uploadInstruction")}
+            helperText={t("ocrPdf.privacyNotice")}
+            triggerLabel={t("ocrPdf.uploadButton")}
             wrapperClassName="ocr-pdf-upload-area clean-upload-area"
           />
         </>
@@ -548,7 +582,7 @@ return (
                       marginBottom: "6px",
                     }}
                   >
-                    PDF document
+                    {t("ocrPdf.pdfDocument")}
                   </div>
                   <div
                     className="protect-pdf-filename"
@@ -565,8 +599,10 @@ return (
                   type="button"
                   onClick={() => removeItem(item.id)}
                   disabled={isProcessing || item.status === "loading"}
-                  aria-label={`Remove ${item.file.name}`}
-                  title="Remove file"
+                  aria-label={t("ocrPdf.removeFileAria", {
+                    filename: item.file.name,
+                  })}
+                  title={t("ocrPdf.removeFileTitle")}
                   style={{
                     flexShrink: 0,
                     padding: "6px 10px",
@@ -582,7 +618,7 @@ return (
                       isProcessing || item.status === "loading" ? 0.5 : 1,
                   }}
                 >
-                  Remove
+                  {t("ocrPdf.remove")}
                 </button>
               </div>
 
@@ -597,7 +633,7 @@ return (
                   htmlFor={`ocr-language-${item.id}`}
                   style={{ fontSize: "14px", fontWeight: 600 }}
                 >
-                  Recognition language
+                  {t("ocrPdf.recognitionLanguage")}
                 </label>
                 <select
                   id={`ocr-language-${item.id}`}
@@ -620,15 +656,15 @@ return (
                     fontSize: "14px",
                   }}
                 >
-                  <option value="eng+heb">English and Hebrew</option>
-                  <option value="eng">English</option>
-                  <option value="heb">Hebrew</option>
+                  <option value="eng+heb">{t("ocrPdf.englishAndHebrew")}</option>
+                  <option value="eng">{t("ocrPdf.english")}</option>
+                  <option value="heb">{t("ocrPdf.hebrew")}</option>
                 </select>
               </div>
 
               {item.pageCount !== null && (
                 <p style={{ margin: 0, fontSize: "14px" }}>
-                  {item.pageCount} page(s) detected.
+                  {t("ocrPdf.pagesDetected", { count: item.pageCount })}
                 </p>
               )}
 
@@ -644,10 +680,10 @@ return (
                       : "var(--muted, #666666)",
                 }}
               >
-                {item.status === "loading" && "Loading and checking PDF..."}
-                {item.status === "pending" && "Ready for OCR"}
+                {item.status === "loading" && t("ocrPdf.loadingChecking")}
+                {item.status === "pending" && t("ocrPdf.readyForOcr")}
                 {item.status === "processing" && item.progress}
-                {item.status === "done" && "OCR completed successfully."}
+                {item.status === "done" && t("ocrPdf.ocrCompleted")}
                 {item.status === "error" && item.error}
               </div>
 
@@ -685,10 +721,10 @@ return (
                   }}
                 >
                   {item.status === "processing"
-                    ? "Processing..."
+                    ? t("ocrPdf.processing")
                     : item.status === "done"
-                      ? "Run OCR again"
-                      : "Make PDF searchable"}
+                      ? t("ocrPdf.runOcrAgain")
+                      : t("ocrPdf.makeSearchable")}
                 </button>
 
                 {item.output && (
@@ -706,7 +742,7 @@ return (
                       cursor: "pointer",
                     }}
                   >
-                    Download searchable PDF
+                    {t("ocrPdf.downloadSearchable")}
                   </button>
                 )}
               </div>
@@ -726,14 +762,12 @@ return (
             color: "var(--muted, #666666)",
           }}
         >
-          One PDF is being processed. You can add more files while it runs.
+          {t("ocrPdf.processingNotice")}
         </p>
       )}
     </section>
 
-
-  <RelatedToolsSection items={relatedTools} />
-
+    <RelatedToolsSection items={relatedTools} />
   </main>
 );
 

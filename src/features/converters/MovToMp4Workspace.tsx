@@ -2,7 +2,6 @@
 "use client";
 
 import { getChunkedAssetObjectUrl } from "@/lib/chunked-assets";
-
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
@@ -11,6 +10,7 @@ import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
+import useLocalization from "@/features/localization/useLocalization";
 import styles from "./MovToMp4Workspace.module.css";
 
 const MAX_FILE_SIZE = 250 * 1024 * 1024;
@@ -57,6 +57,8 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function MovToMp4Workspace() {
+  const { t } = useLocalization();
+
   const [files, setFiles] = useState<VideoEntry[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isGlobalProcessing, setIsGlobalProcessing] = useState(false);
@@ -137,13 +139,20 @@ export default function MovToMp4Workspace() {
     }
 
     if (added.length === 0 && rejected > 0) {
-      setError("Please select valid MOV video files under 250 MB.");
+      setError(t("movToMp4.invalidFiles"));
     } else if (rejected > 0) {
       setMessage(
-        `${added.length} video(s) added successfully. ${rejected} file(s) were skipped.`
+        t("movToMp4.filesAddedWithSkipped", {
+          count: added.length,
+          rejected,
+        })
       );
     } else if (added.length > 0) {
-      setMessage(`${added.length} video(s) added successfully.`);
+      setMessage(
+        t("movToMp4.filesAdded", {
+          count: added.length,
+        })
+      );
     }
   }
 
@@ -181,9 +190,7 @@ export default function MovToMp4Workspace() {
       typeof Worker === "undefined" ||
       typeof WebAssembly === "undefined"
     ) {
-      throw new Error(
-        "Your browser does not support the required video conversion features."
-      );
+      throw new Error(t("movToMp4.browserUnsupported"));
     }
 
     const { FFmpeg } = await import("@ffmpeg/ffmpeg");
@@ -235,14 +242,14 @@ export default function MovToMp4Workspace() {
 
       if (exitCode !== 0) {
         throw new Error(
-          "This MOV file contains video or audio formats that cannot be copied into MP4."
+          t("movToMp4.conversionFormatsUnsupported")
         );
       }
 
       const outputData = await engine.readFile("output.mp4");
 
       if (typeof outputData === "string" || outputData.length === 0) {
-        throw new Error("The MP4 file could not be created.");
+        throw new Error(t("movToMp4.mp4CreationFailed"));
       }
 
       const outputBuffer = new Uint8Array(outputData.length);
@@ -311,13 +318,15 @@ export default function MovToMp4Workspace() {
       downloadBlob(blob, `${baseName}.mp4`);
 
       setMessage(
-        `Successfully converted "${entry.file.name}" to MP4.`
+        t("movToMp4.conversionSuccess", {
+          filename: entry.file.name,
+        })
       );
     } catch (caught) {
       const errText =
         caught instanceof Error
           ? caught.message
-          : "Conversion error.";
+          : t("movToMp4.conversionError");
 
       setFiles((current) =>
         current.map((item) =>
@@ -403,7 +412,7 @@ export default function MovToMp4Workspace() {
           const errText =
             caught instanceof Error
               ? caught.message
-              : "Conversion error.";
+              : t("movToMp4.conversionError");
 
           setFiles((current) =>
             current.map((item) =>
@@ -429,13 +438,15 @@ export default function MovToMp4Workspace() {
       }
 
       setMessage(
-        `Successfully converted ${successCount} video(s) to MP4.`
+        t("movToMp4.batchConversionSuccess", {
+          count: successCount,
+        })
       );
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "Batch conversion failed."
+          : t("movToMp4.batchConversionFailed")
       );
     } finally {
       setIsGlobalProcessing(false);
@@ -446,7 +457,7 @@ export default function MovToMp4Workspace() {
     <main className={styles.page}>
       <section
         className={styles.workspace}
-        aria-label="MOV to MP4 workspace"
+        aria-label={t("movToMp4.workspaceLabel")}
       >
         {files.length === 0 && (
           <div className={styles.workspaceHeader}>
@@ -473,9 +484,9 @@ export default function MovToMp4Workspace() {
             emptyState={files.length === 0}
             accept=".mov,video/quicktime,video/mov"
             multiple
-            triggerLabel="Upload MOV videos"
-            instructionText="Drag and drop your MOV video files here"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            triggerLabel={t("movToMp4.uploadTrigger")}
+            instructionText={t("movToMp4.uploadInstruction")}
+            helperText={t("upload.privacy")}
             wrapperClassName="clean-upload-area"
             icon={
               <svg
@@ -561,7 +572,7 @@ export default function MovToMp4Workspace() {
             <div className={styles.fileColumn}>
               <div className={styles.filePanel}>
                 <div className={styles.sectionHeading}>
-                  <span>MOV Videos</span>
+                  <span>{t("movToMp4.sectionTitle")}</span>
                   <span className={styles.fileCount}>
                     {files.length}
                   </span>
@@ -598,9 +609,13 @@ export default function MovToMp4Workspace() {
                             <small>
                               {entry.sizeFormatted}
                               {entry.status === "converting" &&
-                                ` · Converting (${entry.progress}%)`}
-                              {entry.status === "done" && " · Done ✓"}
-                              {entry.status === "error" && " · Failed"}
+                                ` · ${t("movToMp4.convertingProgress", {
+                                  progress: entry.progress,
+                                })}`}
+                              {entry.status === "done" &&
+                                ` · ${t("movToMp4.done")} ✓`}
+                              {entry.status === "error" &&
+                                ` · ${t("movToMp4.failed")}`}
                             </small>
                           </span>
                         </button>
@@ -619,9 +634,9 @@ export default function MovToMp4Workspace() {
                                   )}.mp4`
                                 )
                               }
-                              title="Download MP4"
+                              title={t("movToMp4.downloadMp4")}
                             >
-                              Save
+                              {t("common.save")}
                             </button>
                           ) : (
                             <button
@@ -637,7 +652,7 @@ export default function MovToMp4Workspace() {
                             >
                               {entry.status === "converting"
                                 ? `${entry.progress}%`
-                                : "Convert"}
+                                : t("movToMp4.convert")}
                             </button>
                           )}
 
@@ -649,8 +664,10 @@ export default function MovToMp4Workspace() {
                               isGlobalProcessing ||
                               entry.status === "converting"
                             }
-                            aria-label={`Remove ${entry.file.name}`}
-                            title="Remove file"
+                            aria-label={t("movToMp4.removeFileAria", {
+                              filename: entry.file.name,
+                            })}
+                            title={t("movToMp4.removeFile")}
                           >
                             ×
                           </button>
@@ -668,10 +685,12 @@ export default function MovToMp4Workspace() {
                 onClick={() => void handleConvertAll()}
               >
                 {isGlobalProcessing
-                  ? "Converting videos to MP4..."
+                  ? t("movToMp4.convertingAll")
                   : files.length > 1
-                    ? `Convert all videos to MP4 (${files.length})`
-                    : "Convert to MP4"}
+                    ? t("movToMp4.convertAll", {
+                        count: files.length,
+                      })
+                    : t("movToMp4.convertToMp4")}
               </button>
             </div>
 
@@ -679,7 +698,7 @@ export default function MovToMp4Workspace() {
               {selectedVideo && (
                 <div className={styles.previewPanel}>
                   <div className={styles.sectionHeading}>
-                    <span>Video Preview</span>
+                    <span>{t("movToMp4.videoPreview")}</span>
                     <span className={styles.previewSize}>
                       {selectedVideo.sizeFormatted}
                     </span>
@@ -692,7 +711,7 @@ export default function MovToMp4Workspace() {
                       controls
                       playsInline
                       preload="metadata"
-                      aria-label="Selected video preview"
+                      aria-label={t("movToMp4.selectedVideoPreviewAria")}
                     />
                   </div>
 
@@ -704,14 +723,16 @@ export default function MovToMp4Workspace() {
                     </h4>
 
                     <p>
-                      Status:{" "}
+                      {t("movToMp4.statusLabel")}{" "}
                       {selectedVideo.status === "done"
-                        ? "Ready for download"
+                        ? t("movToMp4.readyForDownload")
                         : selectedVideo.status === "converting"
-                          ? `Converting (${selectedVideo.progress}%)`
+                          ? t("movToMp4.convertingProgress", {
+                              progress: selectedVideo.progress,
+                            })
                           : selectedVideo.status === "error"
-                            ? "Conversion failed"
-                            : "Waiting for conversion"}
+                            ? t("movToMp4.conversionFailed")
+                            : t("movToMp4.waitingForConversion")}
                     </p>
 
                     {selectedVideo.status === "error" &&
@@ -735,7 +756,7 @@ export default function MovToMp4Workspace() {
                             )
                           }
                         >
-                          Download MP4 file
+                          {t("movToMp4.downloadMp4File")}
                         </button>
                       )}
                   </div>

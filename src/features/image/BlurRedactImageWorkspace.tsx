@@ -16,6 +16,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import styles from "./BlurRedactImageWorkspace.module.css";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 
 const MAX_FILE_SIZE = 40 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 100_000_000;
@@ -78,11 +79,14 @@ function safeFilename(filename: string): string {
   );
 }
 
-function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
+function canvasToPng(
+  canvas: HTMLCanvasElement,
+  t: (key: string, values?: Record<string, string | number>) => string,
+): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob || blob.type !== "image/png") {
-        reject(new Error("The PNG image could not be created."));
+        reject(new Error(t("blurRedactImage.pngCreationError")));
         return;
       }
 
@@ -108,21 +112,25 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function getEffectLabel(effect: EffectType): string {
-  if (effect === "blur") return "Blur";
-  if (effect === "pixelate") return "Pixelate";
-  return "Redact";
+function getEffectLabel(
+  effect: EffectType,
+  t: (key: string) => string,
+): string {
+  if (effect === "blur") return t("blurRedactImage.blur");
+  if (effect === "pixelate") return t("blurRedactImage.pixelate");
+  return t("blurRedactImage.redact");
 }
 
 function drawRegions(
   canvas: HTMLCanvasElement,
   bitmap: ImageBitmap,
   regions: Region[],
+  t: (key: string) => string,
 ): void {
   const context = canvas.getContext("2d");
 
   if (!context) {
-    throw new Error("Your browser could not prepare the image preview.");
+    throw new Error(t("blurRedactImage.previewPrepareError"));
   }
 
   canvas.width = bitmap.width;
@@ -159,7 +167,7 @@ function drawRegions(
       const patchContext = patch.getContext("2d");
 
       if (!patchContext) {
-        throw new Error("The blur preview could not be created.");
+        throw new Error(t("blurRedactImage.blurPreviewError"));
       }
 
       patchContext.drawImage(
@@ -198,7 +206,7 @@ function drawRegions(
     const pixelContext = pixelCanvas.getContext("2d");
 
     if (!pixelContext) {
-      throw new Error("The pixelation preview could not be created.");
+      throw new Error(t("blurRedactImage.pixelatePreviewError"));
     }
 
     pixelContext.imageSmoothingEnabled = true;
@@ -235,6 +243,7 @@ function drawRegions(
 }
 
 export default function BlurRedactImageWorkspace() {
+  const { t } = useLocalization();
   const {
     header,
     setHasFiles,
@@ -307,15 +316,15 @@ export default function BlurRedactImageWorkspace() {
     if (!canvas || !selectedImage) return;
 
     try {
-      drawRegions(canvas, selectedImage.bitmap, selectedImage.regions);
+      drawRegions(canvas, selectedImage.bitmap, selectedImage.regions, t);
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The image preview could not be updated.",
+          : t("blurRedactImage.previewUpdateError"),
       );
     }
-  }, [selectedImage]);
+  }, [selectedImage, t]);
 
   async function addFiles(selected: File[]) {
     if (busy || selected.length === 0) return;
@@ -393,14 +402,19 @@ export default function BlurRedactImageWorkspace() {
       }
 
       if (added.length === 0 && rejected > 0) {
-        setError("No supported images could be loaded.");
+        setError(t("blurRedactImage.noSupportedImages"));
       } else if (rejected > 0) {
         setMessage(
-          `${added.length} image(s) added. ${rejected} file(s) were skipped.`,
+          t("blurRedactImage.imagesAddedSkipped", {
+            count: added.length,
+            rejected,
+          }),
         );
       } else if (added.length > 0) {
         setMessage(
-          `${added.length} image(s) added successfully. Select an effect and drag over areas to edit.`,
+          t("blurRedactImage.imagesAddedSuccess", {
+            count: added.length,
+          }),
         );
       }
     } finally {
@@ -550,7 +564,7 @@ export default function BlurRedactImageWorkspace() {
     setDraft(null);
 
     if (width < MIN_REGION_SIZE || height < MIN_REGION_SIZE) {
-      setMessage("The selected area was too small. Drag to select a larger area.");
+      setMessage(t("blurRedactImage.areaTooSmall"));
       return;
     }
 
@@ -574,7 +588,11 @@ export default function BlurRedactImageWorkspace() {
     );
 
     setSelectedRegionId(newRegion.id);
-    setMessage(`${getEffectLabel(effect)} area added.`);
+    setMessage(
+      t("blurRedactImage.areaAdded", {
+        effect: getEffectLabel(effect, t),
+      }),
+    );
   }
 
   function handlePointerCancel(event: PointerEvent<HTMLCanvasElement>) {
@@ -610,7 +628,11 @@ export default function BlurRedactImageWorkspace() {
 
     if (selectedRegion) {
       updateSelectedRegion({ effect: nextEffect });
-      setMessage(`Selected area changed to ${getEffectLabel(nextEffect)}.`);
+      setMessage(
+        t("blurRedactImage.effectChanged", {
+          effect: getEffectLabel(nextEffect, t),
+        }),
+      );
     }
   }
 
@@ -641,7 +663,11 @@ export default function BlurRedactImageWorkspace() {
     setEffect(region.effect);
     setBlurStrength(region.blurStrength);
     setPixelSize(region.pixelSize);
-    setMessage(`Area ${selectedImage?.regions.indexOf(region)! + 1} selected.`);
+    setMessage(
+      t("blurRedactImage.areaSelected", {
+        count: (selectedImage?.regions.indexOf(region) ?? -1) + 1,
+      }),
+    );
   }
 
   function deleteSelectedRegion() {
@@ -661,7 +687,7 @@ export default function BlurRedactImageWorkspace() {
     );
 
     setSelectedRegionId(null);
-    setMessage("Selected area removed.");
+    setMessage(t("blurRedactImage.areaRemoved"));
     setError("");
   }
 
@@ -682,7 +708,7 @@ export default function BlurRedactImageWorkspace() {
       setSelectedRegionId(null);
     }
 
-    setMessage("Last area removed.");
+    setMessage(t("blurRedactImage.lastAreaRemoved"));
     setError("");
   }
 
@@ -697,7 +723,7 @@ export default function BlurRedactImageWorkspace() {
 
     setSelectedRegionId(null);
     setDraft(null);
-    setMessage("All edited areas cleared.");
+    setMessage(t("blurRedactImage.allAreasCleared"));
     setError("");
   }
 
@@ -705,8 +731,8 @@ export default function BlurRedactImageWorkspace() {
     const tempCanvas = document.createElement("canvas");
 
     try {
-      drawRegions(tempCanvas, entry.bitmap, entry.regions);
-      return await canvasToPng(tempCanvas);
+      drawRegions(tempCanvas, entry.bitmap, entry.regions, t);
+      return await canvasToPng(tempCanvas, t);
     } finally {
       tempCanvas.width = 0;
       tempCanvas.height = 0;
@@ -756,607 +782,646 @@ export default function BlurRedactImageWorkspace() {
         downloadBlob(archive, "edited-images.zip");
       }
 
-      setMessage("Edited images successfully exported and downloaded.");
+      setMessage(t("blurRedactImage.downloadSuccess"));
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The edited images could not be exported.",
+          : t("blurRedactImage.exportError"),
       );
     } finally {
       setExporting(false);
     }
   }
 
+
   return (
-    <main className={styles.page}>
-      <section
-        className={`${styles.workspace} tool-workspace blur-redact-image-workspace`}
-        aria-label="Blur and redact image workspace"
+  <main className={styles.page}>
+    <section
+      className={`${styles.workspace} tool-workspace blur-redact-image-workspace`}
+      aria-label={t("blurRedactImage.workspace")}
+    >
+      <div
+        className={
+          files.length === 0 ? styles.emptyState : styles.filePickerHost
+        }
       >
-        <div
-          className={
-            files.length === 0 ? styles.emptyState : styles.filePickerHost
+        {files.length === 0 && (
+          <div className="tool-page-header">{header}</div>
+        )}
+
+        <GlobalToolUploadArea
+          inputRef={inputRef}
+          onChange={handleInputChange}
+          onFilesDrop={(selectedFiles) =>
+            void addFiles(Array.from(selectedFiles))
           }
-        >
-          {files.length === 0 && (
-            <div className="tool-page-header">{header}</div>
-          )}
+          disabled={busy}
+          showTrigger={files.length === 0}
+          showHelper={files.length === 0}
+          emptyState={files.length === 0}
+          accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp,.heic,.heif"
+          multiple
+          instructionText={t("blurRedactImage.uploadInstruction")}
+          triggerLabel={
+            loading
+              ? t("blurRedactImage.loading")
+              : t("blurRedactImage.uploadButton")
+          }
+          helperText={t("upload.privacy")}
+          wrapperClassName="clean-upload-area"
+          icon={
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 64 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                x="6"
+                y="11"
+                width="52"
+                height="42"
+                rx="5"
+                stroke="#FF713D"
+                strokeWidth="2.2"
+              />
+              <circle cx="19" cy="23" r="4" fill="#8CC4FF" />
+              <path
+                d="M9 45L22 31L30 39L40 27L55 43V48H9V45Z"
+                fill="#1768C4"
+                stroke="#8CC4FF"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <circle
+                cx="19"
+                cy="23"
+                r="7"
+                stroke="#8CC4FF"
+                strokeWidth="1.4"
+                strokeDasharray="2 2"
+              />
+              <rect
+                x="29"
+                y="31"
+                width="23"
+                height="9"
+                rx="2"
+                fill="#FF5722"
+                stroke="#FF9A73"
+                strokeWidth="1.3"
+              />
+              <path
+                d="M33 35.5H48"
+                stroke="#FFFFFF"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+              <path
+                d="M13 8H18M46 8H51M13 56H18M46 56H51"
+                stroke="#8CC4FF"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          }
+        />
+      </div>
 
-          <GlobalToolUploadArea
-            inputRef={inputRef}
-            onChange={handleInputChange}
-            onFilesDrop={(selectedFiles) =>
-              void addFiles(Array.from(selectedFiles))
-            }
-            disabled={busy}
-            showTrigger={files.length === 0}
-            showHelper={files.length === 0}
-            emptyState={files.length === 0}
-            accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp,.heic,.heif"
-            multiple
-            instructionText="Drag and drop your image files here"
-            triggerLabel={loading ? "Loading images..." : "Upload image files"}
-            helperText="Your files are processed locally in your browser and are not uploaded."
-            wrapperClassName="clean-upload-area"
-            icon={
-              <svg
-                width="48"
-                height="48"
-                viewBox="0 0 64 64"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect
-                  x="6"
-                  y="11"
-                  width="52"
-                  height="42"
-                  rx="5"
-                  stroke="#FF713D"
-                  strokeWidth="2.2"
-                />
-                <circle cx="19" cy="23" r="4" fill="#8CC4FF" />
-                <path
-                  d="M9 45L22 31L30 39L40 27L55 43V48H9V45Z"
-                  fill="#1768C4"
-                  stroke="#8CC4FF"
-                  strokeWidth="1.3"
-                  strokeLinejoin="round"
-                />
-                <circle
-                  cx="19"
-                  cy="23"
-                  r="7"
-                  stroke="#8CC4FF"
-                  strokeWidth="1.4"
-                  strokeDasharray="2 2"
-                />
-                <rect
-                  x="29"
-                  y="31"
-                  width="23"
-                  height="9"
-                  rx="2"
-                  fill="#FF5722"
-                  stroke="#FF9A73"
-                  strokeWidth="1.3"
-                />
-                <path
-                  d="M33 35.5H48"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M13 8H18M46 8H51M13 56H18M46 56H51"
-                  stroke="#8CC4FF"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            }
-          />
-        </div>
-
-        {files.length > 0 && selectedImage && (
-          <div className={styles.editor}>
-            <div className={styles.editorHeader}>
-              <div>
-                <h2 className={styles.editorTitle}>Image editor</h2>
-                <p className={styles.editorSubtitle}>
-                  Choose an effect, then drag over the image. You can select
-                  and edit any area again later.
-                </p>
-              </div>
-
-              <div className={styles.imageCount}>
-                {files.length} {files.length === 1 ? "image" : "images"}
-              </div>
+      {files.length > 0 && selectedImage && (
+        <div className={styles.editor}>
+          <div className={styles.editorHeader}>
+            <div>
+              <h2 className={styles.editorTitle}>
+                {t("blurRedactImage.editorTitle")}
+              </h2>
+              <p className={styles.editorSubtitle}>
+                {t("blurRedactImage.subtitle")}
+              </p>
             </div>
 
-            <div className={styles.editorLayout}>
-              <aside className={styles.sidebar}>
-                <section className={styles.panel}>
-                  <div className={styles.panelHeading}>
-                    <h3>Images</h3>
-                    <span>{files.length}</span>
-                  </div>
+            <div className={styles.imageCount}>
+              {files.length}{" "}
+              {t(
+                files.length === 1
+                  ? "blurRedactImage.image"
+                  : "blurRedactImage.images",
+              )}
+            </div>
+          </div>
 
-                  <div className={styles.fileList}>
-                    {files.map((entry) => (
+          <div className={styles.editorLayout}>
+            <aside className={styles.sidebar}>
+              <section className={styles.panel}>
+                <div className={styles.panelHeading}>
+                  <h3>{t("blurRedactImage.imagesHeading")}</h3>
+                  <span>{files.length}</span>
+                </div>
+
+                <div className={styles.fileList}>
+                  {files.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className={`${styles.fileRow} ${
+                        selectedImage.id === entry.id
+                          ? styles.fileRowActive
+                          : ""
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        className={styles.fileSelect}
+                        onClick={() => selectImage(entry.id)}
+                        disabled={busy}
+                        aria-pressed={selectedImage.id === entry.id}
+                      >
+                        <img src={entry.previewUrl} alt="" />
+
+                        <span className={styles.fileDetails}>
+                          <strong title={entry.file.name}>
+                            <UploadedFileName
+                              value={entry.file.name}
+                              focusable={false}
+                            />
+                          </strong>
+
+                          <small>
+                            {entry.width.toLocaleString()} ×{" "}
+                            {entry.height.toLocaleString()} px
+                          </small>
+
+                          <small>
+                            {entry.regions.length}{" "}
+                            {t(
+                              entry.regions.length === 1
+                                ? "blurRedactImage.area"
+                                : "blurRedactImage.areas",
+                            )}{" "}
+                            {t("blurRedactImage.edited")}
+                          </small>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={styles.removeFile}
+                        onClick={() => removeFile(entry.id)}
+                        disabled={busy}
+                        aria-label={`${t("blurRedactImage.removeImage")} ${entry.file.name}`}
+                        title={t("blurRedactImage.removeImage")}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className={styles.panel}>
+                <div className={styles.panelHeading}>
+                  <h3>{t("blurRedactImage.chooseEffect")}</h3>
+                </div>
+
+                <div className={styles.effectList}>
+                  {(
+                    [
+                      {
+                        value: "blur",
+                        title: t("blurRedactImage.blur"),
+                        description: t("blurRedactImage.blurDescription"),
+                        symbol: "◌",
+                      },
+                      {
+                        value: "pixelate",
+                        title: t("blurRedactImage.pixelate"),
+                        description: t("blurRedactImage.pixelateDescription"),
+                        symbol: "▦",
+                      },
+                      {
+                        value: "redact",
+                        title: t("blurRedactImage.redact"),
+                        description: t("blurRedactImage.redactDescription"),
+                        symbol: "■",
+                      },
+                    ] as const
+                  ).map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={`${styles.effectButton} ${
+                        effect === option.value ? styles.effectActive : ""
+                      }`}
+                      onClick={() => chooseEffect(option.value)}
+                      disabled={busy}
+                      aria-pressed={effect === option.value}
+                    >
+                      <span className={styles.effectIcon}>
+                        {option.symbol}
+                      </span>
+
+                      <span className={styles.effectText}>
+                        <strong>{option.title}</strong>
+                        <small>{option.description}</small>
+                      </span>
+
+                      <span className={styles.effectCheck}>
+                        {effect === option.value ? "✓" : ""}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                {effect === "blur" && (
+                  <div className={styles.settingControl}>
+                    <div className={styles.settingLabel}>
+                      <label htmlFor="blur-strength">
+                        {t("blurRedactImage.intensity")}
+                      </label>
+                      <strong>{blurStrength}px</strong>
+                    </div>
+
+                    <input
+                      id="blur-strength"
+                      type="range"
+                      min="1"
+                      max="40"
+                      step="1"
+                      value={blurStrength}
+                      onChange={(event) =>
+                        changeBlurStrength(Number(event.target.value))
+                      }
+                      disabled={busy}
+                    />
+
+                    <div className={styles.rangeLabels}>
+                      <span>{t("blurRedactImage.light")}</span>
+                      <span>{t("blurRedactImage.strong")}</span>
+                    </div>
+                  </div>
+                )}
+
+                {effect === "pixelate" && (
+                  <div className={styles.settingControl}>
+                    <div className={styles.settingLabel}>
+                      <label htmlFor="pixel-size">
+                        {t("blurRedactImage.pixelSize")}
+                      </label>
+                      <strong>{pixelSize}px</strong>
+                    </div>
+
+                    <input
+                      id="pixel-size"
+                      type="range"
+                      min="2"
+                      max="40"
+                      step="1"
+                      value={pixelSize}
+                      onChange={(event) =>
+                        changePixelSize(Number(event.target.value))
+                      }
+                      disabled={busy}
+                    />
+
+                    <div className={styles.rangeLabels}>
+                      <span>{t("blurRedactImage.fine")}</span>
+                      <span>{t("blurRedactImage.coarse")}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className={styles.tip}>
+                  <strong>{t("blurRedactImage.howToUse")}</strong>
+                  <p>{t("blurRedactImage.instructions")}</p>
+                </div>
+
+                <div className={styles.warning}>
+                  <strong>{t("blurRedactImage.privacyTip")}</strong>
+                  <p>{t("blurRedactImage.privacyWarning")}</p>
+                </div>
+              </section>
+
+              <section className={styles.panel}>
+                <div className={styles.panelHeading}>
+                  <h3>{t("blurRedactImage.editedAreas")}</h3>
+                  <span>{selectedImage.regions.length}</span>
+                </div>
+
+                {selectedImage.regions.length === 0 ? (
+                  <p className={styles.noRegions}>
+                    {t("blurRedactImage.noAreas")}
+                  </p>
+                ) : (
+                  <div className={styles.regionList}>
+                    {selectedImage.regions.map((region, index) => (
                       <div
-                        key={entry.id}
-                        className={`${styles.fileRow} ${
-                          selectedImage.id === entry.id
-                            ? styles.fileRowActive
+                        key={region.id}
+                        className={`${styles.regionRow} ${
+                          selectedRegionId === region.id
+                            ? styles.regionRowActive
                             : ""
                         }`}
                       >
                         <button
                           type="button"
-                          className={styles.fileSelect}
-                          onClick={() => selectImage(entry.id)}
+                          className={styles.regionSelect}
+                          onClick={() => selectRegion(region)}
                           disabled={busy}
-                          aria-pressed={selectedImage.id === entry.id}
+                          aria-pressed={selectedRegionId === region.id}
                         >
-                          <img src={entry.previewUrl} alt="" />
+                          <span className={styles.regionNumber}>
+                            {index + 1}
+                          </span>
 
-                          <span className={styles.fileDetails}>
-                            <strong title={entry.file.name}>
-                              <UploadedFileName
-                                value={entry.file.name}
-                                focusable={false}
-                              />
+                          <span className={styles.regionDetails}>
+                            <strong>
+                              {t(
+                                region.effect === "blur"
+                                  ? "blurRedactImage.blur"
+                                  : region.effect === "pixelate"
+                                    ? "blurRedactImage.pixelate"
+                                    : "blurRedactImage.redact",
+                              )}
                             </strong>
-
                             <small>
-                              {entry.width.toLocaleString()} ×{" "}
-                              {entry.height.toLocaleString()} px
-                            </small>
-
-                            <small>
-                              {entry.regions.length}{" "}
-                              {entry.regions.length === 1 ? "area" : "areas"}{" "}
-                              edited
+                              {Math.round(region.width)} ×{" "}
+                              {Math.round(region.height)} px
                             </small>
                           </span>
                         </button>
 
                         <button
                           type="button"
-                          className={styles.removeFile}
-                          onClick={() => removeFile(entry.id)}
+                          className={styles.regionDelete}
+                          onClick={() => {
+                            setSelectedRegionId(region.id);
+                            setFiles((current) =>
+                              current.map((file) =>
+                                file.id === selectedImage.id
+                                  ? {
+                                      ...file,
+                                      regions: file.regions.filter(
+                                        (item) => item.id !== region.id,
+                                      ),
+                                    }
+                                  : file,
+                              ),
+                            );
+                            setSelectedRegionId(null);
+                            setMessage(t("blurRedactImage.areaRemoved"));
+                          }}
                           disabled={busy}
-                          aria-label={`Remove ${entry.file.name}`}
-                          title="Remove image"
+                          aria-label={`${t("blurRedactImage.deleteArea")} ${index + 1}`}
+                          title={t("blurRedactImage.deleteArea")}
                         >
                           ×
                         </button>
                       </div>
                     ))}
                   </div>
-                </section>
+                )}
 
-                <section className={styles.panel}>
-                  <div className={styles.panelHeading}>
-                    <h3>Choose an effect</h3>
+                {selectedRegion && (
+                  <div className={styles.selectedRegionInfo}>
+                    <span>
+                      {t("blurRedactImage.editingArea")}{" "}
+                      {selectedImage.regions.findIndex(
+                        (region) => region.id === selectedRegion.id,
+                      ) + 1}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={deleteSelectedRegion}
+                      disabled={busy}
+                    >
+                      {t("blurRedactImage.deleteSelected")}
+                    </button>
                   </div>
+                )}
+              </section>
+            </aside>
 
-                  <div className={styles.effectList}>
-                    {(
-                      [
-                        {
-                          value: "blur",
-                          title: "Blur",
-                          description: "Soften and obscure details",
-                          symbol: "◌",
-                        },
-                        {
-                          value: "pixelate",
-                          title: "Pixelate",
-                          description: "Convert details into pixels",
-                          symbol: "▦",
-                        },
-                        {
-                          value: "redact",
-                          title: "Redact",
-                          description: "Cover information with black",
-                          symbol: "■",
-                        },
-                      ] as const
-                    ).map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className={`${styles.effectButton} ${
-                          effect === option.value ? styles.effectActive : ""
-                        }`}
-                        onClick={() => chooseEffect(option.value)}
-                        disabled={busy}
-                        aria-pressed={effect === option.value}
-                      >
-                        <span className={styles.effectIcon}>
-                          {option.symbol}
-                        </span>
-
-                        <span className={styles.effectText}>
-                          <strong>{option.title}</strong>
-                          <small>{option.description}</small>
-                        </span>
-
-                        <span className={styles.effectCheck}>
-                          {effect === option.value ? "✓" : ""}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {effect === "blur" && (
-                    <div className={styles.settingControl}>
-                      <div className={styles.settingLabel}>
-                        <label htmlFor="blur-strength">
-                          Blur intensity
-                        </label>
-                        <strong>{blurStrength}px</strong>
-                      </div>
-
-                      <input
-                        id="blur-strength"
-                        type="range"
-                        min="1"
-                        max="40"
-                        step="1"
-                        value={blurStrength}
-                        onChange={(event) =>
-                          changeBlurStrength(Number(event.target.value))
-                        }
-                        disabled={busy}
-                      />
-
-                      <div className={styles.rangeLabels}>
-                        <span>Light</span>
-                        <span>Strong</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {effect === "pixelate" && (
-                    <div className={styles.settingControl}>
-                      <div className={styles.settingLabel}>
-                        <label htmlFor="pixel-size">Pixel size</label>
-                        <strong>{pixelSize}px</strong>
-                      </div>
-
-                      <input
-                        id="pixel-size"
-                        type="range"
-                        min="2"
-                        max="40"
-                        step="1"
-                        value={pixelSize}
-                        onChange={(event) =>
-                          changePixelSize(Number(event.target.value))
-                        }
-                        disabled={busy}
-                      />
-
-                      <div className={styles.rangeLabels}>
-                        <span>Fine</span>
-                        <span>Coarse</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className={styles.tip}>
-                    <strong>How to use</strong>
-                    <p>
-                      Choose an effect and drag across the image. To edit an
-                      existing area, click its numbered rectangle or select it
-                      from the area list below.
+            <div className={styles.mainEditor}>
+              <section className={styles.previewPanel}>
+                <div className={styles.previewHeader}>
+                  <div>
+                    <h3>{t("blurRedactImage.previewEditor")}</h3>
+                    <p title={selectedImage.file.name}>
+                      {selectedImage.file.name}
                     </p>
                   </div>
 
-                  <div className={styles.warning}>
-                    <strong>Privacy tip</strong>
-                    <p>
-                      For sensitive information, use Redact. Blur and Pixelate
-                      may not permanently conceal details.
-                    </p>
-                  </div>
-                </section>
+                  <span>
+                    {selectedImage.width.toLocaleString()} ×{" "}
+                    {selectedImage.height.toLocaleString()} px
+                  </span>
+                </div>
 
-                <section className={styles.panel}>
-                  <div className={styles.panelHeading}>
-                    <h3>Edited areas</h3>
-                    <span>{selectedImage.regions.length}</span>
-                  </div>
-
-                  {selectedImage.regions.length === 0 ? (
-                    <p className={styles.noRegions}>
-                      No areas added yet. Drag over the image to create one.
-                    </p>
-                  ) : (
-                    <div className={styles.regionList}>
-                      {selectedImage.regions.map((region, index) => (
-                        <div
-                          key={region.id}
-                          className={`${styles.regionRow} ${
-                            selectedRegionId === region.id
-                              ? styles.regionRowActive
-                              : ""
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            className={styles.regionSelect}
-                            onClick={() => selectRegion(region)}
-                            disabled={busy}
-                            aria-pressed={selectedRegionId === region.id}
-                          >
-                            <span className={styles.regionNumber}>
-                              {index + 1}
-                            </span>
-
-                            <span className={styles.regionDetails}>
-                              <strong>{getEffectLabel(region.effect)}</strong>
-                              <small>
-                                {Math.round(region.width)} ×{" "}
-                                {Math.round(region.height)} px
-                              </small>
-                            </span>
-                          </button>
-
-                          <button
-                            type="button"
-                            className={styles.regionDelete}
-                            onClick={() => {
-                              setSelectedRegionId(region.id);
-                              setFiles((current) =>
-                                current.map((file) =>
-                                  file.id === selectedImage.id
-                                    ? {
-                                        ...file,
-                                        regions: file.regions.filter(
-                                          (item) => item.id !== region.id,
-                                        ),
-                                      }
-                                    : file,
-                                ),
-                              );
-                              setSelectedRegionId(null);
-                              setMessage("Area removed.");
-                            }}
-                            disabled={busy}
-                            aria-label={`Delete area ${index + 1}`}
-                            title="Delete area"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {selectedRegion && (
-                    <div className={styles.selectedRegionInfo}>
-                      <span>
-                        Editing area{" "}
-                        {selectedImage.regions.findIndex(
-                          (region) => region.id === selectedRegion.id,
-                        ) + 1}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={deleteSelectedRegion}
-                        disabled={busy}
-                      >
-                        Delete selected area
-                      </button>
-                    </div>
-                  )}
-                </section>
-              </aside>
-
-              <div className={styles.mainEditor}>
-                <section className={styles.previewPanel}>
-                  <div className={styles.previewHeader}>
-                    <div>
-                      <h3>Preview &amp; Editor</h3>
-                      <p title={selectedImage.file.name}>
-                        {selectedImage.file.name}
-                      </p>
-                    </div>
-
-                    <span>
-                      {selectedImage.width.toLocaleString()} ×{" "}
-                      {selectedImage.height.toLocaleString()} px
-                    </span>
-                  </div>
-
-                  <div className={styles.zoomToolbar}>
-                    <span>Zoom</span>
-
-                    <button
-                      type="button"
-                      onClick={() => setZoom((value) => clamp(value - 10, 50, 200))}
-                      disabled={zoom <= 50}
-                      aria-label="Zoom out"
-                      title="Zoom out"
-                    >
-                      −
-                    </button>
-
-                    <strong>{zoom}%</strong>
-
-                    <button
-                      type="button"
-                      onClick={() => setZoom((value) => clamp(value + 10, 50, 200))}
-                      disabled={zoom >= 200}
-                      aria-label="Zoom in"
-                      title="Zoom in"
-                    >
-                      +
-                    </button>
-
-                    <button
-                      type="button"
-                      className={styles.fitButton}
-                      onClick={() => setZoom(100)}
-                    >
-                      Fit
-                    </button>
-                  </div>
-
-                  <div className={styles.canvasStage}>
-                    <div
-                      className={styles.canvasWrap}
-                      style={{ width: `${zoom}%` }}
-                    >
-                      <canvas
-                        ref={canvasRef}
-                        className="blur-redact-image-canvas"
-                        onPointerDown={handlePointerDown}
-                        onPointerMove={handlePointerMove}
-                        onPointerUp={handlePointerUp}
-                        onPointerCancel={handlePointerCancel}
-                        onLostPointerCapture={handlePointerCancel}
-                        aria-label="Image editing area. Drag to select a rectangle."
-                      />
-
-                      {(selectedImage.regions.length > 0 || draft) && (
-                        <svg
-                          className={styles.canvasOverlay}
-                          viewBox={`0 0 ${selectedImage.width} ${selectedImage.height}`}
-                          preserveAspectRatio="none"
-                        >
-                          {selectedImage.regions.map((region, index) => (
-                            <g key={region.id}>
-                              <rect
-                                x={region.x}
-                                y={region.y}
-                                width={region.width}
-                                height={region.height}
-                                className={`blur-redact-image-region blur-redact-image-region-${region.effect} ${
-                                  selectedRegionId === region.id
-                                    ? styles.regionOverlayActive
-                                    : ""
-                                }`}
-                                onPointerDown={(event) => {
-                                  event.stopPropagation();
-                                  event.preventDefault();
-                                  selectRegion(region);
-                                }}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  selectRegion(region);
-                                }}
-                              />
-
-                              <text
-                                x={region.x + 5}
-                                y={region.y + 18}
-                                className={styles.regionOverlayNumber}
-                                pointerEvents="none"
-                              >
-                                {index + 1}
-                              </text>
-                            </g>
-                          ))}
-
-                          {draft && (
-                            <rect
-                              x={draft.x}
-                              y={draft.y}
-                              width={draft.width}
-                              height={draft.height}
-                              className="blur-redact-image-selection"
-                              pointerEvents="none"
-                            />
-                          )}
-                        </svg>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className={styles.previewFooter}>
-                    <span>
-                      Active effect: <strong>{getEffectLabel(effect)}</strong>
-                    </span>
-
-                    <span>
-                      {selectedImage.regions.length} edited{" "}
-                      {selectedImage.regions.length === 1 ? "area" : "areas"}
-                    </span>
-                  </div>
-                </section>
-
-                <section className={styles.actionsPanel}>
-                  <div className={styles.editActions}>
-                    <button
-                      type="button"
-                      className="blur-redact-image-secondary-button"
-                      onClick={undoLast}
-                      disabled={!selectedImage.regions.length || busy}
-                    >
-                      Undo last
-                    </button>
-
-                    <button
-                      type="button"
-                      className="blur-redact-image-secondary-button"
-                      onClick={clearAll}
-                      disabled={!selectedImage.regions.length || busy}
-                    >
-                      Clear all
-                    </button>
-                  </div>
+                <div className={styles.zoomToolbar}>
+                  <span>{t("blurRedactImage.zoom")}</span>
 
                   <button
                     type="button"
-                    className="watermark-image-export-button"
-                    onClick={() => void handleDownload()}
-                    disabled={
-                      files.every((file) => file.regions.length === 0) || busy
+                    onClick={() =>
+                      setZoom((value) => clamp(value - 10, 50, 200))
                     }
+                    disabled={zoom <= 50}
+                    aria-label={t("blurRedactImage.zoomOut")}
+                    title={t("blurRedactImage.zoomOut")}
                   >
-                    {exporting
-                      ? "Preparing download..."
-                      : files.filter((file) => file.regions.length > 0).length > 1
-                        ? `Download edited images (${
-                            files.filter((file) => file.regions.length > 0).length
-                          })`
-                        : "Download PNG"}
+                    −
                   </button>
-                </section>
-              </div>
+
+                  <strong>{zoom}%</strong>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setZoom((value) => clamp(value + 10, 50, 200))
+                    }
+                    disabled={zoom >= 200}
+                    aria-label={t("blurRedactImage.zoomIn")}
+                    title={t("blurRedactImage.zoomIn")}
+                  >
+                    +
+                  </button>
+
+                  <button
+                    type="button"
+                    className={styles.fitButton}
+                    onClick={() => setZoom(100)}
+                  >
+                    {t("blurRedactImage.fit")}
+                  </button>
+                </div>
+
+                <div className={styles.canvasStage}>
+                  <div
+                    className={styles.canvasWrap}
+                    style={{ width: `${zoom}%` }}
+                  >
+                    <canvas
+                      ref={canvasRef}
+                      className="blur-redact-image-canvas"
+                      onPointerDown={handlePointerDown}
+                      onPointerMove={handlePointerMove}
+                      onPointerUp={handlePointerUp}
+                      onPointerCancel={handlePointerCancel}
+                      onLostPointerCapture={handlePointerCancel}
+                      aria-label={t("blurRedactImage.canvasLabel")}
+                    />
+
+                    {(selectedImage.regions.length > 0 || draft) && (
+                      <svg
+                        className={styles.canvasOverlay}
+                        viewBox={`0 0 ${selectedImage.width} ${selectedImage.height}`}
+                        preserveAspectRatio="none"
+                      >
+                        {selectedImage.regions.map((region, index) => (
+                          <g key={region.id}>
+                            <rect
+                              x={region.x}
+                              y={region.y}
+                              width={region.width}
+                              height={region.height}
+                              className={`blur-redact-image-region blur-redact-image-region-${region.effect} ${
+                                selectedRegionId === region.id
+                                  ? styles.regionOverlayActive
+                                  : ""
+                              }`}
+                              onPointerDown={(event) => {
+                                event.stopPropagation();
+                                event.preventDefault();
+                                selectRegion(region);
+                              }}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                selectRegion(region);
+                              }}
+                            />
+
+                            <text
+                              x={region.x + 5}
+                              y={region.y + 18}
+                              className={styles.regionOverlayNumber}
+                              pointerEvents="none"
+                            >
+                              {index + 1}
+                            </text>
+                          </g>
+                        ))}
+
+                        {draft && (
+                          <rect
+                            x={draft.x}
+                            y={draft.y}
+                            width={draft.width}
+                            height={draft.height}
+                            className="blur-redact-image-selection"
+                            pointerEvents="none"
+                          />
+                        )}
+                      </svg>
+                    )}
+                  </div>
+                </div>
+
+                <div className={styles.previewFooter}>
+                  <span>
+                    {t("blurRedactImage.activeEffect")}{" "}
+                    <strong>
+                      {t(
+                        effect === "blur"
+                          ? "blurRedactImage.blur"
+                          : effect === "pixelate"
+                            ? "blurRedactImage.pixelate"
+                            : "blurRedactImage.redact",
+                      )}
+                    </strong>
+                  </span>
+
+                  <span>
+                    {selectedImage.regions.length}{" "}
+                    {t("blurRedactImage.edited")}{" "}
+                    {t(
+                      selectedImage.regions.length === 1
+                        ? "blurRedactImage.area"
+                        : "blurRedactImage.areas",
+                    )}
+                  </span>
+                </div>
+              </section>
+
+              <section className={styles.actionsPanel}>
+                <div className={styles.editActions}>
+                  <button
+                    type="button"
+                    className="blur-redact-image-secondary-button"
+                    onClick={undoLast}
+                    disabled={!selectedImage.regions.length || busy}
+                  >
+                    {t("blurRedactImage.undo")}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="blur-redact-image-secondary-button"
+                    onClick={clearAll}
+                    disabled={!selectedImage.regions.length || busy}
+                  >
+                    {t("blurRedactImage.clearAll")}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="watermark-image-export-button"
+                  onClick={() => void handleDownload()}
+                  disabled={
+                    files.every((file) => file.regions.length === 0) || busy
+                  }
+                >
+                  {exporting
+                    ? t("blurRedactImage.preparingDownload")
+                    : files.filter((file) => file.regions.length > 0).length >
+                        1
+                      ? t("blurRedactImage.downloadImages", {
+                          count: files.filter(
+                            (file) => file.regions.length > 0,
+                          ).length,
+                        })
+                      : t("blurRedactImage.downloadPng")}
+                </button>
+              </section>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {error && (
-          <p
-            className="blur-redact-image-error"
-            role="alert"
-            style={{ marginTop: "1rem" }}
-          >
-            {error}
-          </p>
-        )}
+      {error && (
+        <p
+          className="blur-redact-image-error"
+          role="alert"
+          style={{ marginTop: "1rem" }}
+        >
+          {error}
+        </p>
+      )}
 
-        {message && (
-          <p
-            className="blur-redact-image-status"
-            role="status"
-            style={{ marginTop: "1rem" }}
-          >
-            {message}
-          </p>
-        )}
-      </section>
+      {message && (
+        <p
+          className="blur-redact-image-status"
+          role="status"
+          style={{ marginTop: "1rem" }}
+        >
+          {message}
+        </p>
+      )}
+    </section>
 
-      <RelatedToolsSection items={relatedTools} />
-    </main>
-  );
+    <RelatedToolsSection items={relatedTools} />
+  </main>
+);
 }

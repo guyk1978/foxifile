@@ -10,6 +10,7 @@ import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 
 const MAX_OUTPUT_PIXELS = 100_000_000;
 const MAX_CANVAS_DIMENSION = 32_767;
@@ -276,6 +277,7 @@ function drawWatermarkedImage(
 }
 
 export default function WatermarkImageWorkspace() {
+  const { t } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const initialInputRef = useRef<HTMLInputElement>(null);
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
@@ -301,7 +303,7 @@ export default function WatermarkImageWorkspace() {
 
   const [type, setType] = useState<WatermarkType>("text");
   const [mode, setMode] = useState<WatermarkMode>("single");
-  const [text, setText] = useState("Your watermark");
+  const [text, setText] = useState(t("watermarkImage.defaultText"));
   const [color, setColor] = useState("#ffffff");
   const [font, setFont] = useState("Arial, sans-serif");
   const [size, setSize] = useState(10);
@@ -440,7 +442,7 @@ export default function WatermarkImageWorkspace() {
             bitmap.width > MAX_CANVAS_DIMENSION ||
             bitmap.height > MAX_CANVAS_DIMENSION
           ) {
-            throw new Error("Image exceeds safe processing dimensions.");
+            throw new Error("watermarkImage.imageExceedsSafeProcessingDimensions");
           }
 
           const previewUrl = URL.createObjectURL(sourceBlob);
@@ -467,11 +469,16 @@ export default function WatermarkImageWorkspace() {
       }
 
       if (added.length === 0 && rejected > 0) {
-        setError("No supported images could be opened.");
+        setError(t("watermarkImage.noSupportedImages"));
       } else if (rejected > 0) {
-        setMessage(`${added.length} image(s) added. ${rejected} file(s) failed.`);
+        setMessage(t("watermarkImage.imagesAddedWithFailures", {
+  added: added.length,
+  rejected,
+}));
       } else if (added.length > 0) {
-        setMessage(`${added.length} image(s) added successfully.`);
+        setMessage(t("watermarkImage.imagesAddedSuccessfully", {
+  added: added.length,
+}));
       }
     } finally {
       setLoading(false);
@@ -482,7 +489,7 @@ export default function WatermarkImageWorkspace() {
     if (!selected) return;
 
     if (!isSupportedImageFile(selected)) {
-      setError("Please select a supported watermark image.");
+      setError(t("watermarkImage.selectSupportedWatermarkImage"));
       return;
     }
 
@@ -506,25 +513,27 @@ export default function WatermarkImageWorkspace() {
         bitmap.height > MAX_CANVAS_DIMENSION
       ) {
         bitmap.close();
-        throw new Error("The watermark image is too large.");
+        throw new Error("watermarkImage.watermarkImageTooLarge");
       }
 
       watermarkBitmapRef.current?.close();
       watermarkBitmapRef.current = bitmap;
       setWatermarkFile(selected);
     } catch (caught) {
-      if (sequence === watermarkSequenceRef.current) {
-        setError(
-          caught instanceof Error
-            ? caught.message
-            : "The watermark image could not be opened.",
-        );
-      }
-    } finally {
-      if (sequence === watermarkSequenceRef.current) {
-        setWatermarkLoading(false);
-      }
-    }
+  if (sequence === watermarkSequenceRef.current) {
+    const errorMessage = caught instanceof Error ? caught.message : "";
+
+    setError(
+      errorMessage === "watermarkImage.watermarkImageTooLarge"
+        ? t("watermarkImage.watermarkImageTooLarge")
+        : t("watermarkImage.watermarkImageCouldNotOpen"),
+    );
+  }
+} finally {
+  if (sequence === watermarkSequenceRef.current) {
+    setWatermarkLoading(false);
+  }
+}
   }, []);
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -712,7 +721,7 @@ export default function WatermarkImageWorkspace() {
   const resetSettings = () => {
     setType("text");
     setMode("single");
-    setText("Your watermark");
+    setText(t("watermarkImage.defaultText"));
     setColor("#ffffff");
     setFont("Arial, sans-serif");
     setSize(10);
@@ -746,7 +755,7 @@ return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
     <section
       className="tool-workspace watermark-image-workspace"
-      aria-label="Watermark image workspace"
+      aria-label={t("watermarkImage.workspaceAriaLabel")}
       style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: "1.5rem 1rem" }}
     >
       <input
@@ -769,9 +778,9 @@ return (
             accept="image/*,.heic,.heif"
             multiple
             emptyState
-            instructionText="Drag and drop your images here"
-            triggerLabel="Upload images"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("watermarkImage.dragDropImages")}
+            triggerLabel={t("watermarkImage.uploadImages")}
+            helperText={t("watermarkImage.localProcessingNotice")}
             showTrigger
             wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
           />
@@ -780,12 +789,10 @@ return (
 
       {files.length > 0 && (
         <div className={styles.operationLayout}>
-          {/* צד שמאל: רשימת התמונות ופאנל הפקדים */}
           <div className={styles.settingsColumn}>
-            {/* רשימת קבצים מנוהלת */}
             <div className="flip-image-file-panel" style={{ width: "100%", margin: 0 }}>
               <div className="flip-image-section-heading">
-                <span>Images</span>
+                <span>{t("watermarkImage.images")}</span>
                 <span>{files.length}</span>
               </div>
 
@@ -817,8 +824,10 @@ return (
                       className="flip-image-download-button"
                       onClick={() => void handleExportSingle(entry)}
                       disabled={busy}
-                      aria-label={`Download watermarked ${entry.file.name}`}
-                      title="Download watermarked image"
+                      aria-label={t("watermarkImage.downloadWatermarked", {
+                        name: entry.file.name,
+                      })}
+                      title={t("watermarkImage.downloadWatermarkedTitle")}
                     >
                       ↓
                     </button>
@@ -827,8 +836,10 @@ return (
                       className="flip-image-remove-button"
                       onClick={() => removeFile(entry.id)}
                       disabled={busy}
-                      aria-label={`Remove ${entry.file.name}`}
-                      title="Remove image"
+                      aria-label={t("watermarkImage.removeFile", {
+                        name: entry.file.name,
+                      })}
+                      title={t("watermarkImage.removeImage")}
                     >
                       ×
                     </button>
@@ -837,10 +848,11 @@ return (
               </div>
             </div>
 
-            {/* פקדי סימן המים */}
             <div className={`${styles.settingsCard} watermark-image-controls`}>
               <div className="watermark-image-control-group">
-                <span className="watermark-image-control-title">Watermark type</span>
+                <span className="watermark-image-control-title">
+                  {t("watermarkImage.watermarkType")}
+                </span>
                 <div className="watermark-image-segmented">
                   <button
                     type="button"
@@ -849,7 +861,7 @@ return (
                     disabled={busy}
                     aria-pressed={type === "text"}
                   >
-                    Text
+                    {t("watermarkImage.text")}
                   </button>
                   <button
                     type="button"
@@ -858,7 +870,7 @@ return (
                     disabled={busy}
                     aria-pressed={type === "image"}
                   >
-                    Image / Logo
+                    {t("watermarkImage.imageLogo")}
                   </button>
                 </div>
               </div>
@@ -866,7 +878,7 @@ return (
               {type === "text" ? (
                 <div className="watermark-image-control-group">
                   <label className="watermark-image-control-title" htmlFor="watermark-image-text">
-                    Watermark text
+                    {t("watermarkImage.watermarkText")}
                   </label>
                   <input
                     id="watermark-image-text"
@@ -875,11 +887,11 @@ return (
                     maxLength={120}
                     onChange={(event) => setText(event.target.value)}
                     disabled={busy}
-                    placeholder="Enter watermark text"
+                    placeholder={t("watermarkImage.enterWatermarkText")}
                   />
                   <div className="watermark-image-inline-fields" style={{ marginTop: "0.75rem" }}>
                     <label>
-                      Color
+                      {t("watermarkImage.color")}
                       <input
                         type="color"
                         value={color}
@@ -888,22 +900,24 @@ return (
                       />
                     </label>
                     <label>
-                      Font
+                      {t("watermarkImage.font")}
                       <select
                         value={font}
                         onChange={(event) => setFont(event.target.value)}
                         disabled={busy}
                       >
-                        <option value="Arial, sans-serif">Sans serif</option>
-                        <option value="Georgia, serif">Serif</option>
-                        <option value="monospace">Monospace</option>
+                        <option value="Arial, sans-serif">{t("watermarkImage.sansSerif")}</option>
+                        <option value="Georgia, serif">{t("watermarkImage.serif")}</option>
+                        <option value="monospace">{t("watermarkImage.monospace")}</option>
                       </select>
                     </label>
                   </div>
                 </div>
               ) : (
                 <div className="watermark-image-control-group">
-                  <span className="watermark-image-control-title">Watermark image</span>
+                  <span className="watermark-image-control-title">
+                    {t("watermarkImage.watermarkImage")}
+                  </span>
                   {watermarkFile ? (
                     <div className="watermark-image-logo-row">
                       <UploadedFileName value={watermarkFile.name} />
@@ -913,7 +927,7 @@ return (
                         onClick={() => watermarkInputRef.current?.click()}
                         disabled={busy}
                       >
-                        Replace
+                        {t("watermarkImage.replace")}
                       </button>
                       <button
                         type="button"
@@ -921,7 +935,7 @@ return (
                         onClick={removeWatermarkImage}
                         disabled={busy}
                       >
-                        Remove
+                        {t("watermarkImage.removeWatermark")}
                       </button>
                     </div>
                   ) : (
@@ -931,7 +945,9 @@ return (
                       onClick={() => watermarkInputRef.current?.click()}
                       disabled={busy}
                     >
-                      {watermarkLoading ? "Loading logo..." : "Upload watermark image"}
+                      {watermarkLoading
+                        ? t("watermarkImage.loadingLogo")
+                        : t("watermarkImage.uploadWatermarkImage")}
                     </button>
                   )}
                 </div>
@@ -939,7 +955,7 @@ return (
 
               <div className="watermark-image-control-group">
                 <div className="watermark-image-control-heading">
-                  <label htmlFor="watermark-image-size">Size</label>
+                  <label htmlFor="watermark-image-size">{t("watermarkImage.size")}</label>
                   <output>{size}%</output>
                 </div>
                 <input
@@ -956,7 +972,7 @@ return (
 
               <div className="watermark-image-control-group">
                 <div className="watermark-image-control-heading">
-                  <label htmlFor="watermark-image-opacity">Opacity</label>
+                  <label htmlFor="watermark-image-opacity">{t("watermarkImage.opacity")}</label>
                   <output>{opacity}%</output>
                 </div>
                 <input
@@ -973,7 +989,7 @@ return (
 
               <div className="watermark-image-control-group">
                 <div className="watermark-image-control-heading">
-                  <label htmlFor="watermark-image-rotation">Rotation</label>
+                  <label htmlFor="watermark-image-rotation">{t("watermarkImage.rotation")}</label>
                   <output>{rotation}°</output>
                 </div>
                 <input
@@ -989,7 +1005,7 @@ return (
               </div>
 
               <div className="watermark-image-control-group">
-                <span className="watermark-image-control-title">Layout</span>
+                <span className="watermark-image-control-title">{t("watermarkImage.layout")}</span>
                 <div className="watermark-image-segmented">
                   <button
                     type="button"
@@ -998,7 +1014,7 @@ return (
                     disabled={busy}
                     aria-pressed={mode === "single"}
                   >
-                    Single
+                    {t("watermarkImage.single")}
                   </button>
                   <button
                     type="button"
@@ -1007,7 +1023,7 @@ return (
                     disabled={busy}
                     aria-pressed={mode === "tiled"}
                   >
-                    Tiled
+                    {t("watermarkImage.tiled")}
                   </button>
                 </div>
               </div>
@@ -1015,7 +1031,9 @@ return (
               {mode === "single" ? (
                 <>
                   <div className="watermark-image-control-group">
-                    <span className="watermark-image-control-title">Position</span>
+                    <span className="watermark-image-control-title">
+                      {t("watermarkImage.position")}
+                    </span>
                     <div className="watermark-image-position-grid">
                       {positions.map((item) => (
                         <button
@@ -1036,7 +1054,9 @@ return (
 
                   <div className="watermark-image-control-group">
                     <div className="watermark-image-control-heading">
-                      <label htmlFor="watermark-image-margin">Edge margin</label>
+                      <label htmlFor="watermark-image-margin">
+                        {t("watermarkImage.edgeMargin")}
+                      </label>
                       <output>{margin}%</output>
                     </div>
                     <input
@@ -1054,7 +1074,9 @@ return (
               ) : (
                 <div className="watermark-image-control-group">
                   <div className="watermark-image-control-heading">
-                    <label htmlFor="watermark-image-gap">Tile spacing</label>
+                    <label htmlFor="watermark-image-gap">
+                      {t("watermarkImage.tileSpacing")}
+                    </label>
                     <output>{gap}%</output>
                   </div>
                   <input
@@ -1073,7 +1095,9 @@ return (
 
             <div className={`${styles.settingsCard} ${styles.exportSettings} watermark-image-export-settings`}>
               <label>
-                <span className="watermark-image-control-title">Output format</span>
+                <span className="watermark-image-control-title">
+                  {t("watermarkImage.outputFormat")}
+                </span>
                 <select
                   value={format}
                   onChange={(event) => setFormat(event.target.value as OutputFormat)}
@@ -1086,7 +1110,9 @@ return (
 
               {format === "jpeg" && (
                 <label>
-                  <span className="watermark-image-control-title">Quality</span>
+                  <span className="watermark-image-control-title">
+                    {t("watermarkImage.quality")}
+                  </span>
                   <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
                     <input
                       type="range"
@@ -1104,20 +1130,21 @@ return (
             </div>
           </div>
 
-          {/* צד ימין: תצוגה מקדימה ופעולות ייצוא */}
           <div className={styles.previewColumn}>
             <div className={`${styles.previewPanel} watermark-image-preview-panel`}>
               <div className="watermark-image-section-heading">
-                <span>Preview</span>
+                <span>{t("watermarkImage.preview")}</span>
                 {selectedImage && (
-                  <span>{formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px</span>
+                  <span>
+                    {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
+                  </span>
                 )}
               </div>
               <div className={`${styles.previewStage} watermark-image-preview-stage`}>
                 <canvas
                   ref={previewCanvasRef}
                   className={`watermark-image-preview${mode === "single" ? " is-draggable" : ""}`}
-                  aria-label="Live watermarked image preview"
+                  aria-label={t("watermarkImage.livePreviewAria")}
                   onPointerDown={handlePreviewPointerDown}
                   onPointerMove={handlePreviewPointerMove}
                   onPointerUp={handlePreviewPointerUp}
@@ -1127,17 +1154,20 @@ return (
               </div>
               {mode === "single" && (
                 <p className="watermark-image-hint">
-                  Drag the watermark on the preview to position it freely.
+                  {t("watermarkImage.dragHint")}
                 </p>
               )}
               {selectedImage && (
-                <p className="watermark-image-preview-name" title={selectedImage.file.name} style={{ marginTop: "0.5rem" }}>
+                <p
+                  className="watermark-image-preview-name"
+                  title={selectedImage.file.name}
+                  style={{ marginTop: "0.5rem" }}
+                >
                   <UploadedFileName value={selectedImage.file.name} />
                 </p>
               )}
             </div>
 
-            {/* כפתורים בתחתית צד ימין */}
             <div className={`${styles.actions} watermark-image-actions`}>
               <button
                 type="button"
@@ -1145,7 +1175,7 @@ return (
                 onClick={resetSettings}
                 disabled={busy}
               >
-                Reset settings
+                {t("watermarkImage.resetSettings")}
               </button>
               <button
                 type="button"
@@ -1155,18 +1185,31 @@ return (
                 disabled={busy || (type === "image" && !watermarkFile)}
               >
                 {exporting
-                  ? `Processing ${progress} of ${files.length}...`
+                  ? t("watermarkImage.processingProgress", {
+                      progress,
+                      total: files.length,
+                    })
                   : files.length > 1
-                    ? `Watermark and download ${files.length} images`
-                    : "Add Watermark & Download"}
+                    ? t("watermarkImage.watermarkAndDownloadImages", {
+                        count: files.length,
+                      })
+                    : t("watermarkImage.addWatermarkDownload")}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {error && <p className="watermark-image-message is-error" role="alert">{error}</p>}
-      {message && <p className="watermark-image-message is-success" role="status">{message}</p>}
+      {error && (
+        <p className="watermark-image-message is-error" role="alert">
+          {error}
+        </p>
+      )}
+      {message && (
+        <p className="watermark-image-message is-success" role="status">
+          {message}
+        </p>
+      )}
 
       <GlobalToolUploadArea
         inputRef={inputRef}
@@ -1180,7 +1223,6 @@ return (
       />
     </section>
 
-    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

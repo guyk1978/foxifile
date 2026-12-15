@@ -6,6 +6,7 @@ import { getChunkedAssetObjectUrl } from "@/lib/chunked-assets";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
+import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
@@ -60,6 +61,7 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export default function WavToMp3Workspace() {
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { t } = useLocalization();
 
   const [files, setFiles] = useState<AudioEntry[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -138,16 +140,23 @@ export default function WavToMp3Workspace() {
       }
 
       if (added.length === 0 && rejected > 0) {
-        setError("Please select valid WAV audio files under 250 MB.");
+        setError(t("wavToMp3.invalidFiles"));
       } else if (rejected > 0) {
         setMessage(
-          `${added.length} audio file(s) added successfully. ${rejected} file(s) were skipped.`
+          t("wavToMp3.filesAddedWithSkipped", {
+            count: added.length,
+            rejected,
+          })
         );
       } else if (added.length > 0) {
-        setMessage(`${added.length} audio file(s) added successfully.`);
+        setMessage(
+          t("wavToMp3.filesAdded", {
+            count: added.length,
+          })
+        );
       }
     },
-    [isGlobalProcessing]
+    [isGlobalProcessing, t]
   );
 
   const handleInputChange = useCallback(
@@ -195,9 +204,7 @@ export default function WavToMp3Workspace() {
       typeof Worker === "undefined" ||
       typeof WebAssembly === "undefined"
     ) {
-      throw new Error(
-        "Your browser does not support the required audio conversion features."
-      );
+      throw new Error(t("wavToMp3.browserUnsupported"));
     }
 
     const { FFmpeg } = await import("@ffmpeg/ffmpeg");
@@ -222,10 +229,13 @@ export default function WavToMp3Workspace() {
     try {
       await engine.load({
         coreURL: "/ffmpeg/ffmpeg-core.js",
-        wasmURL: await getChunkedAssetObjectUrl([
-          "/ffmpeg/ffmpeg-core.part-0",
-          "/ffmpeg/ffmpeg-core.part-1",
-        ], "application/wasm"),
+        wasmURL: await getChunkedAssetObjectUrl(
+          [
+            "/ffmpeg/ffmpeg-core.part-0",
+            "/ffmpeg/ffmpeg-core.part-1",
+          ],
+          "application/wasm"
+        ),
       });
 
       const inputData = new Uint8Array(await entry.file.arrayBuffer());
@@ -247,15 +257,13 @@ export default function WavToMp3Workspace() {
       ]);
 
       if (exitCode !== 0) {
-        throw new Error(
-          "Conversion failed. The WAV file may be damaged or unsupported."
-        );
+        throw new Error(t("wavToMp3.conversionFailed"));
       }
 
       const outputData = await engine.readFile("output.mp3");
 
       if (typeof outputData === "string" || outputData.length === 0) {
-        throw new Error("The MP3 file could not be created.");
+        throw new Error(t("wavToMp3.mp3CouldNotBeCreated"));
       }
 
       const outputBuffer = new Uint8Array(outputData.length);
@@ -333,10 +341,16 @@ export default function WavToMp3Workspace() {
 
       downloadBlob(result.blob, result.filename);
 
-      setMessage(`Successfully converted "${entry.file.name}" to MP3.`);
+      setMessage(
+        t("wavToMp3.conversionSuccess", {
+          filename: entry.file.name,
+        })
+      );
     } catch (caught) {
       const errText =
-        caught instanceof Error ? caught.message : "Conversion error.";
+        caught instanceof Error
+          ? caught.message
+          : t("wavToMp3.conversionError");
 
       setFiles((current) =>
         current.map((item) =>
@@ -420,7 +434,9 @@ export default function WavToMp3Workspace() {
           successCount++;
         } catch (caught) {
           const errText =
-            caught instanceof Error ? caught.message : "Conversion error.";
+            caught instanceof Error
+              ? caught.message
+              : t("wavToMp3.conversionError");
 
           setFiles((current) =>
             current.map((item) =>
@@ -442,13 +458,15 @@ export default function WavToMp3Workspace() {
       }
 
       setMessage(
-        `Successfully converted ${successCount} audio file(s) to MP3.`
+        t("wavToMp3.batchConversionSuccess", {
+          count: successCount,
+        })
       );
     } catch (caught) {
       setError(
         caught instanceof Error
           ? caught.message
-          : "Batch conversion failed."
+          : t("wavToMp3.batchConversionFailed")
       );
     } finally {
       setIsGlobalProcessing(false);
@@ -459,7 +477,7 @@ export default function WavToMp3Workspace() {
     <main className={styles.page}>
       <section
         className={`tool-workspace remove-background-workspace ${styles.workspace}`}
-        aria-label="WAV to MP3 workspace"
+        aria-label={t("wavToMp3.workspaceLabel")}
       >
         {files.length === 0 && (
           <div className={`tool-page-header ${styles.workspaceHeader}`}>
@@ -486,9 +504,9 @@ export default function WavToMp3Workspace() {
             emptyState={files.length === 0}
             multiple
             accept=".wav,audio/wav,audio/x-wav"
-            triggerLabel="Upload WAV audio files"
-            helperText="Your files are processed locally in your browser and are not uploaded."
-            instructionText="Drag and drop your WAV audio files here"
+            triggerLabel={t("wavToMp3.uploadTrigger")}
+            helperText={t("upload.privacy")}
+            instructionText={t("wavToMp3.uploadInstruction")}
             icon={
               <svg
                 width="48"
@@ -552,7 +570,7 @@ export default function WavToMp3Workspace() {
             <div className={styles.fileColumn}>
               <div className={styles.filePanel}>
                 <div className={styles.sectionHeading}>
-                  <span>WAV Audio Files</span>
+                  <span>{t("wavToMp3.sectionTitle")}</span>
                   <span className={styles.fileCount}>{files.length}</span>
                 </div>
 
@@ -586,9 +604,13 @@ export default function WavToMp3Workspace() {
                           <small>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · Converting (${entry.progress}%)`}
-                            {entry.status === "done" && " · Done ✓"}
-                            {entry.status === "error" && " · Failed"}
+                              ` · ${t("wavToMp3.convertingProgress", {
+                                progress: entry.progress,
+                              })}`}
+                            {entry.status === "done" &&
+                              ` · ${t("wavToMp3.done")} ✓`}
+                            {entry.status === "error" &&
+                              ` · ${t("wavToMp3.failed")}`}
                           </small>
                         </span>
                       </button>
@@ -606,9 +628,9 @@ export default function WavToMp3Workspace() {
                                 entry.outputFilename!
                               )
                             }
-                            title="Download MP3"
+                            title={t("wavToMp3.downloadMp3")}
                           >
-                            Save
+                            {t("common.save")}
                           </button>
                         ) : (
                           <button
@@ -622,7 +644,7 @@ export default function WavToMp3Workspace() {
                           >
                             {entry.status === "converting"
                               ? `${entry.progress}%`
-                              : "Convert"}
+                              : t("wavToMp3.convert")}
                           </button>
                         )}
 
@@ -634,8 +656,10 @@ export default function WavToMp3Workspace() {
                             isGlobalProcessing ||
                             entry.status === "converting"
                           }
-                          aria-label={`Remove ${entry.file.name}`}
-                          title="Remove file"
+                          aria-label={t("wavToMp3.removeFileAria", {
+                            filename: entry.file.name,
+                          })}
+                          title={t("wavToMp3.removeFile")}
                         >
                           ×
                         </button>
@@ -652,10 +676,12 @@ export default function WavToMp3Workspace() {
                 onClick={() => void handleConvertAll()}
               >
                 {isGlobalProcessing
-                  ? "Converting audio files to MP3..."
+                  ? t("wavToMp3.convertingAll")
                   : files.length > 1
-                    ? `Convert all audio files to MP3 (${files.length})`
-                    : "Convert to MP3"}
+                    ? t("wavToMp3.convertAll", {
+                        count: files.length,
+                      })
+                    : t("wavToMp3.convertToMp3")}
               </button>
             </div>
 
@@ -663,7 +689,7 @@ export default function WavToMp3Workspace() {
               {selectedAudio && (
                 <div className={styles.previewPanel}>
                   <div className={styles.sectionHeading}>
-                    <span>Audio Preview</span>
+                    <span>{t("wavToMp3.previewTitle")}</span>
                     <span className={styles.previewSize}>
                       {selectedAudio.sizeFormatted}
                     </span>
@@ -672,7 +698,7 @@ export default function WavToMp3Workspace() {
                   <div className={styles.audioPreview}>
                     <div className={styles.audioSection}>
                       <span className={styles.audioLabel}>
-                        Original WAV Audio
+                        {t("wavToMp3.originalAudio")}
                       </span>
 
                       <audio
@@ -680,7 +706,7 @@ export default function WavToMp3Workspace() {
                         src={selectedAudio.previewUrl}
                         controls
                         preload="metadata"
-                        aria-label="Original WAV audio preview"
+                        aria-label={t("wavToMp3.originalPreviewAria")}
                       />
                     </div>
 
@@ -688,7 +714,7 @@ export default function WavToMp3Workspace() {
                       selectedAudio.outputFilename && (
                         <div className={styles.audioSectionConverted}>
                           <span className={styles.audioLabel}>
-                            Converted MP3 Audio
+                            {t("wavToMp3.convertedAudio")}
                           </span>
 
                           <audio
@@ -696,7 +722,7 @@ export default function WavToMp3Workspace() {
                             src={selectedAudio.outputUrl}
                             controls
                             preload="metadata"
-                            aria-label="Converted MP3 audio preview"
+                            aria-label={t("wavToMp3.convertedPreviewAria")}
                           />
 
                           <button
@@ -709,7 +735,7 @@ export default function WavToMp3Workspace() {
                               )
                             }
                           >
-                            Download MP3 file
+                            {t("wavToMp3.downloadMp3File")}
                           </button>
                         </div>
                       )}
@@ -721,14 +747,17 @@ export default function WavToMp3Workspace() {
                     </h4>
 
                     <p>
-                      Status:{" "}
+                      {t("wavToMp3.statusLabel")}:{" "}
                       {selectedAudio.status === "done"
-                        ? "Ready for download"
+                        ? t("wavToMp3.readyForDownload")
                         : selectedAudio.status === "converting"
-                          ? `Converting (${selectedAudio.progress}%)`
+                          ? t("wavToMp3.convertingProgress", {
+                              progress: selectedAudio.progress,
+                            })
                           : selectedAudio.status === "error"
-                            ? selectedAudio.errorMsg || "Conversion failed"
-                            : "Waiting for conversion"}
+                            ? selectedAudio.errorMsg ||
+                              t("wavToMp3.conversionFailedStatus")
+                            : t("wavToMp3.waitingForConversion")}
                     </p>
                   </div>
                 </div>

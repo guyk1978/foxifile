@@ -520,7 +520,7 @@ export default function FlacToMp3Workspace() {
               ? t("flacToMp3.uploadMore")
               : t("flacToMp3.upload")
           }
-          helperText="Your files are processed locally in your browser and are not uploaded."
+          helperText={t("upload.privacy")}
           instructionText={t("flacToMp3.uploadHelper")}
           wrapperClassName={
             files.length === 0

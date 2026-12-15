@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useState } from "react";
@@ -22,7 +23,11 @@ export default function MarkdownEditorWorkspace() {
   const [status, setStatus] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  function insertMarkup(before: string, after = "", placeholder = "text") {
+  function insertMarkup(
+    before: string,
+    after = "",
+    placeholder = t("markdownEditor.placeholderText")
+  ) {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
@@ -92,27 +97,106 @@ export default function MarkdownEditorWorkspace() {
   }
 
   const toolbarItems = [
-    { label: "H1", action: () => insertMarkup("# ", "", "Heading") },
-    { label: "H2", action: () => insertMarkup("## ", "", "Heading") },
-    { label: "H3", action: () => insertMarkup("### ", "", "Heading") },
-    { label: "B", title: "markdownEditor.bold", action: () => insertMarkup("**", "**") },
-    { label: "I", title: "markdownEditor.italic", action: () => insertMarkup("*", "*") },
-    { label: "S", title: "markdownEditor.strikethrough", action: () => insertMarkup("~~", "~~") },
-    { label: "Link", title: "markdownEditor.link", action: () => insertMarkup("[", "](https://example.com)", "link text") },
-    { label: "Image", title: "markdownEditor.image", action: () => insertMarkup("![", "](https://example.com/image.png)", "alt text") },
-    { label: "Code", title: "markdownEditor.inlineCode", action: () => insertMarkup("`", "`", "code") },
-    { label: "Code block", title: "markdownEditor.codeBlock", action: () => insertMarkup("\n```\n", "\n```\n", "code") },
-    { label: "Quote", title: "markdownEditor.blockquote", action: () => insertLinePrefix("> ") },
-    { label: "• List", title: "markdownEditor.bulletList", action: () => insertLinePrefix("- ") },
-    { label: "1. List", title: "markdownEditor.numberedList", action: () => insertLinePrefix("1. ") },
-    { label: "Task", title: "markdownEditor.taskList", action: () => insertLinePrefix("- [ ] ") },
-    { label: "—", title: "markdownEditor.horizontalRule", action: () => insertMarkup("\n---\n", "", "") },
+    {
+      label: "H1",
+      action: () =>
+        insertMarkup("# ", "", t("markdownEditor.headingPlaceholder")),
+    },
+    {
+      label: "H2",
+      action: () =>
+        insertMarkup("## ", "", t("markdownEditor.headingPlaceholder")),
+    },
+    {
+      label: "H3",
+      action: () =>
+        insertMarkup("### ", "", t("markdownEditor.headingPlaceholder")),
+    },
+    {
+      label: "B",
+      title: "markdownEditor.bold",
+      action: () => insertMarkup("**", "**"),
+    },
+    {
+      label: "I",
+      title: "markdownEditor.italic",
+      action: () => insertMarkup("*", "*"),
+    },
+    {
+      label: "S",
+      title: "markdownEditor.strikethrough",
+      action: () => insertMarkup("~~", "~~"),
+    },
+    {
+      label: "Link",
+      title: "markdownEditor.link",
+      action: () =>
+        insertMarkup(
+          "[",
+          "](https://example.com)",
+          t("markdownEditor.linkTextPlaceholder")
+        ),
+    },
+    {
+      label: "Image",
+      title: "markdownEditor.image",
+      action: () =>
+        insertMarkup(
+          "![",
+          "](https://example.com/image.png)",
+          t("markdownEditor.imageAltPlaceholder")
+        ),
+    },
+    {
+      label: "Code",
+      title: "markdownEditor.inlineCode",
+      action: () =>
+        insertMarkup("`", "`", t("markdownEditor.codePlaceholder")),
+    },
+    {
+      label: "Code block",
+      title: "markdownEditor.codeBlock",
+      action: () =>
+        insertMarkup(
+          "\n```\n",
+          "\n```\n",
+          t("markdownEditor.codePlaceholder")
+        ),
+    },
+    {
+      label: "Quote",
+      title: "markdownEditor.blockquote",
+      action: () => insertLinePrefix("> "),
+    },
+    {
+      label: "• List",
+      title: "markdownEditor.bulletList",
+      action: () => insertLinePrefix("- "),
+    },
+    {
+      label: "1. List",
+      title: "markdownEditor.numberedList",
+      action: () => insertLinePrefix("1. "),
+    },
+    {
+      label: "Task",
+      title: "markdownEditor.taskList",
+      action: () => insertLinePrefix("- [ ] "),
+    },
+    {
+      label: "—",
+      title: "markdownEditor.horizontalRule",
+      action: () => insertMarkup("\n---\n", "", ""),
+    },
   ];
 
   return (
     <section className={styles.workspace} dir={direction}>
       <div className={styles.toolbar}>
-        <div className={styles.formatActions} aria-label={t("markdownEditor.formatting")}>
+        <div
+          className={styles.formatActions}
+          aria-label={t("markdownEditor.formatting")}
+        >
           {toolbarItems.map((item, index) => (
             <button
               key={`${item.label}-${index}`}
@@ -123,18 +207,28 @@ export default function MarkdownEditorWorkspace() {
               onMouseDown={(event) => event.preventDefault()}
               onClick={item.action}
             >
-              {item.label}
+              {item.title ? t(item.title) : item.label}
             </button>
           ))}
         </div>
 
         <div className={styles.documentActions}>
-          <button type="button" className={styles.secondaryButton} onClick={loadExample}>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={loadExample}
+          >
             {t("markdownEditor.loadExample")}
           </button>
-          <button type="button" className={styles.secondaryButton} onClick={copyMarkdown}>
+
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={copyMarkdown}
+          >
             {t("markdownEditor.copyMarkdown")}
           </button>
+
           <button
             type="button"
             className={styles.primaryButton}
@@ -145,13 +239,22 @@ export default function MarkdownEditorWorkspace() {
           >
             {t("markdownEditor.download")}
           </button>
-          <button type="button" className={styles.secondaryButton} onClick={clearDocument}>
+
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={clearDocument}
+          >
             {t("markdownEditor.clear")}
           </button>
         </div>
       </div>
 
-      {status && <p className={styles.status} role="status">{status}</p>}
+      {status && (
+        <p className={styles.status} role="status">
+          {status}
+        </p>
+      )}
 
       <div className={styles.mobileTabs}>
         <button
@@ -161,6 +264,7 @@ export default function MarkdownEditorWorkspace() {
         >
           {t("markdownEditor.editor")}
         </button>
+
         <button
           type="button"
           className={view === "preview" ? styles.activeTab : styles.tab}
@@ -171,11 +275,16 @@ export default function MarkdownEditorWorkspace() {
       </div>
 
       <div className={styles.editorGrid}>
-        <section className={`${styles.panel} ${view === "editor" ? styles.mobileVisible : styles.mobileHidden}`}>
+        <section
+          className={`${styles.panel} ${
+            view === "editor" ? styles.mobileVisible : styles.mobileHidden
+          }`}
+        >
           <div className={styles.panelHeader}>
             <h2>{t("markdownEditor.editor")}</h2>
             <span>{t("markdownEditor.markdownSource")}</span>
           </div>
+
           <textarea
             ref={textareaRef}
             className={styles.editor}
@@ -191,11 +300,16 @@ export default function MarkdownEditorWorkspace() {
           />
         </section>
 
-        <section className={`${styles.panel} ${view === "preview" ? styles.mobileVisible : styles.mobileHidden}`}>
+        <section
+          className={`${styles.panel} ${
+            view === "preview" ? styles.mobileVisible : styles.mobileHidden
+          }`}
+        >
           <div className={styles.panelHeader}>
             <h2>{t("markdownEditor.preview")}</h2>
             <span>{t("markdownEditor.livePreview")}</span>
           </div>
+
           <div className={styles.preview} dir="auto">
             {markdown.trim() ? (
               <ReactMarkdown
@@ -205,7 +319,9 @@ export default function MarkdownEditorWorkspace() {
                 {markdown}
               </ReactMarkdown>
             ) : (
-              <p className={styles.emptyState}>{t("markdownEditor.emptyPreview")}</p>
+              <p className={styles.emptyState}>
+                {t("markdownEditor.emptyPreview")}
+              </p>
             )}
           </div>
         </section>

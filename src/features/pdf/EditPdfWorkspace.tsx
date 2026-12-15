@@ -16,6 +16,7 @@ import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
 
 type TextItem = {
   id: string;
@@ -74,6 +75,8 @@ type DragState = {
 const INITIAL_TEXT_POSITION = { x: 0.1, y: 0.1, width: 0.65, height: 0.18 };
 
 export default function EditPdfWorkspace() {
+  const { t } = useLocalization();
+
   const [file, setFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
@@ -84,7 +87,7 @@ export default function EditPdfWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const relatedTools = getRelatedTools("edit-pdf", "pdf", 12);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
-  
+
   const [defaultFontSize, setDefaultFontSize] = useState(16);
   const [defaultFontColor, setDefaultFontColor] = useState("#111111");
   const [defaultFontWeight, setDefaultFontWeight] = useState<"normal" | "bold">("normal");
@@ -118,10 +121,12 @@ export default function EditPdfWorkspace() {
 
   const currentItems = pageItems[pageNumber] ?? [];
   const currentImages = pageImages[pageNumber] ?? [];
+
   const selectedTextItem =
     selectedItemType === "text"
       ? currentItems.find((item) => item.id === selectedItemId) ?? null
       : null;
+
   const selectedImageItem =
     selectedItemType === "image"
       ? currentImages.find((item) => item.id === selectedItemId) ?? null
@@ -142,7 +147,7 @@ export default function EditPdfWorkspace() {
         const context = canvas.getContext("2d");
 
         if (!context) {
-          throw new Error("The browser could not display this PDF page.");
+          throw new Error(t("editPdf.pdfPageDisplayError"));
         }
 
         canvas.width = Math.ceil(viewport.width);
@@ -155,13 +160,9 @@ export default function EditPdfWorkspace() {
 
         await page.render({ canvas, viewport }).promise;
         page.cleanup();
-      } catch (caught) {
+      } catch {
         if (!cancelled) {
-          setError(
-            caught instanceof Error
-              ? caught.message
-              : "The PDF page could not be displayed.",
-          );
+          setError(t("editPdf.pdfPageDisplayFallback"));
         }
       }
     }
@@ -171,7 +172,7 @@ export default function EditPdfWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [pdf, pageNumber]);
+  }, [pdf, pageNumber, t]);
 
   useEffect(() => {
     return () => {
@@ -194,7 +195,7 @@ export default function EditPdfWorkspace() {
       selected.type !== "application/pdf" &&
       !selected.name.toLowerCase().endsWith(".pdf")
     ) {
-      setError("Please select a PDF file.");
+      setError(t("editPdf.selectPdfError"));
       return;
     }
 
@@ -216,12 +217,8 @@ export default function EditPdfWorkspace() {
 
       setFile(selected);
       setPdf(document);
-    } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "The PDF could not be opened. It may be damaged or password-protected.",
-      );
+    } catch {
+      setError(t("editPdf.openPdfError"));
     } finally {
       setIsLoading(false);
     }
@@ -311,7 +308,10 @@ export default function EditPdfWorkspace() {
     updateSelectedRotation(normalizeRotation(currentRotation + amount));
   }
 
-  function updateSelectedTextProp<K extends keyof TextItem>(prop: K, value: TextItem[K]) {
+  function updateSelectedTextProp<K extends keyof TextItem>(
+    prop: K,
+    value: TextItem[K],
+  ) {
     if (!selectedTextItem) return;
 
     updatePageItems((items) =>
@@ -321,7 +321,10 @@ export default function EditPdfWorkspace() {
     );
   }
 
-  function updateSelectedImageProp<K extends keyof ImageItem>(prop: K, value: ImageItem[K]) {
+  function updateSelectedImageProp<K extends keyof ImageItem>(
+    prop: K,
+    value: ImageItem[K],
+  ) {
     if (!selectedImageItem) return;
 
     updatePageImages((images) =>
@@ -343,12 +346,12 @@ export default function EditPdfWorkspace() {
       selected.type !== "image/png" &&
       selected.type !== "image/jpeg"
     ) {
-      setError("Please select a PNG or JPEG image.");
+      setError(t("editPdf.selectImageError"));
       return;
     }
 
     if (selected.size > 15 * 1024 * 1024) {
-      setError("Please select an image smaller than 15 MB.");
+      setError(t("editPdf.imageSizeError"));
       return;
     }
 
@@ -357,29 +360,36 @@ export default function EditPdfWorkspace() {
 
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
+
         reader.onload = () => {
-          if (typeof reader.result === "string") resolve(reader.result);
-          else reject(new Error("The image could not be read."));
+          if (typeof reader.result === "string") {
+            resolve(reader.result);
+          } else {
+            reject(new Error(t("editPdf.readImageError")));
+          }
         };
-        reader.onerror = () => reject(new Error("The image could not be read."));
+
+        reader.onerror = () => reject(new Error(t("editPdf.readImageError")));
         reader.readAsDataURL(selected);
       });
 
       const dimensions = await new Promise<{ width: number; height: number }>(
         (resolve, reject) => {
           const image = new window.Image();
+
           image.onload = () =>
             resolve({
               width: image.naturalWidth,
               height: image.naturalHeight,
             });
-          image.onerror = () => reject(new Error("The image could not be opened."));
+
+          image.onerror = () => reject(new Error(t("editPdf.openImageError")));
           image.src = dataUrl;
         },
       );
 
       if (pageSize.width <= 0 || pageSize.height <= 0) {
-        throw new Error("The PDF page is not ready. Please try again.");
+        throw new Error(t("editPdf.pdfPageNotReadyError"));
       }
 
       const width = 0.32;
@@ -389,11 +399,21 @@ export default function EditPdfWorkspace() {
           (dimensions.height / dimensions.width) *
           (pageSize.width / pageSize.height),
       );
+
       const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
       updatePageImages((images) => [
         ...images,
-        { id, src: dataUrl, x: 0.1, y: 0.1, width, height, opacity: 1, rotation: 0 },
+        {
+          id,
+          src: dataUrl,
+          x: 0.1,
+          y: 0.1,
+          width,
+          height,
+          opacity: 1,
+          rotation: 0,
+        },
       ]);
 
       setSelectedItemId(id);
@@ -402,7 +422,7 @@ export default function EditPdfWorkspace() {
       setError(
         caught instanceof Error
           ? caught.message
-          : "The image could not be added.",
+          : t("editPdf.addImageError"),
       );
     }
   }
@@ -499,7 +519,9 @@ export default function EditPdfWorkspace() {
     const shellRect = pageShellRef.current.getBoundingClientRect();
     const centerX = shellRect.left + (item.x + item.width / 2) * shellRect.width;
     const centerY = shellRect.top + (item.y + item.height / 2) * shellRect.height;
-    const startAngle = Math.atan2(event.clientY - centerY, event.clientX - centerX) * (180 / Math.PI);
+    const startAngle =
+      Math.atan2(event.clientY - centerY, event.clientX - centerX) *
+      (180 / Math.PI);
 
     rotateRef.current = {
       id: item.id,
@@ -579,7 +601,9 @@ export default function EditPdfWorkspace() {
     const shellRect = pageShellRef.current.getBoundingClientRect();
     const centerX = shellRect.left + (item.x + item.width / 2) * shellRect.width;
     const centerY = shellRect.top + (item.y + item.height / 2) * shellRect.height;
-    const startAngle = Math.atan2(event.clientY - centerY, event.clientX - centerX) * (180 / Math.PI);
+    const startAngle =
+      Math.atan2(event.clientY - centerY, event.clientX - centerX) *
+      (180 / Math.PI);
 
     imageRotateRef.current = {
       id: item.id,
@@ -604,9 +628,17 @@ export default function EditPdfWorkspace() {
 
     const imageRotate = imageRotateRef.current;
     if (imageRotate && imageRotate.pointerId === event.pointerId) {
-      const currentAngle = Math.atan2(event.clientY - imageRotate.centerY, event.clientX - imageRotate.centerX) * (180 / Math.PI);
+      const currentAngle =
+        Math.atan2(
+          event.clientY - imageRotate.centerY,
+          event.clientX - imageRotate.centerX,
+        ) *
+        (180 / Math.PI);
+
       const deltaAngle = currentAngle - imageRotate.startAngle;
-      const newRotation = normalizeRotation(imageRotate.initialRotation + deltaAngle);
+      const newRotation = normalizeRotation(
+        imageRotate.initialRotation + deltaAngle,
+      );
 
       updatePageImages((images) =>
         images.map((item) =>
@@ -618,9 +650,17 @@ export default function EditPdfWorkspace() {
 
     const textRotate = rotateRef.current;
     if (textRotate && textRotate.pointerId === event.pointerId) {
-      const currentAngle = Math.atan2(event.clientY - textRotate.centerY, event.clientX - textRotate.centerX) * (180 / Math.PI);
+      const currentAngle =
+        Math.atan2(
+          event.clientY - textRotate.centerY,
+          event.clientX - textRotate.centerX,
+        ) *
+        (180 / Math.PI);
+
       const deltaAngle = currentAngle - textRotate.startAngle;
-      const newRotation = normalizeRotation(textRotate.initialRotation + deltaAngle);
+      const newRotation = normalizeRotation(
+        textRotate.initialRotation + deltaAngle,
+      );
 
       updatePageItems((items) =>
         items.map((item) =>
@@ -640,8 +680,14 @@ export default function EditPdfWorkspace() {
           item.id === imageResize.id
             ? {
                 ...item,
-                width: Math.max(0.05, Math.min(0.95 - item.x, imageResize.itemWidth + deltaWidth)),
-                height: Math.max(0.05, Math.min(0.95 - item.y, imageResize.itemHeight + deltaHeight)),
+                width: Math.max(
+                  0.05,
+                  Math.min(0.95 - item.x, imageResize.itemWidth + deltaWidth),
+                ),
+                height: Math.max(
+                  0.05,
+                  Math.min(0.95 - item.y, imageResize.itemHeight + deltaHeight),
+                ),
               }
             : item,
         ),
@@ -678,8 +724,14 @@ export default function EditPdfWorkspace() {
           item.id === resize.id
             ? {
                 ...item,
-                width: Math.max(0.1, Math.min(0.95 - item.x, resize.itemWidth + deltaWidth)),
-                height: Math.max(0.08, Math.min(0.9 - item.y, resize.itemHeight + deltaHeight)),
+                width: Math.max(
+                  0.1,
+                  Math.min(0.95 - item.x, resize.itemWidth + deltaWidth),
+                ),
+                height: Math.max(
+                  0.08,
+                  Math.min(0.9 - item.y, resize.itemHeight + deltaHeight),
+                ),
               }
             : item,
         ),
@@ -710,18 +762,23 @@ export default function EditPdfWorkspace() {
     if (imageRotateRef.current?.pointerId === event.pointerId) {
       imageRotateRef.current = null;
     }
+
     if (rotateRef.current?.pointerId === event.pointerId) {
       rotateRef.current = null;
     }
+
     if (imageDragRef.current?.pointerId === event.pointerId) {
       imageDragRef.current = null;
     }
+
     if (imageResizeRef.current?.pointerId === event.pointerId) {
       imageResizeRef.current = null;
     }
+
     if (dragRef.current?.pointerId === event.pointerId) {
       dragRef.current = null;
     }
+
     if (resizeRef.current?.pointerId === event.pointerId) {
       resizeRef.current = null;
     }
@@ -755,8 +812,9 @@ export default function EditPdfWorkspace() {
 
       function dataUrlToBytes(dataUrl: string): Uint8Array {
         const base64 = dataUrl.split(",")[1];
+
         if (!base64) {
-          throw new Error("An image could not be read for export.");
+          throw new Error(t("editPdf.exportImageReadError"));
         }
 
         const binary = window.atob(base64);
@@ -833,8 +891,9 @@ export default function EditPdfWorkspace() {
         canvas.height = Math.max(1, Math.ceil(height * scale));
 
         const context = canvas.getContext("2d");
+
         if (!context) {
-          throw new Error("The browser could not prepare text for PDF export.");
+          throw new Error(t("editPdf.prepareTextExportError"));
         }
 
         context.scale(scale, scale);
@@ -846,7 +905,8 @@ export default function EditPdfWorkspace() {
         const paddingY = 12;
         const lineHeight = fontSize * 1.45;
         const direction = item.direction ?? "ltr";
-        const textAlign = item.textAlign ?? (direction === "rtl" ? "right" : "left");
+        const textAlign =
+          item.textAlign ?? (direction === "rtl" ? "right" : "left");
         const fontWeight = item.fontWeight ?? "normal";
         const fontColor = item.fontColor ?? "#111111";
 
@@ -879,6 +939,7 @@ export default function EditPdfWorkspace() {
               currentLine = testLine;
             }
           }
+
           if (currentLine) {
             lines.push(currentLine);
           }
@@ -886,6 +947,7 @@ export default function EditPdfWorkspace() {
 
         let y = paddingY;
         let startX = paddingX;
+
         if (textAlign === "right") startX = width - paddingX;
         if (textAlign === "center") startX = width / 2;
 
@@ -913,7 +975,7 @@ export default function EditPdfWorkspace() {
               : null;
 
           if (!embeddedImage) {
-            throw new Error("Only PNG and JPEG images can be exported.");
+            throw new Error(t("editPdf.exportImageFormatError"));
           }
 
           const scale = Math.min(
@@ -927,6 +989,7 @@ export default function EditPdfWorkspace() {
           const imageX = rectangle.x + (rectangle.width - drawWidth) / 2;
           const imageY = rectangle.y + (rectangle.height - drawHeight) / 2;
           const rotation = item.rotation ?? 0;
+
           const drawPosition = getRotatedDrawPosition(
             imageX,
             imageY,
@@ -947,9 +1010,15 @@ export default function EditPdfWorkspace() {
 
         for (const item of pageItems[index + 1] ?? []) {
           const rectangle = getPdfRectangle(viewport, item);
-          const pngBytes = renderTextToPng(item, rectangle.width, rectangle.height);
+          const pngBytes = renderTextToPng(
+            item,
+            rectangle.width,
+            rectangle.height,
+          );
+
           const embeddedText = await outputPdf.embedPng(pngBytes);
           const rotation = item.rotation ?? 0;
+
           const drawPosition = getRotatedDrawPosition(
             rectangle.x,
             rectangle.y,
@@ -975,6 +1044,7 @@ export default function EditPdfWorkspace() {
         [brandedBytes.buffer as ArrayBuffer],
         { type: "application/pdf" },
       );
+
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       const baseName = file.name.replace(/\.pdf$/i, "");
@@ -984,13 +1054,10 @@ export default function EditPdfWorkspace() {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
+
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Something went wrong while exporting the PDF.",
-      );
+    } catch {
+      setError(t("editPdf.exportPdfError"));
     } finally {
       setIsExporting(false);
     }
@@ -1007,9 +1074,9 @@ export default function EditPdfWorkspace() {
             wrapperClassName="edit-pdf-upload-area clean-upload-area"
             accept="application/pdf,.pdf"
             emptyState
-            instructionText="Drag and drop your PDF file here"
-            triggerLabel="Upload PDF"
-            helperText="Your files are processed locally in your browser and are not uploaded."
+            instructionText={t("editPdf.uploadInstruction")}
+            triggerLabel={t("editPdf.uploadPdf")}
+            helperText={t("editPdf.privacyNotice")}
             disabled={isLoading}
             onChange={(event) => void handleFileChange(event)}
             onFilesDrop={(files) => {
@@ -1042,14 +1109,16 @@ export default function EditPdfWorkspace() {
 
       {isLoading && (
         <p className="processing-note" role="status" style={{ textAlign: "center", color: "#888", marginTop: "20px" }}>
-          Loading PDF...
+          {t("editPdf.loadingPdf")}
         </p>
       )}
 
       {pdf && file && (
         <div className="edit-pdf-operation" style={{ display: "flex", flexDirection: "column", gap: "16px", width: "100%", marginTop: "24px" }}>
           <div className="edit-pdf-page-navigation" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--card-bg, inherit)", padding: "12px 16px", borderRadius: "12px", border: "1px solid var(--border-color, rgba(128,128,128,0.2))", boxSizing: "border-box" }}>
-            <span style={{ fontWeight: "600", fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "350px" }}><UploadedFileName value={file.name} focusable={false} /></span>
+            <span style={{ fontWeight: "600", fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "350px" }}>
+              <UploadedFileName value={file.name} focusable={false} />
+            </span>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <button
                 type="button"
@@ -1061,10 +1130,10 @@ export default function EditPdfWorkspace() {
                 }}
                 style={{ padding: "6px 14px", background: "rgba(128,128,128,0.1)", border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "6px", cursor: "pointer", fontWeight: "500", fontSize: "13px" }}
               >
-                Previous
+                {t("editPdf.previous")}
               </button>
               <span style={{ fontSize: "14px", fontWeight: "600" }}>
-                Page {pageNumber} of {pdf.numPages}
+                {t("editPdf.pageOf", { current: pageNumber, total: pdf.numPages })}
               </span>
               <button
                 type="button"
@@ -1076,7 +1145,7 @@ export default function EditPdfWorkspace() {
                 }}
                 style={{ padding: "6px 14px", background: "rgba(128,128,128,0.1)", border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "6px", cursor: "pointer", fontWeight: "500", fontSize: "13px" }}
               >
-                Next
+                {t("editPdf.next")}
               </button>
             </div>
           </div>
@@ -1095,16 +1164,18 @@ export default function EditPdfWorkspace() {
               }}
             >
               <h4 style={{ fontSize: "15px", fontWeight: "700", margin: 0, textAlign: "left" }}>
-                Editing Controls
+                {t("editPdf.editingControls")}
               </h4>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <label style={{ fontSize: "12px", fontWeight: "600", opacity: 0.8, textAlign: "left" }}>Add Text</label>
+                <label style={{ fontSize: "12px", fontWeight: "600", opacity: 0.8, textAlign: "left" }}>
+                  {t("editPdf.addText")}
+                </label>
                 <textarea
                   className="edit-pdf-text-input"
                   value={textInput}
                   onChange={(event) => setTextInput(event.target.value)}
-                  placeholder="Type new text here..."
+                  placeholder={t("editPdf.textPlaceholder")}
                   rows={2}
                   style={{ width: "100%", padding: "10px", borderRadius: "8px", background: "transparent", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", color: "inherit", fontSize: "13px", outline: "none", resize: "vertical", boxSizing: "border-box", textAlign: "left" }}
                 />
@@ -1115,14 +1186,16 @@ export default function EditPdfWorkspace() {
                   disabled={!textInput.trim()}
                   style={{ width: "100%", padding: "10px", background: "#2563EB", color: "#fff", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "600", fontSize: "13px" }}
                 >
-                  Add Text to Page
+                  {t("editPdf.addTextToPage")}
                 </button>
               </div>
 
               <hr style={{ border: "none", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.15))", margin: "4px 0" }} />
 
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <label style={{ fontSize: "12px", fontWeight: "600", opacity: 0.8, textAlign: "left" }}>Add Image / Signature</label>
+                <label style={{ fontSize: "12px", fontWeight: "600", opacity: 0.8, textAlign: "left" }}>
+                  {t("editPdf.addImageSignature")}
+                </label>
                 <input
                   ref={imageInputRef}
                   className="edit-pdf-image-input"
@@ -1137,7 +1210,7 @@ export default function EditPdfWorkspace() {
                   onClick={() => imageInputRef.current?.click()}
                   style={{ width: "100%", padding: "10px", background: "transparent", color: "inherit", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "8px", cursor: "pointer", fontWeight: "600", fontSize: "13px" }}
                 >
-                  Upload Image (PNG/JPEG)
+                  {t("editPdf.uploadImage")}
                 </button>
               </div>
 
@@ -1145,10 +1218,14 @@ export default function EditPdfWorkspace() {
                 <>
                   <hr style={{ border: "none", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.15))", margin: "4px 0" }} />
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                    <label style={{ fontSize: "12px", fontWeight: "600", opacity: 0.8, textAlign: "left" }}>Default Font Settings</label>
+                    <label style={{ fontSize: "12px", fontWeight: "600", opacity: 0.8, textAlign: "left" }}>
+                      {t("editPdf.defaultFontSettings")}
+                    </label>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
                       <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                        <span style={{ fontSize: "11px", opacity: 0.7, textAlign: "left" }}>Size (px)</span>
+                        <span style={{ fontSize: "11px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.sizePx")}
+                        </span>
                         <input
                           type="number"
                           min="8"
@@ -1159,7 +1236,9 @@ export default function EditPdfWorkspace() {
                         />
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                        <span style={{ fontSize: "11px", opacity: 0.7, textAlign: "left" }}>Color</span>
+                        <span style={{ fontSize: "11px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.color")}
+                        </span>
                         <input
                           type="color"
                           value={defaultFontColor}
@@ -1176,7 +1255,9 @@ export default function EditPdfWorkspace() {
                 <>
                   <hr style={{ border: "none", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.15))", margin: "4px 0" }} />
                   <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <label style={{ fontSize: "12px", fontWeight: "600", color: "#2563EB", textAlign: "left" }}>Edit Selected Text</label>
+                    <label style={{ fontSize: "12px", fontWeight: "600", color: "#2563EB", textAlign: "left" }}>
+                      {t("editPdf.editSelectedText")}
+                    </label>
                     <input
                       type="text"
                       value={selectedTextItem.text}
@@ -1186,7 +1267,9 @@ export default function EditPdfWorkspace() {
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
                       <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>Size (Up to 300px)</span>
+                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.sizeUpTo300px")}
+                        </span>
                         <input
                           type="number"
                           min="8"
@@ -1198,7 +1281,9 @@ export default function EditPdfWorkspace() {
                       </div>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>Color</span>
+                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.color")}
+                        </span>
                         <input
                           type="color"
                           value={selectedTextItem.fontColor ?? "#111111"}
@@ -1210,34 +1295,50 @@ export default function EditPdfWorkspace() {
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginTop: "4px" }}>
                       <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>Weight</span>
+                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.weight")}
+                        </span>
                         <select
                           value={selectedTextItem.fontWeight ?? "normal"}
                           onChange={(e) => updateSelectedTextProp("fontWeight", e.target.value as "normal" | "bold")}
                           style={{ background: "transparent", color: "inherit", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "6px", padding: "6px", fontSize: "12px" }}
                         >
-                          <option value="normal" style={{ background: "var(--card-bg)" }}>Normal</option>
-                          <option value="bold" style={{ background: "var(--card-bg)" }}>Bold</option>
+                          <option value="normal" style={{ background: "var(--card-bg)" }}>
+                            {t("editPdf.normal")}
+                          </option>
+                          <option value="bold" style={{ background: "var(--card-bg)" }}>
+                            {t("editPdf.bold")}
+                          </option>
                         </select>
                       </div>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>Alignment</span>
+                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.alignment")}
+                        </span>
                         <select
                           value={selectedTextItem.textAlign ?? "left"}
                           onChange={(e) => updateSelectedTextProp("textAlign", e.target.value as "left" | "center" | "right")}
                           style={{ background: "transparent", color: "inherit", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "6px", padding: "6px", fontSize: "12px" }}
                         >
-                          <option value="left" style={{ background: "var(--card-bg)" }}>Left</option>
-                          <option value="center" style={{ background: "var(--card-bg)" }}>Center</option>
-                          <option value="right" style={{ background: "var(--card-bg)" }}>Right</option>
+                          <option value="left" style={{ background: "var(--card-bg)" }}>
+                            {t("editPdf.left")}
+                          </option>
+                          <option value="center" style={{ background: "var(--card-bg)" }}>
+                            {t("editPdf.center")}
+                          </option>
+                          <option value="right" style={{ background: "var(--card-bg)" }}>
+                            {t("editPdf.right")}
+                          </option>
                         </select>
                       </div>
                     </div>
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginTop: "4px" }}>
                       <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>Opacity</span>
+                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.opacity")}
+                        </span>
                         <input
                           type="range"
                           min="0.1"
@@ -1250,7 +1351,9 @@ export default function EditPdfWorkspace() {
                       </div>
 
                       <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>Direction</span>
+                        <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>
+                          {t("editPdf.direction")}
+                        </span>
                         <select
                           value={selectedTextItem.direction ?? "ltr"}
                           onChange={(e) => {
@@ -1260,8 +1363,12 @@ export default function EditPdfWorkspace() {
                           }}
                           style={{ background: "transparent", color: "inherit", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "6px", padding: "6px", fontSize: "12px" }}
                         >
-                          <option value="ltr" style={{ background: "var(--card-bg)" }}>LTR (English)</option>
-                          <option value="rtl" style={{ background: "var(--card-bg)" }}>RTL (Hebrew)</option>
+                          <option value="ltr" style={{ background: "var(--card-bg)" }}>
+                            {t("editPdf.ltrEnglish")}
+                          </option>
+                          <option value="rtl" style={{ background: "var(--card-bg)" }}>
+                            {t("editPdf.rtlHebrew")}
+                          </option>
                         </select>
                       </div>
                     </div>
@@ -1273,9 +1380,13 @@ export default function EditPdfWorkspace() {
                 <>
                   <hr style={{ border: "none", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.15))", margin: "4px 0" }} />
                   <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <label style={{ fontSize: "12px", fontWeight: "600", color: "#2563EB", textAlign: "left" }}>Image Controls</label>
+                    <label style={{ fontSize: "12px", fontWeight: "600", color: "#2563EB", textAlign: "left" }}>
+                      {t("editPdf.imageControls")}
+                    </label>
                     <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                      <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>Image Opacity (Transparency)</span>
+                      <span style={{ fontSize: "10px", opacity: 0.7, textAlign: "left" }}>
+                        {t("editPdf.imageOpacityTransparency")}
+                      </span>
                       <input
                         type="range"
                         min="0.1"
@@ -1294,21 +1405,23 @@ export default function EditPdfWorkspace() {
                 <>
                   <hr style={{ border: "none", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.15))", margin: "4px 0" }} />
                   <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <label style={{ fontSize: "12px", fontWeight: "600", color: "#2563EB", textAlign: "left" }}>Item Actions</label>
+                    <label style={{ fontSize: "12px", fontWeight: "600", color: "#2563EB", textAlign: "left" }}>
+                      {t("editPdf.itemActions")}
+                    </label>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
                       <button
                         type="button"
                         onClick={() => rotateSelectedItem(90)}
                         style={{ padding: "8px", background: "transparent", border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "6px", cursor: "pointer", fontSize: "12px", fontWeight: "500" }}
                       >
-                        Rotate 90°
+                        {t("editPdf.rotate90")}
                       </button>
                       <button
                         type="button"
                         onClick={deleteSelectedItem}
                         style={{ padding: "8px", background: "rgba(239, 68, 68, 0.15)", color: "#ef4444", border: "1px solid rgba(239, 68, 68, 0.3)", borderRadius: "6px", cursor: "pointer", fontSize: "12px", fontWeight: "600" }}
                       >
-                        Delete Item
+                        {t("editPdf.deleteItem")}
                       </button>
                     </div>
                   </div>
@@ -1325,7 +1438,7 @@ export default function EditPdfWorkspace() {
                   disabled={isExporting}
                   style={{ width: "100%", padding: "12px", background: "#2563EB", color: "#fff", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "14px" }}
                 >
-                  {isExporting ? "Exporting PDF..." : "Download Edited PDF"}
+                  {isExporting ? t("editPdf.exportingPdf") : t("editPdf.downloadEditedPdf")}
                 </button>
               </div>
             </div>
@@ -1360,7 +1473,12 @@ export default function EditPdfWorkspace() {
                   background: "#ffffff",
                 }}
               >
-                <canvas ref={canvasRef} className="edit-pdf-canvas" aria-label={`PDF page ${pageNumber}`} style={{ display: "block", maxWidth: "100%", height: "auto" }} />
+                <canvas
+                  ref={canvasRef}
+                  className="edit-pdf-canvas"
+                  aria-label={t("editPdf.pdfPage", { page: pageNumber })}
+                  style={{ display: "block", maxWidth: "100%", height: "auto" }}
+                />
 
                 {currentItems.map((item) => {
                   const isSelected = item.id === selectedItemId;
@@ -1430,7 +1548,7 @@ export default function EditPdfWorkspace() {
                               borderRadius: "50%",
                               cursor: "grab",
                             }}
-                            title="גרור לסיבוב חופשי"
+                            title={t("editPdf.dragToRotate")}
                           />
                         </>
                       )}
@@ -1460,7 +1578,7 @@ export default function EditPdfWorkspace() {
                     >
                       <img
                         src={item.src}
-                        alt="Added content"
+                        alt={t("editPdf.addedContent")}
                         draggable={false}
                         style={{ width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }}
                       />
@@ -1479,7 +1597,7 @@ export default function EditPdfWorkspace() {
                               borderRadius: "50%",
                               cursor: "se-resize",
                             }}
-                            title="גרור לשינוי גודל"
+                            title={t("editPdf.dragToResize")}
                           />
                           <span
                             onPointerDown={(event) => handleImageRotatePointerDown(event, item)}
@@ -1494,7 +1612,7 @@ export default function EditPdfWorkspace() {
                               borderRadius: "50%",
                               cursor: "grab",
                             }}
-                            title="גרור לסיבוב חופשי"
+                            title={t("editPdf.dragToRotate")}
                           />
                         </>
                       )}
@@ -1507,12 +1625,14 @@ export default function EditPdfWorkspace() {
         </div>
       )}
 
-      {error && <p className="pdf-error" role="alert" style={{ marginTop: "16px", color: "#ef4444", textAlign: "center" }}>{error}</p>}
+      {error && (
+        <p className="pdf-error" role="alert" style={{ marginTop: "16px", color: "#ef4444", textAlign: "center" }}>
+          {error}
+        </p>
+      )}
     </section>
 
-
-  <RelatedToolsSection items={relatedTools} />
-
+    <RelatedToolsSection items={relatedTools} />
   </main>
 );
 }

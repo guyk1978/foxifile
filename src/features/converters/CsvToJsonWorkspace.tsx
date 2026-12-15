@@ -312,13 +312,13 @@ export default function CsvToJsonWorkspace() {
       let canConvert = true;
 
       if (!/\.csv$/i.test(file.name) && !file.type.includes("csv")) {
-        error = "Unsupported file type. Please choose a .csv file.";
+        error = t("csvToJson.unsupportedFileType");
         canConvert = false;
       } else if (file.size === 0) {
-        error = "This file is empty.";
+        error = t("csvToJson.emptyFile");
         canConvert = false;
       } else if (file.size > MAX_FILE_SIZE) {
-        error = "The maximum supported file size is 100 MB.";
+        error = t("csvToJson.maxFileSize");
         canConvert = false;
       }
 
@@ -328,7 +328,7 @@ export default function CsvToJsonWorkspace() {
         try {
           csvText = await file.text();
         } catch {
-          error = "Could not read file text.";
+          error = t("csvToJson.couldNotReadFile");
           canConvert = false;
         }
       }
@@ -399,20 +399,18 @@ export default function CsvToJsonWorkspace() {
 
       return { blob, filename };
     } catch (conversionError) {
-      let errorMessage =
-        "We couldn't convert this CSV file. Please check its contents and try again.";
+      let errorMessage = t("csvToJson.conversionFailed");
 
       if (
         conversionError instanceof Error &&
         conversionError.message === "empty-csv"
       ) {
-        errorMessage = "This CSV file does not contain any data.";
+        errorMessage = t("csvToJson.emptyCsv");
       } else if (
         conversionError instanceof Error &&
         conversionError.message === "invalid-csv"
       ) {
-        errorMessage =
-          "This CSV file contains invalid quotation marks or formatting.";
+        errorMessage = t("csvToJson.invalidCsv");
       }
 
       updateFile(entry.id, (current) => ({
@@ -445,7 +443,9 @@ export default function CsvToJsonWorkspace() {
       if (res) {
         downloadBlob(res.blob, res.filename);
         setGlobalMessage(
-          `Successfully converted "${entry.file.name}" to JSON.`,
+          t("csvToJson.conversionSuccessOne", {
+            filename: entry.file.name,
+          }),
         );
       }
     } finally {
@@ -515,13 +515,13 @@ export default function CsvToJsonWorkspace() {
 
       if (successCount > 0) {
         setGlobalMessage(
-          `Successfully converted ${successCount} CSV file(s) to JSON.`,
+          t("csvToJson.conversionSuccessMany", {
+            count: successCount,
+          }),
         );
       }
     } catch {
-      setGlobalError(
-        "We couldn't complete batch conversion. Please try downloading files individually.",
-      );
+      setGlobalError(t("csvToJson.batchConversionFailed"));
     } finally {
       setIsProcessing(false);
     }
@@ -588,9 +588,7 @@ export default function CsvToJsonWorkspace() {
 
       downloadBlob(zipBlob, "foxifile-json-files.zip");
     } catch {
-      setGlobalError(
-        "We couldn't create the ZIP archive. Please download the JSON files individually.",
-      );
+      setGlobalError(t("csvToJson.zipCreationFailed"));
     } finally {
       setIsZipping(false);
     }
@@ -602,274 +600,270 @@ export default function CsvToJsonWorkspace() {
 
   const isBusy = isAdding || isProcessing || isZipping;
 
-  return (
-    <main dir={direction} className={styles.page}>
-      <section
-        dir={direction}
-        className={`tool-workspace remove-background-workspace csv-to-json-workspace ${styles.workspace}`}
-        aria-label="CSV to JSON workspace"
-      >
-        {files.length === 0 && (
-          <div className="tool-page-header">{header}</div>
-        )}
 
-        <GlobalToolUploadArea
-          inputRef={inputRef}
-          onChange={handleFileInputChange}
-          onFilesDrop={(droppedFiles) =>
-            void addFiles(Array.from(droppedFiles))
-          }
-          disabled={isBusy}
-          showTrigger
-          showHelper={files.length === 0}
-          emptyState={files.length === 0}
-          accept={ACCEPTED_CSV_TYPES}
-          multiple
-          triggerLabel={
-            files.length > 0 ? "Add more CSV files" : "Upload CSV files"
-          }
-          helperText={t("upload.privacy")}
-          instructionText="Drag and drop your CSV files here"
-          wrapperClassName={
-            files.length === 0 ? styles.uploadEmpty : styles.uploadHidden
-          }
-          icon={
-            <svg
-              width="48"
-              height="48"
-              viewBox="0 0 64 64"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
+  
+return (
+  <main dir={direction} className={styles.page}>
+    <section
+      dir={direction}
+      className={`tool-workspace remove-background-workspace csv-to-json-workspace ${styles.workspace}`}
+      aria-label={t("csvToJson.workspaceAriaLabel")}
+    >
+      {files.length === 0 && (
+        <div className="tool-page-header">{header}</div>
+      )}
+
+      <GlobalToolUploadArea
+        inputRef={inputRef}
+        onChange={handleFileInputChange}
+        onFilesDrop={(droppedFiles) =>
+          void addFiles(Array.from(droppedFiles))
+        }
+        disabled={isBusy}
+        showTrigger
+        showHelper={files.length === 0}
+        emptyState={files.length === 0}
+        accept={ACCEPTED_CSV_TYPES}
+        multiple
+        triggerLabel={
+          files.length > 0
+            ? t("csvToJson.addMoreCsvFiles")
+            : t("csvToJson.uploadCsvFiles")
+        }
+        helperText={t("upload.privacy")}
+        instructionText={t("csvToJson.dragDropCsvFiles")}
+        wrapperClassName={
+          files.length === 0 ? styles.uploadEmpty : styles.uploadHidden
+        }
+        icon={
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect
+              x="5"
+              y="13"
+              width="23"
+              height="37"
+              rx="3.5"
+              stroke="#2563EB"
+              strokeWidth="2.2"
+            />
+            <path
+              d="M10 21H23M10 28H23M10 35H23M10 42H23M16.5 21V46"
+              stroke="#8CC4FF"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M30 30H38M34 26L38 30L34 34"
+              stroke="#2563EB"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="41"
+              y="13"
+              width="18"
+              height="37"
+              rx="3.5"
+              fill="#25354D"
+              stroke="#2563EB"
+              strokeWidth="2.2"
+            />
+            <path
+              d="M49 22C46 22 46 25 46 28V29C46 31 44 32 43 32C44 32 46 33 46 35V36C46 39 46 42 49 42"
+              stroke="#8CC4FF"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M51 22C54 22 54 25 54 28V29C54 31 56 32 57 32C56 32 54 33 54 35V36C54 39 54 42 51 42"
+              stroke="#8CC4FF"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+        }
+      />
+
+      {files.length > 0 && (
+        <div className={styles.content}>
+          <div className={styles.fileColumn}>
+            <div
+              className="flip-image-file-panel"
+              style={{ width: "100%", margin: 0 }}
             >
-              <rect
-                x="5"
-                y="13"
-                width="23"
-                height="37"
-                rx="3.5"
-                stroke="#2563EB"
-                strokeWidth="2.2"
-              />
-              <path
-                d="M10 21H23M10 28H23M10 35H23M10 42H23M16.5 21V46"
-                stroke="#8CC4FF"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M30 30H38M34 26L38 30L34 34"
-                stroke="#2563EB"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <rect
-                x="41"
-                y="13"
-                width="18"
-                height="37"
-                rx="3.5"
-                fill="#25354D"
-                stroke="#2563EB"
-                strokeWidth="2.2"
-              />
-              <path
-                d="M49 22C46 22 46 25 46 28V29C46 31 44 32 43 32C44 32 46 33 46 35V36C46 39 46 42 49 42"
-                stroke="#8CC4FF"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M51 22C54 22 54 25 54 28V29C54 31 56 32 57 32C56 32 54 33 54 35V36C54 39 54 42 51 42"
-                stroke="#8CC4FF"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            </svg>
-          }
-        />
+              <div className="flip-image-section-heading">
+                <span>{t("csvToJson.csvFiles")}</span>
+                <span>{files.length}</span>
+              </div>
 
-        {files.length > 0 && (
-          <div className={styles.content}>
-            <div className={styles.fileColumn}>
               <div
-                className="flip-image-file-panel"
-                style={{ width: "100%", margin: 0 }}
+                className="flip-image-file-list"
+                style={{ maxHeight: "360px", overflowY: "auto" }}
               >
-                <div className="flip-image-section-heading">
-                  <span>CSV Files</span>
-                  <span>{files.length}</span>
-                </div>
-
-                <div
-                  className="flip-image-file-list"
-                  style={{ maxHeight: "360px", overflowY: "auto" }}
-                >
-                  {files.map((entry) => (
-                    <div
-                      className={`flip-image-file-row${
-                        selectedFile?.id === entry.id ? " is-selected" : ""
-                      }`}
-                      key={entry.id}
+                {files.map((entry) => (
+                  <div
+                    className={`flip-image-file-row${
+                      selectedFile?.id === entry.id ? " is-selected" : ""
+                    }`}
+                    key={entry.id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "0.75rem",
+                      padding: "0.5rem",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="flip-image-file-select"
+                      onClick={() => setSelectedId(entry.id)}
+                      disabled={isBusy}
+                      aria-pressed={selectedFile?.id === entry.id}
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "space-between",
                         gap: "0.75rem",
-                        padding: "0.5rem",
+                        flex: 1,
+                        minWidth: 0,
+                        background: "none",
+                        border: "none",
+                        textAlign: "left",
+                        cursor: "pointer",
+                        color: "inherit",
                       }}
                     >
-                      <button
-                        type="button"
-                        className="flip-image-file-select"
-                        onClick={() => setSelectedId(entry.id)}
-                        disabled={isBusy}
-                        aria-pressed={selectedFile?.id === entry.id}
+                      <div className={styles.fileTypeIcon}>CSV</div>
+
+                      <span
+                        className="flip-image-file-details"
                         style={{
                           display: "flex",
-                          alignItems: "center",
-                          gap: "0.75rem",
-                          flex: 1,
+                          flexDirection: "column",
                           minWidth: 0,
-                          background: "none",
-                          border: "none",
-                          textAlign: "left",
-                          cursor: "pointer",
-                          color: "inherit",
+                          flex: 1,
                         }}
                       >
-                        <div className={styles.fileTypeIcon}>CSV</div>
-
-                        <span
-                          className="flip-image-file-details"
+                        <strong
+                          title={entry.file.name}
                           style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            minWidth: 0,
-                            flex: 1,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                            fontSize: "13px",
                           }}
                         >
-                          <strong
-                            title={entry.file.name}
-                            style={{
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              fontSize: "13px",
-                            }}
-                          >
-                            <UploadedFileName
-                              value={entry.file.name}
-                              focusable={false}
-                            />
-                          </strong>
+                          <UploadedFileName
+                            value={entry.file.name}
+                            focusable={false}
+                          />
+                        </strong>
 
-                          <small style={{ fontSize: "11px", opacity: 0.7 }}>
-                            {formatFileSize(entry.file.size)}
-                            {entry.status === "converting" && " · Converting..."}
-                            {entry.status === "ready" && " · Done"}
-                            {entry.status === "error" && " · Error"}
-                          </small>
-                        </span>
-                      </button>
+                        <small style={{ fontSize: "11px", opacity: 0.7 }}>
+                          {formatFileSize(entry.file.size)}
+                          {entry.status === "converting" &&
+                            ` · ${t("csvToJson.convertingStatus")}`}
+                          {entry.status === "ready" &&
+                            ` · ${t("csvToJson.doneStatus")}`}
+                          {entry.status === "error" &&
+                            ` · ${t("csvToJson.errorStatus")}`}
+                        </small>
+                      </span>
+                    </button>
 
-                      <div className={styles.fileActions}>
-                        {entry.status === "ready" &&
-                        entry.outputBlob &&
-                        entry.outputFilename ? (
-                          <button
-                            type="button"
-                            className="add-text-to-image-secondary-button"
-                            onClick={() =>
-                              downloadBlob(
-                                entry.outputBlob!,
-                                entry.outputFilename,
-                              )
-                            }
-                            style={{
-                              padding: "0.3rem 0.6rem",
-                              fontSize: "12px",
-                              whiteSpace: "nowrap",
-                            }}
-                            title="Download JSON"
-                          >
-                            Save
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="add-text-to-image-secondary-button"
-                            onClick={() => void handleConvertOne(entry.id)}
-                            disabled={isBusy || !entry.canConvert}
-                            style={{
-                              padding: "0.3rem 0.6rem",
-                              fontSize: "12px",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {entry.status === "converting" ? "..." : "Convert"}
-                          </button>
-                        )}
-
+                    <div className={styles.fileActions}>
+                      {entry.status === "ready" &&
+                      entry.outputBlob &&
+                      entry.outputFilename ? (
                         <button
                           type="button"
-                          className="flip-image-remove-button"
-                          onClick={() => handleRemoveFile(entry.id)}
-                          disabled={isBusy}
-                          aria-label={`Remove ${entry.file.name}`}
-                          title="Remove file"
+                          className="add-text-to-image-secondary-button"
+                          onClick={() =>
+                            downloadBlob(
+                              entry.outputBlob!,
+                              entry.outputFilename,
+                            )
+                          }
+                          style={{
+                            padding: "0.3rem 0.6rem",
+                            fontSize: "12px",
+                            whiteSpace: "nowrap",
+                          }}
+                          title={t("csvToJson.downloadJson")}
                         >
-                          ×
+                          {t("common.save")}
                         </button>
-                      </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="add-text-to-image-secondary-button"
+                          onClick={() => void handleConvertOne(entry.id)}
+                          disabled={isBusy || !entry.canConvert}
+                          style={{
+                            padding: "0.3rem 0.6rem",
+                            fontSize: "12px",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {entry.status === "converting"
+                            ? "..."
+                            : t("csvToJson.convert")}
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="flip-image-remove-button"
+                        onClick={() => handleRemoveFile(entry.id)}
+                        disabled={isBusy}
+                        aria-label={t("csvToJson.removeFileAria", {
+                          filename: entry.file.name,
+                        })}
+                        title={t("csvToJson.removeFileTitle")}
+                      >
+                        ×
+                      </button>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
+            </div>
 
-              <div className={styles.batchActions}>
-                <button
-                  className="action-button pdf-action-button"
-                  type="button"
-                  disabled={isBusy || files.length === 0}
-                  onClick={() => void handleConvertAll()}
-                  style={{
-                    width: "100%",
-                    margin: 0,
-                    padding: "0.75rem 1.5rem",
-                  }}
-                >
-                  {isProcessing
-                    ? "Converting CSV files..."
-                    : files.length > 1
-                      ? `Convert all files to JSON (${files.length})`
-                      : "Convert to JSON"}
-                </button>
+            <div className={styles.batchActions}>
+              <button
+                className="action-button pdf-action-button"
+                type="button"
+                disabled={isBusy || files.length === 0}
+                onClick={() => void handleConvertAll()}
+                style={{
+                  width: "100%",
+                  margin: 0,
+                  padding: "0.75rem 1.5rem",
+                }}
+              >
+                {isProcessing
+                  ? t("csvToJson.convertingCsvFiles")
+                  : files.length > 1
+                    ? t("csvToJson.convertAllFiles", {
+                        count: files.length,
+                      })
+                    : t("csvToJson.convertToJson")}
+              </button>
 
-                <div className={styles.secondaryActions}>
-                  {readyCount > 1 && (
-                    <button
-                      type="button"
-                      className="add-text-to-image-secondary-button"
-                      onClick={() => void handleDownloadAllZip()}
-                      disabled={isBusy}
-                      style={{
-                        flex: 1,
-                        padding: "0.6rem 1rem",
-                        fontSize: "13px",
-                      }}
-                    >
-                      {isZipping
-                        ? "Creating ZIP..."
-                        : `Download All ZIP (${readyCount})`}
-                    </button>
-                  )}
-
+              <div className={styles.secondaryActions}>
+                {readyCount > 1 && (
                   <button
                     type="button"
                     className="add-text-to-image-secondary-button"
-                    onClick={handleClearAll}
+                    onClick={() => void handleDownloadAllZip()}
                     disabled={isBusy}
                     style={{
                       flex: 1,
@@ -877,110 +871,130 @@ export default function CsvToJsonWorkspace() {
                       fontSize: "13px",
                     }}
                   >
-                    Clear All
+                    {isZipping
+                      ? t("csvToJson.creatingZip")
+                      : t("csvToJson.downloadAllZip", {
+                          count: readyCount,
+                        })}
                   </button>
-                </div>
+                )}
+
+                <button
+                  type="button"
+                  className="add-text-to-image-secondary-button"
+                  onClick={handleClearAll}
+                  disabled={isBusy}
+                  style={{
+                    flex: 1,
+                    padding: "0.6rem 1rem",
+                    fontSize: "13px",
+                  }}
+                >
+                  {t("csvToJson.clearAll")}
+                </button>
               </div>
             </div>
+          </div>
 
-            <div className={styles.previewColumn}>
-              {selectedFile && (
-                <div
-                  className="flip-image-preview-panel"
-                  style={{ width: "100%", margin: 0 }}
-                >
-                  <div className="flip-image-section-heading">
-                    <span>
-                      File Preview (
-                      <UploadedFileName value={selectedFile.file.name} />)
-                    </span>
-                    <span>{formatFileSize(selectedFile.file.size)}</span>
-                  </div>
+          <div className={styles.previewColumn}>
+            {selectedFile && (
+              <div
+                className="flip-image-preview-panel"
+                style={{ width: "100%", margin: 0 }}
+              >
+                <div className="flip-image-section-heading">
+                  <span>
+                    {t("csvToJson.filePreview")} (
+                    <UploadedFileName value={selectedFile.file.name} />)
+                  </span>
+                  <span>{formatFileSize(selectedFile.file.size)}</span>
+                </div>
 
-                  <div className={styles.previewContent}>
-                    {selectedFile.error ? (
-                      <div className={styles.fileError}>
-                        {selectedFile.error}
+                <div className={styles.previewContent}>
+                  {selectedFile.error ? (
+                    <div className={styles.fileError}>
+                      {selectedFile.error}
+                    </div>
+                  ) : (
+                    <>
+                      <div className={styles.previewBlock}>
+                        <span className={styles.previewLabel}>
+                          {t("csvToJson.csvSourcePreview")}
+                        </span>
+                        <pre className={styles.sourcePreview}>
+                          {selectedFile.csvText
+                            ? selectedFile.csvText.slice(0, 1000) +
+                              (selectedFile.csvText.length > 1000
+                                ? "\n..."
+                                : "")
+                            : t("csvToJson.loading")}
+                        </pre>
                       </div>
-                    ) : (
-                      <>
+
+                      {selectedFile.jsonText && (
                         <div className={styles.previewBlock}>
                           <span className={styles.previewLabel}>
-                            CSV Source Preview:
+                            {t("csvToJson.generatedJsonOutput")}
                           </span>
-                          <pre className={styles.sourcePreview}>
-                            {selectedFile.csvText
-                              ? selectedFile.csvText.slice(0, 1000) +
-                                (selectedFile.csvText.length > 1000
-                                  ? "\n..."
-                                  : "")
-                              : "Loading..."}
+                          <pre className={styles.jsonPreview}>
+                            {selectedFile.jsonText.slice(0, 1500) +
+                              (selectedFile.jsonText.length > 1500
+                                ? "\n..."
+                                : "")}
                           </pre>
+
+                          <button
+                            className="watermark-image-export-button"
+                            type="button"
+                            onClick={() => {
+                              if (
+                                selectedFile.outputBlob &&
+                                selectedFile.outputFilename
+                              ) {
+                                downloadBlob(
+                                  selectedFile.outputBlob,
+                                  selectedFile.outputFilename,
+                                );
+                              }
+                            }}
+                            style={{ width: "100%", marginTop: "0.5rem" }}
+                          >
+                            {t("csvToJson.downloadJsonFile")}
+                          </button>
                         </div>
-
-                        {selectedFile.jsonText && (
-                          <div className={styles.previewBlock}>
-                            <span className={styles.previewLabel}>
-                              Generated JSON Output:
-                            </span>
-                            <pre className={styles.jsonPreview}>
-                              {selectedFile.jsonText.slice(0, 1500) +
-                                (selectedFile.jsonText.length > 1500
-                                  ? "\n..."
-                                  : "")}
-                            </pre>
-
-                            <button
-                              className="watermark-image-export-button"
-                              type="button"
-                              onClick={() => {
-                                if (
-                                  selectedFile.outputBlob &&
-                                  selectedFile.outputFilename
-                                ) {
-                                  downloadBlob(
-                                    selectedFile.outputBlob,
-                                    selectedFile.outputFilename,
-                                  );
-                                }
-                              }}
-                              style={{ width: "100%", marginTop: "0.5rem" }}
-                            >
-                              Download JSON file
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
+                      )}
+                    </>
+                  )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
-        )}
+        </div>
+      )}
 
-        {globalError && (
-          <p
-            className="csv-to-json-error"
-            role="alert"
-            style={{ marginTop: "1rem" }}
-          >
-            {globalError}
-          </p>
-        )}
+      {globalError && (
+        <p
+          className="csv-to-json-error"
+          role="alert"
+          style={{ marginTop: "1rem" }}
+        >
+          {globalError}
+        </p>
+      )}
 
-        {globalMessage && (
-          <p
-            className="csv-to-json-status"
-            role="status"
-            style={{ marginTop: "1rem" }}
-          >
-            {globalMessage}
-          </p>
-        )}
-      </section>
+      {globalMessage && (
+        <p
+          className="csv-to-json-status"
+          role="status"
+          style={{ marginTop: "1rem" }}
+        >
+          {globalMessage}
+        </p>
+      )}
+    </section>
 
-      <RelatedToolsSection items={relatedTools} />
-    </main>
-  );
+    <RelatedToolsSection items={relatedTools} />
+  </main>
+);
+
 }

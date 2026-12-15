@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +11,9 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import useLocalization from "@/features/localization/useLocalization";
+
+type Translate = ReturnType<typeof useLocalization>["t"];
 
 type ResizeMode = "dimensions" | "percentage";
 type OutputFormat = "webp" | "jpeg" | "png";
@@ -63,6 +67,7 @@ function canvasToBlob(
   canvas: HTMLCanvasElement,
   format: OutputFormat,
   quality: number,
+  t: Translate,
 ): Promise<Blob> {
   const mimeType = `image/${format}`;
 
@@ -70,7 +75,13 @@ function canvasToBlob(
     canvas.toBlob(
       (blob) => {
         if (!blob || blob.type !== mimeType) {
-          reject(new Error(`${format.toUpperCase()} export is not supported by this browser.`));
+          reject(
+            new Error(
+              t("resizeImage.browserExportUnsupported", {
+                format: format.toUpperCase(),
+              }),
+            ),
+          );
           return;
         }
         resolve(blob);
@@ -86,6 +97,7 @@ async function resizeSingleImage(
   originalWidth: number,
   originalHeight: number,
   settings: ResizeSettings,
+  t: Translate,
 ): Promise<{ blob: Blob; outputName: string; resultText: string }> {
   let bitmap: ImageBitmap | null = null;
   let canvas: HTMLCanvasElement | null = null;
@@ -112,7 +124,7 @@ async function resizeSingleImage(
       targetHeight > 32767 ||
       targetWidth * targetHeight > 100_000_000
     ) {
-      throw new Error("Please choose valid dimensions within the supported image size limits.");
+      throw new Error(t("resizeImage.invalidDimensions"));
     }
 
     canvas = document.createElement("canvas");
@@ -121,7 +133,7 @@ async function resizeSingleImage(
 
     const context = canvas.getContext("2d");
     if (!context) {
-      throw new Error("Your browser could not process this image.");
+      throw new Error(t("resizeImage.browserProcessError"));
     }
 
     if (settings.format === "jpeg") {
@@ -131,7 +143,13 @@ async function resizeSingleImage(
 
     context.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
 
-    const outputBlob = await canvasToBlob(canvas, settings.format, settings.quality);
+    const outputBlob = await canvasToBlob(
+      canvas,
+      settings.format,
+      settings.quality,
+      t,
+    );
+
     const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
     const outputName = `${baseName}-resized.${settings.format}`;
     const resultText = `${targetWidth} × ${targetHeight} px · ${settings.format.toUpperCase()} · ${formatBytes(outputBlob.size)}`;
@@ -147,6 +165,8 @@ async function resizeSingleImage(
 }
 
 export default function ResizeImageWorkspace() {
+  const { t } = useLocalization();
+
   const [items, setItems] = useState<ImageItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -211,7 +231,9 @@ export default function ResizeImageWorkspace() {
     try {
       for (const file of selectedFiles) {
         if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) {
-          failures.push(`${file.name}: Unsupported file type.`);
+          failures.push(
+            `${file.name}: ${t("resizeImage.unsupportedFileType")}`,
+          );
           continue;
         }
 
@@ -227,7 +249,7 @@ export default function ResizeImageWorkspace() {
           bitmap = await createImageBitmap(sourceBlob);
 
           if (!bitmap.width || !bitmap.height) {
-            throw new Error("Invalid image dimensions.");
+            throw new Error(t("resizeImage.invalidImageDimensions"));
           }
 
           const width = bitmap.width;
@@ -266,15 +288,24 @@ export default function ResizeImageWorkspace() {
           bitmap?.close();
           if (previewUrl) URL.revokeObjectURL(previewUrl);
           knownFilesRef.current.delete(fileKey);
-          failures.push(`${file.name}: ${caught instanceof Error ? caught.message : "Failed to load image."}`);
+
+          const errorMessage =
+            caught instanceof Error
+              ? caught.message
+              : t("resizeImage.failedLoadImage");
+
+          failures.push(`${file.name}: ${errorMessage}`);
         }
       }
     } finally {
       setIsLoadingFiles(false);
     }
 
-    if (failures.length) setError(failures.join(" "));
-    else if (addedCount > 0) setMessage(`${addedCount} image(s) added successfully.`);
+    if (failures.length) {
+      setError(failures.join(" "));
+    } else if (addedCount > 0) {
+      setMessage(t("resizeImage.imagesAdded", { count: addedCount }));
+    }
   }
 
   function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
@@ -314,7 +345,9 @@ export default function ResizeImageWorkspace() {
     setMessage("");
   }
 
-  function updateActiveSettings(updater: (prev: ResizeSettings) => ResizeSettings) {
+  function updateActiveSettings(
+    updater: (prev: ResizeSettings) => ResizeSettings,
+  ) {
     if (!activeItem) return;
     const current: ResizeSettings = activeItem.settingsOverride ?? {
       mode: globalMode,
@@ -328,7 +361,11 @@ export default function ResizeImageWorkspace() {
     const updated = updater(current);
 
     setItems((curr) =>
-      curr.map((item) => (item.id === activeItem.id ? { ...item, settingsOverride: updated } : item)),
+      curr.map((item) =>
+        item.id === activeItem.id
+          ? { ...item, settingsOverride: updated }
+          : item,
+      ),
     );
   }
 
@@ -349,7 +386,11 @@ export default function ResizeImageWorkspace() {
     };
 
     setItems((curr) =>
-      curr.map((it) => (it.id === itemToResize.id ? { ...it, status: "processing", processingError: null } : it)),
+      curr.map((it) =>
+        it.id === itemToResize.id
+          ? { ...it, status: "processing", processingError: null }
+          : it,
+      ),
     );
 
     try {
@@ -358,6 +399,7 @@ export default function ResizeImageWorkspace() {
         itemToResize.originalWidth,
         itemToResize.originalHeight,
         settings,
+        t,
       );
 
       setItems((curr) =>
@@ -375,11 +417,23 @@ export default function ResizeImageWorkspace() {
       );
 
       downloadBlob(blob, outputName);
-      setMessage(`Image "${itemToResize.file.name}" resized successfully.`);
+      setMessage(
+        t("resizeImage.imageResizedSuccessfully", {
+          name: itemToResize.file.name,
+        }),
+      );
     } catch (caught) {
-      const errText = caught instanceof Error ? caught.message : "Failed to resize image.";
+      const errText =
+        caught instanceof Error
+          ? caught.message
+          : t("resizeImage.failedResizeImage");
+
       setItems((curr) =>
-        curr.map((it) => (it.id === itemToResize.id ? { ...it, status: "failed", processingError: errText } : it)),
+        curr.map((it) =>
+          it.id === itemToResize.id
+            ? { ...it, status: "failed", processingError: errText }
+            : it,
+        ),
       );
       setError(errText);
     } finally {
@@ -409,7 +463,11 @@ export default function ResizeImageWorkspace() {
       };
 
       setItems((curr) =>
-        curr.map((it) => (it.id === item.id ? { ...it, status: "processing", processingError: null } : it)),
+        curr.map((it) =>
+          it.id === item.id
+            ? { ...it, status: "processing", processingError: null }
+            : it,
+        ),
       );
 
       try {
@@ -418,6 +476,7 @@ export default function ResizeImageWorkspace() {
           item.originalWidth,
           item.originalHeight,
           settings,
+          t,
         );
 
         setItems((curr) =>
@@ -435,16 +494,35 @@ export default function ResizeImageWorkspace() {
         );
         successCount += 1;
       } catch (caught) {
-        const errText = caught instanceof Error ? caught.message : "Failed to resize.";
+        const errText =
+          caught instanceof Error
+            ? caught.message
+            : t("resizeImage.failedResize");
+
         setItems((curr) =>
-          curr.map((it) => (it.id === item.id ? { ...it, status: "failed", processingError: errText } : it)),
+          curr.map((it) =>
+            it.id === item.id
+              ? { ...it, status: "failed", processingError: errText }
+              : it,
+          ),
         );
         failureCount += 1;
       }
     }
 
     setIsProcessing(false);
-    setMessage(`${successCount} of ${items.length} images resized successfully.${failureCount > 0 ? ` ${failureCount} failed.` : ""}`);
+
+    const summary = t("resizeImage.resizeAllSummary", {
+      successCount,
+      totalCount: items.length,
+    });
+
+    const failuresText =
+      failureCount > 0
+        ? ` ${t("resizeImage.resizeFailures", { count: failureCount })}`
+        : "";
+
+    setMessage(`${summary}${failuresText}`);
   }
 
   useEffect(() => {
@@ -453,7 +531,9 @@ export default function ResizeImageWorkspace() {
   }, [setOpenFilePicker]);
 
   async function handleDownloadAllZip() {
-    const completed = items.filter((it) => it.status === "completed" && it.resultBlob && it.outputName);
+    const completed = items.filter(
+      (it) => it.status === "completed" && it.resultBlob && it.outputName,
+    );
     if (completed.length === 0 || isCreatingZip) return;
 
     setIsCreatingZip(true);
@@ -481,448 +561,966 @@ export default function ResizeImageWorkspace() {
 
       const archive = await zip.generateAsync({ type: "blob" });
       downloadBlob(archive, "resized-images.zip");
-      setMessage(`ZIP archive created with ${completed.length} resized images.`);
+
+      setMessage(
+        t("resizeImage.zipCreated", { count: completed.length }),
+      );
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Failed to create ZIP.");
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : t("resizeImage.failedCreateZip"),
+      );
     } finally {
       setIsCreatingZip(false);
     }
   }
 
-  
-return (
-  <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
-    <section className="tool-workspace remove-background-workspace" aria-label="Remove background workspace" style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}>
-      <div className="ri-empty-state">
-        {items.length === 0 && (
-          <div className="circle-crop-empty-state">
-            <div className="tool-page-header">{header}</div>
+  return (
+    <main
+      style={{
+        width: "100%",
+        maxWidth: "100%",
+        boxSizing: "border-box",
+        paddingBottom: "4rem",
+      }}
+    >
+      <section
+        className="tool-workspace remove-background-workspace"
+        aria-label={t("resizeImage.workspace")}
+        style={{
+          width: "100%",
+          maxWidth: "100%",
+          padding: "1.5rem 1rem",
+          boxSizing: "border-box",
+        }}
+      >
+        <div className="ri-empty-state">
+          {items.length === 0 && (
+            <div className="circle-crop-empty-state">
+              <div className="tool-page-header">{header}</div>
 
-            <GlobalToolUploadArea
-              inputRef={initialInputRef}
-              onChange={handleInputChange}
-              onFilesDrop={(files) => void addFiles(Array.from(files))}
-              disabled={isProcessing || isLoadingFiles}
-              accept="image/*,.heic,.heif"
-              multiple
-              emptyState
-              instructionText="Drag and drop your images here"
-              triggerLabel="Upload images"
-              helperText="Your files are processed locally in your browser and are not uploaded."
-              showTrigger
-              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* אזור העבודה המלא מופיע מיד מתחת להעלאה ברגע שיש קבצים */}
-      {items.length > 0 && (
-        <div className="resize-image-workspace-grid resize-image-mobile-layout" style={{ display: "grid", gridTemplateColumns: "minmax(0, 420px) minmax(0, 1fr)", gridTemplateRows: "auto", width: "100%", gap: "24px", marginTop: "24px", alignItems: "start", minWidth: 0 }}>
-
-          {/* צד שמאל: תצוגה מקדימה ראשית ורשימת הקבצים */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "20px", minWidth: 0, gridColumn: "2", gridRow: "1", alignSelf: "start" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <h3 style={{ fontSize: "18px", fontWeight: "600" }}>Image preview</h3>
-                <p style={{ fontSize: "13px", opacity: 0.7 }}>
-                  {activeItem
-                    ? `${activeItem.originalWidth} × ${activeItem.originalHeight} px`
-                    : "Select an image to preview"}
-                </p>
-              </div>
-              {activeItem && (
-                <span style={{ padding: "4px 10px", borderRadius: "0", fontSize: "12px", border: "1px solid #d1d5db", opacity: 0.8 }}>
-                  {activeItem.status === "pending" && "Ready"}
-                  {activeItem.status === "processing" && "Resizing"}
-                  {activeItem.status === "completed" && "Resized"}
-                  {activeItem.status === "failed" && "Failed"}
-                </span>
-              )}
+              <GlobalToolUploadArea
+                inputRef={initialInputRef}
+                onChange={handleInputChange}
+                onFilesDrop={(files) => void addFiles(Array.from(files))}
+                disabled={isProcessing || isLoadingFiles}
+                accept="image/*,.heic,.heif"
+                multiple
+                emptyState
+                instructionText={t("upload.dropImages")}
+                triggerLabel={t("upload.uploadImages")}
+                helperText={t("upload.privacy")}
+                showTrigger
+                wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+              />
             </div>
+          )}
+        </div>
 
-            {activeItem ? (
-              <div style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "0", padding: "16px", textAlign: "center", background: "#ffffff", minWidth: 0, overflow: "hidden" }}>
-                <div style={{ maxHeight: "400px", display: "flex", justifyContent: "center", alignItems: "center", overflow: "hidden" }}>
-                  <img
-                    src={activeItem.previewUrl}
-                    alt={activeItem.file.name}
-                    style={{ maxWidth: "100%", maxHeight: "380px", objectFit: "contain", borderRadius: "0" }}
-                    draggable={false}
-                  />
+        {/* אזור העבודה המלא מופיע מיד מתחת להעלאה ברגע שיש קבצים */}
+        {items.length > 0 && (
+          <div
+            className="resize-image-workspace-grid resize-image-mobile-layout"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 420px) minmax(0, 1fr)",
+              gridTemplateRows: "auto",
+              width: "100%",
+              gap: "24px",
+              marginTop: "24px",
+              alignItems: "start",
+              minWidth: 0,
+            }}
+          >
+            {/* צד שמאל: תצוגה מקדימה ראשית ורשימת הקבצים */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "20px",
+                minWidth: 0,
+                gridColumn: "2",
+                gridRow: "1",
+                alignSelf: "start",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <div>
+                  <h3 style={{ fontSize: "18px", fontWeight: "600" }}>
+                    {t("resizeImage.imagePreview")}
+                  </h3>
+                  <p style={{ fontSize: "13px", opacity: 0.7 }}>
+                    {activeItem
+                      ? `${activeItem.originalWidth} × ${activeItem.originalHeight} px`
+                      : t("resizeImage.selectImageToPreview")}
+                  </p>
                 </div>
-                <p title={activeItem.file.name} style={{ marginTop: "12px", fontSize: "14px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
-                  <UploadedFileName value={activeItem.file.name} />
-                </p>
+                {activeItem && (
+                  <span
+                    style={{
+                      padding: "4px 10px",
+                      borderRadius: "0",
+                      fontSize: "12px",
+                      border: "1px solid #d1d5db",
+                      opacity: 0.8,
+                    }}
+                  >
+                    {activeItem.status === "pending" && t("resizeImage.ready")}
+                    {activeItem.status === "processing" && t("resizeImage.resizing")}
+                    {activeItem.status === "completed" && t("resizeImage.resized")}
+                    {activeItem.status === "failed" && t("resizeImage.failed")}
+                  </span>
+                )}
               </div>
-            ) : (
-              <div style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "0", padding: "40px", textAlign: "center", opacity: 0.6 }}>
-                <p>No image selected.</p>
-              </div>
-            )}
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "10px" }}>
-              <div>
-                <h3 style={{ fontSize: "16px", fontWeight: "600" }}>Your images</h3>
-                <p style={{ fontSize: "12px", opacity: 0.7 }}>{items.length} image{items.length === 1 ? "" : "s"} in workspace</p>
-              </div>
-              <div style={{ display: "flex", gap: "8px" }}>
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  disabled={isProcessing || isLoadingFiles}
-                  style={{ padding: "6px 12px", borderRadius: "0", border: "1px solid #d1d5db", opacity: 0.8, background: "#ffffff", cursor: "pointer" }}
-                >
-                  Clear all
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadAllZip}
-                  disabled={isProcessing || isCreatingZip || !items.some((it) => it.status === "completed")}
-                  style={{ padding: "6px 12px", borderRadius: "0", background: "#2563eb", border: "none", color: "#fff", cursor: "pointer", fontWeight: "500" }}
-                >
-                  {isCreatingZip ? "Creating ZIP..." : "Download all ZIP"}
-                </button>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "300px", overflowY: "auto", paddingRight: "4px" }}>
-              {items.map((item) => (
+              {activeItem ? (
                 <div
-                  key={item.id}
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    border: item.id === activeId ? "2px solid #2563eb" : "1px solid var(--border-color, rgba(128,128,128,0.2))",
+                    border: "1px solid var(--border-color, rgba(128,128,128,0.2))",
                     borderRadius: "0",
-                    padding: "8px 12px",
-                    gap: "12px",
+                    padding: "16px",
+                    textAlign: "center",
                     background: "#ffffff",
                     minWidth: 0,
-                    overflow: "hidden"
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      maxHeight: "400px",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <img
+                      src={activeItem.previewUrl}
+                      alt={activeItem.file.name}
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "380px",
+                        objectFit: "contain",
+                        borderRadius: "0",
+                      }}
+                      draggable={false}
+                    />
+                  </div>
+                  <p
+                    title={activeItem.file.name}
+                    style={{
+                      marginTop: "12px",
+                      fontSize: "14px",
+                      fontWeight: "500",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      maxWidth: "100%",
+                    }}
+                  >
+                    <UploadedFileName value={activeItem.file.name} />
+                  </p>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    border: "1px solid var(--border-color, rgba(128,128,128,0.2))",
+                    borderRadius: "0",
+                    padding: "40px",
+                    textAlign: "center",
+                    opacity: 0.6,
+                  }}
+                >
+                  <p>{t("resizeImage.noImageSelected")}</p>
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginTop: "10px",
+                }}
+              >
+                <div>
+                  <h3 style={{ fontSize: "16px", fontWeight: "600" }}>
+                    {t("resizeImage.yourImages")}
+                  </h3>
+                  <p style={{ fontSize: "12px", opacity: 0.7 }}>
+                    {t("resizeImage.imagesInWorkspace", { count: items.length })}
+                  </p>
+                </div>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    disabled={isProcessing || isLoadingFiles}
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "0",
+                      border: "1px solid #d1d5db",
+                      opacity: 0.8,
+                      background: "#ffffff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {t("resizeImage.clearAll")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadAllZip}
+                    disabled={
+                      isProcessing ||
+                      isCreatingZip ||
+                      !items.some((it) => it.status === "completed")
+                    }
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: "0",
+                      background: "#2563eb",
+                      border: "none",
+                      color: "#fff",
+                      cursor: "pointer",
+                      fontWeight: "500",
+                    }}
+                  >
+                    {isCreatingZip
+                      ? t("resizeImage.creatingZip")
+                      : t("resizeImage.downloadAllZip")}
+                  </button>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                  maxHeight: "300px",
+                  overflowY: "auto",
+                  paddingRight: "4px",
+                }}
+              >
+                {items.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      border:
+                        item.id === activeId
+                          ? "2px solid #2563eb"
+                          : "1px solid var(--border-color, rgba(128,128,128,0.2))",
+                      borderRadius: "0",
+                      padding: "8px 12px",
+                      gap: "12px",
+                      background: "#ffffff",
+                      minWidth: 0,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveId(item.id);
+                        setError("");
+                        setMessage("");
+                      }}
+                      disabled={isProcessing}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        background: "none",
+                        border: "none",
+                        textAlign: "left",
+                        cursor: "pointer",
+                        flex: 1,
+                        minWidth: 0,
+                        overflow: "hidden",
+                        color: "#111827",
+                      }}
+                    >
+                      <img
+                        src={item.previewUrl}
+                        alt=""
+                        width={40}
+                        height={40}
+                        style={{
+                          borderRadius: "0",
+                          objectFit: "cover",
+                          flexShrink: 0,
+                        }}
+                        draggable={false}
+                      />
+                      <span
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          minWidth: 0,
+                          overflow: "hidden",
+                          flex: 1,
+                        }}
+                      >
+                        <span
+                          title={item.file.name}
+                          style={{
+                            fontSize: "13px",
+                            fontWeight: "500",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            width: "100%",
+                          }}
+                        >
+                          <UploadedFileName
+                            value={item.file.name}
+                            focusable={false}
+                          />
+                        </span>
+                        <span style={{ fontSize: "11px", opacity: 0.7 }}>
+                          {item.originalWidth} × {item.originalHeight} px ·{" "}
+                          {formatBytes(item.file.size)}
+                        </span>
+                        {item.resizeResultText && (
+                          <span
+                            style={{
+                              fontSize: "11px",
+                              color: "#2563eb",
+                              fontWeight: "500",
+                            }}
+                          >
+                            {item.resizeResultText}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "6px",
+                        alignItems: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {item.status === "completed" &&
+                        item.resultBlob &&
+                        item.outputName && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              downloadBlob(item.resultBlob!, item.outputName!)
+                            }
+                            disabled={isCreatingZip}
+                            style={{
+                              padding: "4px 8px",
+                              background: "#f3f4f6",
+                              color: "#111827",
+                              border: "1px solid #d1d5db",
+                              borderRadius: "0",
+                              fontSize: "11px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {t("resizeImage.download")}
+                          </button>
+                        )}
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        disabled={isProcessing || isLoadingFiles}
+                        style={{
+                          padding: "4px 8px",
+                          background: "#f3f4f6",
+                          color: "#374151",
+                          border: "1px solid #d1d5db",
+                          borderRadius: "0",
+                          fontSize: "11px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {t("resizeImage.remove")}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* צד ימין: אזור תפעול והגדרות מעוצב ורחב */}
+            <div
+              style={{
+                border: "1px solid var(--border-color, rgba(128,128,128,0.2))",
+                borderRadius: "0",
+                padding: "20px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "20px",
+                background: "#ffffff",
+                minWidth: 0,
+                overflow: "hidden",
+                gridColumn: "1",
+                gridRow: "1",
+                alignSelf: "start",
+                color: "#111827",
+              }}
+            >
+              <div>
+                <h3
+                  style={{
+                    fontSize: "16px",
+                    fontWeight: "600",
+                    marginBottom: "6px",
+                  }}
+                >
+                  {t("resizeImage.resizeMode")}
+                </h3>
+                <p
+                  style={{
+                    fontSize: "13px",
+                    opacity: 0.7,
+                    marginBottom: "12px",
+                  }}
+                >
+                  {t("resizeImage.chooseResizeMode")}
+                </p>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                    background: "var(--border-color, rgba(128,128,128,0.1))",
+                    padding: "4px",
+                    borderRadius: "0",
                   }}
                 >
                   <button
                     type="button"
                     onClick={() => {
-                      setActiveId(item.id);
-                      setError("");
-                      setMessage("");
+                      if (activeItem)
+                        updateActiveSettings((s) => ({
+                          ...s,
+                          mode: "dimensions",
+                        }));
+                      else setGlobalMode("dimensions");
                     }}
                     disabled={isProcessing}
-                    style={{ display: "flex", alignItems: "center", gap: "10px", background: "none", border: "none", textAlign: "left", cursor: "pointer", flex: 1, minWidth: 0, overflow: "hidden", color: "#111827" }}
+                    style={{
+                      flex: 1,
+                      padding: "8px",
+                      borderRadius: "0",
+                      border: "none",
+                      background:
+                        activeSettings.mode === "dimensions"
+                          ? "#2563eb"
+                          : "transparent",
+                      color:
+                        activeSettings.mode === "dimensions" ? "#fff" : "inherit",
+                      fontWeight: "500",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                    }}
                   >
-                    <img src={item.previewUrl} alt="" width={40} height={40} style={{ borderRadius: "0", objectFit: "cover", flexShrink: 0 }} draggable={false} />
-                    <span style={{ display: "flex", flexDirection: "column", minWidth: 0, overflow: "hidden", flex: 1 }}>
-                      <span title={item.file.name} style={{ fontSize: "13px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%" }}>
-                        <UploadedFileName value={item.file.name} focusable={false} />
-                      </span>
-                      <span style={{ fontSize: "11px", opacity: 0.7 }}>
-                        {item.originalWidth} × {item.originalHeight} px · {formatBytes(item.file.size)}
-                      </span>
-                      {item.resizeResultText && (
-                        <span style={{ fontSize: "11px", color: "#2563eb", fontWeight: "500" }}>{item.resizeResultText}</span>
-                      )}
-                    </span>
+                    {t("resizeImage.byDimensions")}
                   </button>
-
-                  <div style={{ display: "flex", gap: "6px", alignItems: "center", flexShrink: 0 }}>
-                    {item.status === "completed" && item.resultBlob && item.outputName && (
-                      <button
-                        type="button"
-                        onClick={() => downloadBlob(item.resultBlob!, item.outputName!)}
-                        disabled={isCreatingZip}
-                        style={{ padding: "4px 8px", background: "#f3f4f6", color: "#111827", border: "1px solid #d1d5db", borderRadius: "0", fontSize: "11px", cursor: "pointer" }}
-                      >
-                        Download
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.id)}
-                      disabled={isProcessing || isLoadingFiles}
-                      style={{ padding: "4px 8px", background: "#f3f4f6", color: "#374151", border: "1px solid #d1d5db", borderRadius: "0", fontSize: "11px", cursor: "pointer" }}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* צד ימין: אזור תפעול והגדרות מעוצב ורחב */}
-          <div style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.2))", borderRadius: "0", padding: "20px", display: "flex", flexDirection: "column", gap: "20px", background: "#ffffff", minWidth: 0, overflow: "hidden", gridColumn: "1", gridRow: "1", alignSelf: "start", color: "#111827" }}>
-            <div>
-              <h3 style={{ fontSize: "16px", fontWeight: "600", marginBottom: "6px" }}>Resize Mode</h3>
-              <p style={{ fontSize: "13px", opacity: 0.7, marginBottom: "12px" }}>Choose dimensions or scale by percentage.</p>
-              <div style={{ display: "flex", gap: "8px", background: "var(--border-color, rgba(128,128,128,0.1))", padding: "4px", borderRadius: "0" }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeItem) updateActiveSettings((s) => ({ ...s, mode: "dimensions" }));
-                    else setGlobalMode("dimensions");
-                  }}
-                  disabled={isProcessing}
-                  style={{
-                    flex: 1,
-                    padding: "8px",
-                    borderRadius: "0",
-                    border: "none",
-                    background: activeSettings.mode === "dimensions" ? "#2563eb" : "transparent",
-                    color: activeSettings.mode === "dimensions" ? "#fff" : "inherit",
-                    fontWeight: "500",
-                    cursor: "pointer",
-                    transition: "all 0.2s"
-                  }}
-                >
-                  By Dimensions
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeItem) updateActiveSettings((s) => ({ ...s, mode: "percentage" }));
-                    else setGlobalMode("percentage");
-                  }}
-                  disabled={isProcessing}
-                  style={{
-                    flex: 1,
-                    padding: "8px",
-                    borderRadius: "0",
-                    border: "none",
-                    background: activeSettings.mode === "percentage" ? "#2563eb" : "transparent",
-                    color: activeSettings.mode === "percentage" ? "#fff" : "inherit",
-                    fontWeight: "500",
-                    cursor: "pointer",
-                    transition: "all 0.2s"
-                  }}
-                >
-                  By Percentage
-                </button>
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "14px", borderTop: "1px solid var(--border-color, rgba(128,128,128,0.2))", paddingTop: "16px" }}>
-              <h4 style={{ fontSize: "14px", fontWeight: "600" }}>Resize & Output Settings</h4>
-
-              {activeSettings.mode === "dimensions" ? (
-                <>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                    <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", opacity: 0.8 }}>
-                      Width (px)
-                      <input
-                        type="number"
-                        min="1"
-                        max="32767"
-                        value={activeItem ? activeSettings.width : globalWidth}
-                        disabled={isProcessing}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (activeItem) {
-                            updateActiveSettings((s) => {
-                              const nextW = val;
-                              let nextH = s.height;
-                              if (s.maintainRatio && activeItem.originalWidth > 0 && Number(nextW) > 0) {
-                                nextH = String(Math.max(1, Math.round((Number(nextW) * activeItem.originalHeight) / activeItem.originalWidth)));
-                              }
-                              return { ...s, width: nextW, height: nextH };
-                            });
-                          } else {
-                            setGlobalWidth(val);
-                            if (globalMaintainRatio && items.length > 0 && Number(val) > 0) {
-                              setGlobalHeight(String(Math.max(1, Math.round((Number(val) * items[0].originalHeight) / items[0].originalWidth))));
-                            }
-                          }
-                        }}
-                        style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "0", padding: "8px", background: "#ffffff", color: "#111827", fontSize: "14px" }}
-                      />
-                    </label>
-                    <label style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "12px", opacity: 0.8 }}>
-                      Height (px)
-                      <input
-                        type="number"
-                        min="1"
-                        max="32767"
-                        value={activeItem ? activeSettings.height : globalHeight}
-                        disabled={isProcessing}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (activeItem) {
-                            updateActiveSettings((s) => {
-                              const nextH = val;
-                              let nextW = s.width;
-                              if (s.maintainRatio && activeItem.originalHeight > 0 && Number(nextH) > 0) {
-                                nextW = String(Math.max(1, Math.round((Number(nextH) * activeItem.originalWidth) / activeItem.originalHeight)));
-                              }
-                              return { ...s, width: nextW, height: nextH };
-                            });
-                          } else {
-                            setGlobalHeight(val);
-                            if (globalMaintainRatio && items.length > 0 && Number(val) > 0) {
-                              setGlobalWidth(String(Math.max(1, Math.round((Number(val) * items[0].originalWidth) / items[0].originalHeight))));
-                            }
-                          }
-                        }}
-                        style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "0", padding: "8px", background: "#ffffff", color: "#111827", fontSize: "14px" }}
-                      />
-                    </label>
-                  </div>
-
-                  <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", cursor: "pointer", opacity: 0.9 }}>
-                    <input
-                      type="checkbox"
-                      checked={activeSettings.maintainRatio}
-                      disabled={isProcessing}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        if (activeItem) updateActiveSettings((s) => ({ ...s, maintainRatio: checked }));
-                        else setGlobalMaintainRatio(checked);
-                      }}
-                      style={{ accentColor: "#2563eb", width: "16px", height: "16px" }}
-                    />
-                    Maintain aspect ratio
-                  </label>
-                </>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  <label style={{ fontSize: "12px", opacity: 0.8 }}>
-                    Scale: {activeSettings.percentage}%
-                  </label>
-                  <input
-                    type="range"
-                    min="1"
-                    max="500"
-                    step="1"
-                    value={activeSettings.percentage}
-                    disabled={isProcessing}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      if (activeItem) updateActiveSettings((s) => ({ ...s, percentage: val }));
-                      else setGlobalPercentage(val);
-                    }}
-                    style={{ accentColor: "#2563eb", width: "100%" }}
-                  />
-                  {activeItem && (
-                    <p style={{ fontSize: "12px", opacity: 0.7 }}>
-                      Output: {Math.max(1, Math.round((activeItem.originalWidth * activeSettings.percentage) / 100))} × {Math.max(1, Math.round((activeItem.originalHeight * activeSettings.percentage) / 100))} px
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
-                <label style={{ fontSize: "12px", opacity: 0.8 }}>Output format</label>
-                <select
-                  value={activeSettings.format}
-                  disabled={isProcessing}
-                  onChange={(e) => {
-                    const fmt = e.target.value as OutputFormat;
-                    if (activeItem) updateActiveSettings((s) => ({ ...s, format: fmt }));
-                    else setGlobalFormat(fmt);
-                  }}
-                  style={{ border: "1px solid var(--border-color, rgba(128,128,128,0.3))", borderRadius: "0", padding: "8px", background: "#ffffff", color: "#111827", fontSize: "14px" }}
-                >
-                  <option value="webp" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>WebP</option>
-                  <option value="jpeg" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>JPEG</option>
-                  <option value="png" style={{ background: "var(--bg-color, #fff)", color: "#000" }}>PNG</option>
-                </select>
-              </div>
-
-              {activeSettings.format !== "png" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                  <label style={{ fontSize: "12px", opacity: 0.8 }}>
-                    Image quality: {activeSettings.quality}%
-                  </label>
-                  <input
-                    type="range"
-                    min="30"
-                    max="100"
-                    step="5"
-                    value={activeSettings.quality}
-                    disabled={isProcessing}
-                    onChange={(e) => {
-                      const q = Number(e.target.value);
-                      if (activeItem) updateActiveSettings((s) => ({ ...s, quality: q }));
-                      else setGlobalQuality(q);
-                    }}
-                    style={{ accentColor: "#2563eb", width: "100%" }}
-                  />
-                </div>
-              )}
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "8px" }}>
-                <button
-                  type="button"
-                  disabled={items.length === 0 || isProcessing}
-                  onClick={handleResizeAll}
-                  style={{
-                    width: "100%",
-                    padding: "12px",
-                    background: "#2563eb",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: "0",
-                    fontWeight: "600",
-                    cursor: "pointer",
-                    opacity: items.length === 0 || isProcessing ? 0.6 : 1
-                  }}
-                >
-                  {isProcessing ? "Resizing All Images..." : "Resize All Images"}
-                </button>
-
-                {activeItem && (
                   <button
                     type="button"
+                    onClick={() => {
+                      if (activeItem)
+                        updateActiveSettings((s) => ({
+                          ...s,
+                          mode: "percentage",
+                        }));
+                      else setGlobalMode("percentage");
+                    }}
                     disabled={isProcessing}
-                    onClick={() => void handleResizeSingle(activeItem)}
+                    style={{
+                      flex: 1,
+                      padding: "8px",
+                      borderRadius: "0",
+                      border: "none",
+                      background:
+                        activeSettings.mode === "percentage"
+                          ? "#2563eb"
+                          : "transparent",
+                      color:
+                        activeSettings.mode === "percentage" ? "#fff" : "inherit",
+                      fontWeight: "500",
+                      cursor: "pointer",
+                      transition: "all 0.2s",
+                    }}
+                  >
+                    {t("resizeImage.byPercentage")}
+                  </button>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "14px",
+                  borderTop:
+                    "1px solid var(--border-color, rgba(128,128,128,0.2))",
+                  paddingTop: "16px",
+                }}
+              >
+                <h4 style={{ fontSize: "14px", fontWeight: "600" }}>
+                  {t("resizeImage.resizeOutputSettings")}
+                </h4>
+
+                {activeSettings.mode === "dimensions" ? (
+                  <>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: "10px",
+                      }}
+                    >
+                      <label
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "4px",
+                          fontSize: "12px",
+                          opacity: 0.8,
+                        }}
+                      >
+                        {t("resizeImage.width")}
+                        <input
+                          type="number"
+                          min="1"
+                          max="32767"
+                          value={activeItem ? activeSettings.width : globalWidth}
+                          disabled={isProcessing}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (activeItem) {
+                              updateActiveSettings((s) => {
+                                const nextW = val;
+                                let nextH = s.height;
+                                if (
+                                  s.maintainRatio &&
+                                  activeItem.originalWidth > 0 &&
+                                  Number(nextW) > 0
+                                ) {
+                                  nextH = String(
+                                    Math.max(
+                                      1,
+                                      Math.round(
+                                        (Number(nextW) *
+                                          activeItem.originalHeight) /
+                                          activeItem.originalWidth,
+                                      ),
+                                    ),
+                                  );
+                                }
+                                return { ...s, width: nextW, height: nextH };
+                              });
+                            } else {
+                              setGlobalWidth(val);
+                              if (
+                                globalMaintainRatio &&
+                                items.length > 0 &&
+                                Number(val) > 0
+                              ) {
+                                setGlobalHeight(
+                                  String(
+                                    Math.max(
+                                      1,
+                                      Math.round(
+                                        (Number(val) *
+                                          items[0].originalHeight) /
+                                          items[0].originalWidth,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          }}
+                          style={{
+                            border:
+                              "1px solid var(--border-color, rgba(128,128,128,0.3))",
+                            borderRadius: "0",
+                            padding: "8px",
+                            background: "#ffffff",
+                            color: "#111827",
+                            fontSize: "14px",
+                          }}
+                        />
+                      </label>
+                      <label
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "4px",
+                          fontSize: "12px",
+                          opacity: 0.8,
+                        }}
+                      >
+                        {t("resizeImage.height")}
+                        <input
+                          type="number"
+                          min="1"
+                          max="32767"
+                          value={activeItem ? activeSettings.height : globalHeight}
+                          disabled={isProcessing}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (activeItem) {
+                              updateActiveSettings((s) => {
+                                const nextH = val;
+                                let nextW = s.width;
+                                if (
+                                  s.maintainRatio &&
+                                  activeItem.originalHeight > 0 &&
+                                  Number(nextH) > 0
+                                ) {
+                                  nextW = String(
+                                    Math.max(
+                                      1,
+                                      Math.round(
+                                        (Number(nextH) *
+                                          activeItem.originalWidth) /
+                                          activeItem.originalHeight,
+                                      ),
+                                    ),
+                                  );
+                                }
+                                return { ...s, width: nextW, height: nextH };
+                              });
+                            } else {
+                              setGlobalHeight(val);
+                              if (
+                                globalMaintainRatio &&
+                                items.length > 0 &&
+                                Number(val) > 0
+                              ) {
+                                setGlobalWidth(
+                                  String(
+                                    Math.max(
+                                      1,
+                                      Math.round(
+                                        (Number(val) *
+                                          items[0].originalWidth) /
+                                          items[0].originalHeight,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          }}
+                          style={{
+                            border:
+                              "1px solid var(--border-color, rgba(128,128,128,0.3))",
+                            borderRadius: "0",
+                            padding: "8px",
+                            background: "#ffffff",
+                            color: "#111827",
+                            fontSize: "14px",
+                          }}
+                        />
+                      </label>
+                    </div>
+
+                    <label
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        fontSize: "13px",
+                        cursor: "pointer",
+                        opacity: 0.9,
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={activeSettings.maintainRatio}
+                        disabled={isProcessing}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          if (activeItem)
+                            updateActiveSettings((s) => ({
+                              ...s,
+                              maintainRatio: checked,
+                            }));
+                          else setGlobalMaintainRatio(checked);
+                        }}
+                        style={{
+                          accentColor: "#2563eb",
+                          width: "16px",
+                          height: "16px",
+                        }}
+                      />
+                      {t("resizeImage.maintainAspectRatio")}
+                    </label>
+                  </>
+                ) : (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "8px",
+                    }}
+                  >
+                    <label style={{ fontSize: "12px", opacity: 0.8 }}>
+                      {t("resizeImage.scale", {
+                        percentage: activeSettings.percentage,
+                      })}
+                    </label>
+                    <input
+                      type="range"
+                      min="1"
+                      max="500"
+                      step="1"
+                      value={activeSettings.percentage}
+                      disabled={isProcessing}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        if (activeItem)
+                          updateActiveSettings((s) => ({
+                            ...s,
+                            percentage: val,
+                          }));
+                        else setGlobalPercentage(val);
+                      }}
+                      style={{ accentColor: "#2563eb", width: "100%" }}
+                    />
+                    {activeItem && (
+                      <p style={{ fontSize: "12px", opacity: 0.7 }}>
+                        {t("resizeImage.output")}{" "}
+                        {Math.max(
+                          1,
+                          Math.round(
+                            (activeItem.originalWidth *
+                              activeSettings.percentage) /
+                              100,
+                          ),
+                        )}{" "}
+                        ×{" "}
+                        {Math.max(
+                          1,
+                          Math.round(
+                            (activeItem.originalHeight *
+                              activeSettings.percentage) /
+                              100,
+                          ),
+                        )}{" "}
+                        px
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                    marginTop: "4px",
+                  }}
+                >
+                  <label style={{ fontSize: "12px", opacity: 0.8 }}>
+                    {t("resizeImage.outputFormat")}
+                  </label>
+                  <select
+                    value={activeSettings.format}
+                    disabled={isProcessing}
+                    onChange={(e) => {
+                      const fmt = e.target.value as OutputFormat;
+                      if (activeItem)
+                        updateActiveSettings((s) => ({ ...s, format: fmt }));
+                      else setGlobalFormat(fmt);
+                    }}
+                    style={{
+                      border:
+                        "1px solid var(--border-color, rgba(128,128,128,0.3))",
+                      borderRadius: "0",
+                      padding: "8px",
+                      background: "#ffffff",
+                      color: "#111827",
+                      fontSize: "14px",
+                    }}
+                  >
+                    <option
+                      value="webp"
+                      style={{
+                        background: "var(--bg-color, #fff)",
+                        color: "#000",
+                      }}
+                    >
+                      WebP
+                    </option>
+                    <option
+                      value="jpeg"
+                      style={{
+                        background: "var(--bg-color, #fff)",
+                        color: "#000",
+                      }}
+                    >
+                      JPEG
+                    </option>
+                    <option
+                      value="png"
+                      style={{
+                        background: "var(--bg-color, #fff)",
+                        color: "#000",
+                      }}
+                    >
+                      PNG
+                    </option>
+                  </select>
+                </div>
+
+                {activeSettings.format !== "png" && (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "6px",
+                    }}
+                  >
+                    <label style={{ fontSize: "12px", opacity: 0.8 }}>
+                      {t("resizeImage.imageQuality", {
+                        quality: activeSettings.quality,
+                      })}
+                    </label>
+                    <input
+                      type="range"
+                      min="30"
+                      max="100"
+                      step="5"
+                      value={activeSettings.quality}
+                      disabled={isProcessing}
+                      onChange={(e) => {
+                        const q = Number(e.target.value);
+                        if (activeItem)
+                          updateActiveSettings((s) => ({ ...s, quality: q }));
+                        else setGlobalQuality(q);
+                      }}
+                      style={{ accentColor: "#2563eb", width: "100%" }}
+                    />
+                  </div>
+                )}
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                    marginTop: "8px",
+                  }}
+                >
+                  <button
+                    type="button"
+                    disabled={items.length === 0 || isProcessing}
+                    onClick={handleResizeAll}
                     style={{
                       width: "100%",
-                      maxWidth: "100%",
-                      padding: "10px 12px",
-                      background: "rgba(37,99,235,0.08)",
-                      color: "#2563eb",
-                      border: "1px solid #2563eb",
+                      padding: "12px",
+                      background: "#2563eb",
+                      color: "#fff",
+                      border: "none",
                       borderRadius: "0",
                       fontWeight: "600",
                       cursor: "pointer",
-                      textAlign: "center",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      boxSizing: "border-box"
+                      opacity: items.length === 0 || isProcessing ? 0.6 : 1,
                     }}
-                    title={`Resize this image (${activeItem.file.name})`}
                   >
-                    {activeItem.status === "processing"
-                      ? "Resizing image..."
-                      : `Resize this image (${activeItem.file.name})`}
+                    {isProcessing
+                      ? t("resizeImage.resizingAllImages")
+                      : t("resizeImage.resizeAllImages")}
                   </button>
-                )}
+
+                  {activeItem && (
+                    <button
+                      type="button"
+                      disabled={isProcessing}
+                      onClick={() => void handleResizeSingle(activeItem)}
+                      style={{
+                        width: "100%",
+                        maxWidth: "100%",
+                        padding: "10px 12px",
+                        background: "rgba(37,99,235,0.08)",
+                        color: "#2563eb",
+                        border: "1px solid #2563eb",
+                        borderRadius: "0",
+                        fontWeight: "600",
+                        cursor: "pointer",
+                        textAlign: "center",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        boxSizing: "border-box",
+                      }}
+                      title={t("resizeImage.resizeThisImage", {
+                        name: activeItem.file.name,
+                      })}
+                    >
+                      {activeItem.status === "processing"
+                        ? t("resizeImage.resizingImage")
+                        : t("resizeImage.resizeThisImage", {
+                            name: activeItem.file.name,
+                          })}
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {error && (
+                <p
+                  style={{
+                    color: "#374151",
+                    fontSize: "13px",
+                    marginTop: "8px",
+                  }}
+                  role="alert"
+                >
+                  {error}
+                </p>
+              )}
+              {message && (
+                <p
+                  style={{
+                    color: "#2563eb",
+                    fontSize: "13px",
+                    marginTop: "8px",
+                  }}
+                  role="status"
+                >
+                  {message}
+                </p>
+              )}
             </div>
-
-            {error && <p style={{ color: "#374151", fontSize: "13px", marginTop: "8px" }} role="alert">{error}</p>}
-            {message && <p style={{ color: "#2563eb", fontSize: "13px", marginTop: "8px" }} role="status">{message}</p>}
           </div>
-        </div>
-      )}
-    </section>
+        )}
+      </section>
 
-    <GlobalToolUploadArea
-      inputRef={inputRef}
-      onChange={handleInputChange}
-      onFilesDrop={(files) => void addFiles(Array.from(files))}
-      disabled={isProcessing || isLoadingFiles}
-      accept="image/*,.heic,.heif"
-      multiple
-      showTrigger={false}
-      showHelper={false}
-    />
+      <GlobalToolUploadArea
+        inputRef={inputRef}
+        onChange={handleInputChange}
+        onFilesDrop={(files) => void addFiles(Array.from(files))}
+        disabled={isProcessing || isLoadingFiles}
+        accept="image/*,.heic,.heif"
+        multiple
+        showTrigger={false}
+        showHelper={false}
+      />
 
-    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-    <RelatedToolsSection items={relatedTools} />
-  </main>
-);
-
+      {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+      <RelatedToolsSection items={relatedTools} />
+    </main>
+  );
 }
