@@ -29,7 +29,7 @@ export default function Header() {
       ? "header.pdfTools"
       : pathname === getCategoryUrl("Image Tools")
         ? "header.imageTools"
-        : pathname === "/converters"
+        : pathname === getCategoryUrl("Converters")
           ? "header.converters"
           : pathname === "/tools/category/productivity-tools"
             ? "header.productivityTools"
@@ -203,7 +203,7 @@ export default function Header() {
               </a>
 
               <a
-                href="/converters"
+                href={getCategoryUrl("Converters")}
                 onClick={() => {
                   setCategoriesOpen(false);
                   setTagsOpen(false);

@@ -13,6 +13,8 @@ import MovToMp4Workspace from "@/features/converters/MovToMp4Workspace";
 import CompressImageWorkspace from "@/features/image/CompressImageWorkspace";
 import FaviconGeneratorWorkspace from "@/features/image/FaviconGeneratorWorkspace";
 import SvgToPngWorkspace from "@/features/image/SvgToPngWorkspace";
+import PngToIcoWorkspace from "@/features/image/PngToIcoWorkspace";
+import ImageColorPickerWorkspace from "@/features/image/ImageColorPickerWorkspace";
 import ResizeImageWorkspace from "@/features/image/ResizeImageWorkspace";
 import ConvertImageWorkspace from "@/features/image/ConvertImageWorkspace";
 import RemoveBackgroundWorkspace from "@/features/image/RemoveBackgroundWorkspace";
@@ -330,6 +332,14 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       headerPlacement = "workspace";
       workspace = <SvgToPngWorkspace />;
       break;
+    case "png-to-ico":
+      headerPlacement = "workspace";
+      workspace = <PngToIcoWorkspace />;
+      break;
+    case "image-color-picker":
+      headerPlacement = "workspace";
+      workspace = <ImageColorPickerWorkspace />;
+      break;
     case "resize-image":
       headerPlacement = "workspace";
       workspace = <ResizeImageWorkspace />;
@@ -434,9 +444,12 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
     case "sticky-notes":
       workspace = <StickyNotesWorkspace />;
       break;
-    case "qr-code-generator":
-      workspace = <QrCodeGeneratorWorkspace />;
-      break;
+    case "qr-code-generator":
+
+      workspace = <QrCodeGeneratorWorkspace />;
+
+      break;
+
     case "word-counter":
       workspace = <WordCounterWorkspace />;
       break;

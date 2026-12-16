@@ -236,6 +236,22 @@ export const tools: ToolDefinition[] = [
     description: "Convert SVG files to PNG images."
   },
   {
+    slug: "png-to-ico",
+    name: "PNG to ICO",
+    category: "image",
+    categories: ["Image Tools", "Converters", "Web & Branding"],
+    tags: ["png", "ico", "favicon", "icon", "convert", "image"],
+    description: "Convert PNG images into ICO files with multiple icon sizes."
+  },
+  {
+    slug: "image-color-picker",
+    name: "Image Color Picker",
+    category: "image",
+    categories: ["Image Tools", "Color & Design"],
+    tags: ["image", "color", "picker", "eyedropper", "hex", "rgb", "design"],
+    description: "Pick colors from any point in an image and copy HEX, RGB, and RGBA values."
+  },
+  {
     slug: "resize-image",
     name: "Resize Image",
     category: "image",

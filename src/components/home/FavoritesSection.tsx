@@ -42,11 +42,15 @@ export default function FavoritesSection() {
     [favoriteSlugs],
   );
 
+  const hasFavorites = favoriteTools.length > 0;
+
   return (
     <section
       className="ff-home-panel"
       aria-labelledby="taxonomy-archive-title"
-      aria-describedby="taxonomy-archive-description"
+      aria-describedby={
+        hasFavorites ? undefined : "taxonomy-archive-description"
+      }
     >
       <div className="taxonomy-archive-heading">
         <h1
@@ -56,15 +60,17 @@ export default function FavoritesSection() {
           {t("favorites.title")}
         </h1>
 
-        <p
-          id="taxonomy-archive-description"
-          className="taxonomy-archive-description"
-        >
-          {t("favorites.empty")}
-        </p>
+        {!hasFavorites && (
+          <p
+            id="taxonomy-archive-description"
+            className="taxonomy-archive-description"
+          >
+            {t("favorites.empty")}
+          </p>
+        )}
       </div>
 
-      {favoriteTools.length > 0 ? (
+      {hasFavorites ? (
         <ToolGrid items={favoriteTools} showIcons />
       ) : (
         <p className="home-favorites-empty">

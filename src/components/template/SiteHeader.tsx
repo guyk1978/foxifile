@@ -29,7 +29,7 @@ function getServerThemeSnapshot(): "light" | "dark" | null {
 const categories = [
   { key: "header.pdfTools", href: getCategoryUrl("PDF Tools") },
   { key: "header.imageTools", href: getCategoryUrl("Image Tools") },
-  { key: "header.converters", href: "/converters" },
+  { key: "header.converters", href: getCategoryUrl("Converters") },
   {
     key: "header.productivityTools",
     href: getCategoryUrl("productivity-tools"),

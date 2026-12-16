@@ -22,6 +22,10 @@ export default function RelatedToolsSection(
   const {
     items,
     showIcons = true,
+    headingClassName,
+    titleClassName,
+    headingStyle,
+    titleStyle,
     beforeGrid,
   } = props;
 
@@ -29,8 +33,22 @@ export default function RelatedToolsSection(
 
   return (
     <section className={styles.container} dir={direction}>
-      <div className={styles.heading}>
-        <h2 className={styles.title}>
+      <div
+        className={
+          headingClassName
+            ? `${styles.heading} ${headingClassName}`
+            : styles.heading
+        }
+        style={headingStyle}
+      >
+        <h2
+          className={
+            titleClassName
+              ? `${styles.title} ${titleClassName}`
+              : styles.title
+          }
+          style={titleStyle}
+        >
           {t("global.moreToolsYouMightLike")}
         </h2>
       </div>
