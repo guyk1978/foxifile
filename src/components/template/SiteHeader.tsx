@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -59,6 +58,7 @@ export default function SiteHeader() {
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
+  const isToolsMenuOpen = categoriesOpen || tagsOpen;
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -67,29 +67,31 @@ export default function SiteHeader() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileSearchOpen(false);
+        setMobileMenuOpen(false);
+        setCategoriesOpen(false);
+        setTagsOpen(false);
+        setLanguageOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const theme = useSyncExternalStore(
     subscribeToTheme,
     getThemeSnapshot,
     getServerThemeSnapshot
   );
 
-  const toggleTheme = () => {
-    const nextTheme = theme === "light" ? "dark" : "light";
-
+  const setThemeMode = (nextTheme: "light" | "dark") => {
     document.documentElement.dataset.theme = nextTheme;
     window.localStorage.setItem("foxifile-theme", nextTheme);
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
-  };
-
-  const toggleMobileMenu = () => {
-    const nextOpen = !mobileMenuOpen;
-    setMobileMenuOpen(nextOpen);
-    setMobileSearchOpen(false);
-    if (!nextOpen) {
-      setCategoriesOpen(false);
-      setTagsOpen(false);
-      setLanguageOpen(false);
-    }
   };
 
   const closeMenus = () => {
@@ -98,6 +100,34 @@ export default function SiteHeader() {
     setLanguageOpen(false);
     setMobileMenuOpen(false);
     setMobileSearchOpen(false);
+  };
+
+  const openToolsMenu = () => {
+    setMobileSearchOpen(false);
+    setMobileMenuOpen(true);
+    setCategoriesOpen(true);
+    setTagsOpen(false);
+    setLanguageOpen(false);
+  };
+
+  const toggleMoreMenu = () => {
+    const nextOpen = !(mobileMenuOpen && !isToolsMenuOpen);
+    setMobileSearchOpen(false);
+    setMobileMenuOpen(nextOpen);
+    setCategoriesOpen(false);
+    setTagsOpen(false);
+    setLanguageOpen(false);
+  };
+
+  const toggleMobileSearch = () => {
+    const nextOpen = !mobileSearchOpen;
+    setMobileSearchOpen(nextOpen);
+    setMobileMenuOpen(false);
+    setCategoriesOpen(false);
+    setTagsOpen(false);
+    setLanguageOpen(false);
+
+    if (!nextOpen) setSearchQuery("");
   };
 
   const searchResults = useMemo(() => {
@@ -165,260 +195,273 @@ export default function SiteHeader() {
   }, [searchQuery]);
 
   return (
-    <header className={`ff-site-header${isScrolled ? " is-scrolled" : ""}`}>
-      <div className="ff-site-header-inner">
+    <>
+      <header className={`ff-site-header${isScrolled ? " is-scrolled" : ""}`}>
+        <div className="ff-site-header-inner">
+          <Link
+            href="/"
+            className="ff-site-brand"
+            aria-label={t("header.home")}
+            onClick={closeMenus}
+          >
+            <Image
+              src="/brand/foxifile-logo-light.svg"
+              alt=""
+              width={520}
+              height={128}
+              priority
+              className="ff-site-brand-logo ff-site-brand-logo-light"
+            />
+            <Image
+              src="/brand/foxifile-logo-dark.svg"
+              alt=""
+              width={520}
+              height={128}
+              className="ff-site-brand-logo ff-site-brand-logo-dark"
+            />
+          </Link>
+
+          <div className="ff-mobile-header-actions">
+            <button
+              type="button"
+              className="ff-mobile-icon-button ff-mobile-search-toggle"
+              onClick={toggleMobileSearch}
+              aria-label={t("header.searchPlaceholder")}
+              aria-expanded={mobileSearchOpen}
+              aria-controls="ff-header-search-row"
+            >
+              <span className="ff-mobile-search-icon" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div
+            id="ff-header-search-row"
+            className={`ff-header-search${mobileSearchOpen ? " is-mobile-open" : ""}`}
+          >
+            <label className="ff-visually-hidden" htmlFor="ff-tool-search">
+              {t("header.searchPlaceholder")}
+            </label>
+
+            <input
+              id="ff-tool-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setMobileSearchOpen(false);
+                  setSearchQuery("");
+                }
+              }}
+              placeholder={t("header.searchPlaceholder")}
+              autoComplete="off"
+              aria-expanded={searchQuery.trim().length > 0}
+              aria-controls="ff-header-search-results"
+            />
+
+            {searchQuery.trim() && (
+              <div
+                className="ff-header-search-results"
+                id="ff-header-search-results"
+              >
+                {searchResults.length > 0 ? (
+                  searchResults.map((tool) => (
+                    <Link
+                      href={`/tools/${tool.slug}`}
+                      key={tool.slug}
+                      onClick={() => {
+                        setSearchQuery("");
+                        setMobileSearchOpen(false);
+                      }}
+                    >
+                      {t(`tools.${tool.slug}.name`)}
+                    </Link>
+                  ))
+                ) : (
+                  <p>{t("header.noToolsFound")}</p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <nav
+            id="ff-site-navigation"
+            className={`ff-site-navigation${mobileMenuOpen ? " is-mobile-open" : ""}${isToolsMenuOpen ? " is-tools-open" : ""}${mobileMenuOpen && !isToolsMenuOpen ? " is-more-open" : ""}`}
+            aria-label={t("header.mainNavigation")}
+          >
+            <button
+              type="button"
+              className="ff-site-menu-toggle"
+              onClick={() => {
+                setCategoriesOpen((open) => !open);
+                setTagsOpen(false);
+                setLanguageOpen(false);
+              }}
+              aria-expanded={categoriesOpen}
+              aria-controls="ff-site-category-menu"
+            >
+              {t("header.categories")}
+            </button>
+
+            <div
+              className={`ff-site-category-menu${categoriesOpen ? " is-open" : ""}`}
+              id="ff-site-category-menu"
+              aria-hidden={!categoriesOpen}
+              inert={!categoriesOpen}
+            >
+              <div className="ff-site-category-menu-inner">
+                {categories.map((category) => (
+                  <Link
+                    href={category.href}
+                    key={category.href}
+                    onClick={closeMenus}
+                    tabIndex={categoriesOpen ? 0 : -1}
+                  >
+                    {t(category.key)}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="ff-site-menu-toggle"
+              onClick={() => {
+                setTagsOpen((open) => !open);
+                setCategoriesOpen(false);
+                setLanguageOpen(false);
+              }}
+              aria-expanded={tagsOpen}
+              aria-controls="ff-site-tag-menu"
+            >
+              {t("header.tags")}
+            </button>
+
+            <div
+              className={`ff-site-tag-menu${tagsOpen ? " is-open" : ""}`}
+              id="ff-site-tag-menu"
+              aria-hidden={!tagsOpen}
+              inert={!tagsOpen}
+            >
+              <div className="ff-site-tag-menu-inner">
+                {visitorTags.map((tag) => (
+                  <Link
+                    href={getTagUrl(tag)}
+                    key={tag}
+                    onClick={closeMenus}
+                    tabIndex={tagsOpen ? 0 : -1}
+                  >
+                    {translateTag(tag, language)}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <Link href="/favorites" onClick={closeMenus}>
+              {t("header.favorites")}
+            </Link>
+
+            <PwaInstallButton />
+
+            <LanguageSelector
+              open={languageOpen}
+              onToggle={() => {
+                setLanguageOpen((open) => !open);
+                setCategoriesOpen(false);
+                setTagsOpen(false);
+              }}
+              onClose={() => setLanguageOpen(false)}
+            />
+
+            <div className="ff-theme-choice-group" role="group" aria-label="Color theme">
+              <button
+                type="button"
+                className={`ff-theme-choice${theme === "light" ? " is-active" : ""}`}
+                onClick={() => setThemeMode("light")}
+                disabled={theme === null}
+                aria-pressed={theme === "light"}
+                aria-label={t("header.themeLight")}
+                title={t("header.themeLight")}
+              >
+                <span className="ff-theme-choice-icon" aria-hidden="true">{"\u2600"}</span>
+                <span>{t("header.themeLight")}</span>
+              </button>
+              <button
+                type="button"
+                className={`ff-theme-choice${theme === "dark" ? " is-active" : ""}`}
+                onClick={() => setThemeMode("dark")}
+                disabled={theme === null}
+                aria-pressed={theme === "dark"}
+                aria-label={t("header.themeDark")}
+                title={t("header.themeDark")}
+              >
+                <span className="ff-theme-choice-icon" aria-hidden="true">{"\u263E"}</span>
+                <span>{t("header.themeDark")}</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      <nav
+        className="ff-mobile-bottom-nav"
+        aria-label={t("header.mainNavigation")}
+      >
         <Link
           href="/"
-          className="ff-site-brand"
-          aria-label={t("header.home")}
+          className="ff-mobile-bottom-nav-item"
           onClick={closeMenus}
-                >
-          <Image
-            src="/brand/foxifile-logo-light.svg"
-            alt=""
-            width={520}
-            height={128}
-            priority
-            className="ff-site-brand-logo ff-site-brand-logo-light"
-          />
-          <Image
-            src="/brand/foxifile-logo-dark.svg"
-            alt=""
-            width={520}
-            height={128}
-            className="ff-site-brand-logo ff-site-brand-logo-dark"
-          />
+          aria-label={t("header.home")}
+        >
+          <span className="ff-bottom-nav-icon ff-bottom-nav-home" aria-hidden="true" />
+          <span>{t("header.home")}</span>
         </Link>
 
-                <div className="ff-mobile-header-actions">
-          <button
-            type="button"
-            className="ff-mobile-icon-button ff-mobile-search-toggle"
-            onClick={() => {
-              setMobileSearchOpen((open) => !open);
-              setMobileMenuOpen(false);
-              setCategoriesOpen(false);
-              setTagsOpen(false);
-              setLanguageOpen(false);
-            }}
-            aria-label={t("header.searchPlaceholder")}
-            aria-expanded={mobileSearchOpen}
-            aria-controls="ff-header-search-row"
-          >
-            <span className="ff-mobile-search-icon" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className={`ff-theme-toggle ff-mobile-theme-toggle${
-              theme === null
-                ? " is-unresolved"
-                : theme === "dark"
-                  ? " is-dark"
-                  : " is-light"
-            }`}
-            onClick={toggleTheme}
-            disabled={theme === null}
-            aria-pressed={theme === "dark"}
-            aria-label={
-              theme === null
-                ? "Loading color theme"
-                : theme === "light"
-                  ? "Switch to dark mode"
-                  : "Switch to light mode"
-            }
-            title={
-              theme === null
-                ? "Loading color theme"
-                : theme === "light"
-                  ? "Switch to dark mode"
-                  : "Switch to light mode"
-            }
-          >
-            <span className="ff-theme-toggle-track" aria-hidden="true"><span /><span />
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="ff-mobile-icon-button ff-mobile-menu-toggle"
-            onClick={toggleMobileMenu}
-            aria-label={t("header.mainNavigation")}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="ff-site-navigation"
-          >
-            <span className="ff-mobile-menu-icon" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-          </button>
-        </div>
-        <div id="ff-header-search-row" className={`ff-header-search${mobileSearchOpen ? " is-mobile-open" : ""}`}>
-          <label className="ff-visually-hidden" htmlFor="ff-tool-search">
-            {t("header.searchPlaceholder")}
-          </label>
-
-          <input
-            id="ff-tool-search"
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setSearchQuery("");
-            }}
-            placeholder={t("header.searchPlaceholder")}
-            autoComplete="off"
-            aria-expanded={searchQuery.trim().length > 0}
-            aria-controls="ff-header-search-results"
-          />
-
-          {searchQuery.trim() && (
-            <div
-              className="ff-header-search-results"
-              id="ff-header-search-results"
-            >
-              {searchResults.length > 0 ? (
-                searchResults.map((tool) => (
-                  <Link
-                    href={`/tools/${tool.slug}`}
-                    key={tool.slug}
-                    onClick={() => { setSearchQuery(""); setMobileSearchOpen(false); }}
-                  >
-                    {t(`tools.${tool.slug}.name`)}
-                  </Link>
-                ))
-              ) : (
-                <p>{t("header.noToolsFound")}</p>
-              )}
-            </div>
-          )}
-        </div>
-
-                <nav
-          id="ff-site-navigation"
-          className={`ff-site-navigation${mobileMenuOpen ? " is-mobile-open" : ""}`}
-          aria-label={t("header.mainNavigation")}
+        <button
+          type="button"
+          className={`ff-mobile-bottom-nav-item${mobileMenuOpen && isToolsMenuOpen ? " is-active" : ""}`}
+          onClick={openToolsMenu}
+          aria-expanded={mobileMenuOpen && isToolsMenuOpen}
+          aria-controls="ff-site-navigation"
         >
-          <button
-            type="button"
-            className="ff-site-menu-toggle"
-            onClick={() => {
-              setCategoriesOpen((open) => !open);
-              setTagsOpen(false);
-              setLanguageOpen(false);
-            }}
-            aria-expanded={categoriesOpen}
-            aria-controls="ff-site-category-menu"
-          >
-            {t("header.categories")}
-          </button>      <div
-        className={`ff-site-category-menu${categoriesOpen ? " is-open" : ""}`}
-        id="ff-site-category-menu"
-        aria-hidden={!categoriesOpen}
-        inert={!categoriesOpen}
-      >
-        <div className="ff-site-category-menu-inner">
-          {categories.map((category) => (
-            <Link
-              href={category.href}
-              key={category.href}
-              onClick={closeMenus}
-              tabIndex={categoriesOpen ? 0 : -1}
-            >
-              {t(category.key)}
-            </Link>
-          ))}
-        </div>
-      </div>
+          <span className="ff-bottom-nav-icon ff-bottom-nav-tools" aria-hidden="true" />
+          <span>{t("header.categories")}</span>
+        </button>
 
+        <Link
+          href="/favorites"
+          className="ff-mobile-bottom-nav-item"
+          onClick={closeMenus}
+          aria-label={t("header.favorites")}
+        >
+          <span className="ff-bottom-nav-icon ff-bottom-nav-favorites" aria-hidden="true" />
+          <span>{t("header.favorites")}</span>
+        </Link>
 
-          <button
-            type="button"
-            className="ff-site-menu-toggle"
-            onClick={() => {
-              setTagsOpen((open) => !open);
-              setCategoriesOpen(false);
-              setLanguageOpen(false);
-            }}
-            aria-expanded={tagsOpen}
-            aria-controls="ff-site-tag-menu"
-          >
-            {t("header.tags")}
-          </button>      <div
-        className={`ff-site-tag-menu${tagsOpen ? " is-open" : ""}`}
-        id="ff-site-tag-menu"
-        aria-hidden={!tagsOpen}
-        inert={!tagsOpen}
-      >
-        <div className="ff-site-tag-menu-inner">
-          {visitorTags.map((tag) => (
-            <Link
-              href={getTagUrl(tag)}
-              key={tag}
-              onClick={closeMenus}
-              tabIndex={tagsOpen ? 0 : -1}
-            >
-              {translateTag(tag, language)}
-            </Link>
-          ))}
-        </div>
-      </div>
+        <button
+          type="button"
+          className={`ff-mobile-bottom-nav-item${mobileMenuOpen && !isToolsMenuOpen ? " is-active" : ""}`}
+          onClick={toggleMoreMenu}
+          aria-expanded={mobileMenuOpen && !isToolsMenuOpen}
+          aria-controls="ff-site-navigation"
+        >
+          <span className="ff-bottom-nav-icon ff-bottom-nav-more" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span>{t("header.menu")}</span>
+        </button>
+      </nav>
 
-
-          <Link href="/favorites" onClick={closeMenus}>
-            {t("header.favorites")}
-          </Link>          <PwaInstallButton />
-
-
-          <LanguageSelector
-            open={languageOpen}
-            onToggle={() => {
-              setLanguageOpen((open) => !open);
-              setCategoriesOpen(false);
-              setTagsOpen(false);
-            }}
-            onClose={() => setLanguageOpen(false)}
-          />
-
-          <button
-            type="button"
-            className={`ff-theme-toggle${
-              theme === null
-                ? " is-unresolved"
-                : theme === "dark"
-                  ? " is-dark"
-                  : " is-light"
-            }`}
-            onClick={toggleTheme}
-            disabled={theme === null}
-            aria-pressed={theme === "dark"}
-            aria-label={
-              theme === null
-                ? "Loading color theme"
-                : theme === "light"
-                  ? "Switch to dark mode"
-                  : "Switch to light mode"
-            }
-            title={
-              theme === null
-                ? "Loading color theme"
-                : theme === "light"
-                  ? "Switch to dark mode"
-                  : "Switch to light mode"
-            }
-          >
-            <span className="ff-theme-toggle-track" aria-hidden="true">
-              <span>☀</span>
-              <span>☾</span>
-            </span>
-          </button>
-        </nav>
-      </div>
-
-
-
-
-    </header>
+      {(mobileSearchOpen || mobileMenuOpen) && (
+        <button
+          type="button"
+          className="ff-mobile-ui-backdrop"
+          aria-label={t("header.closeMenu")}
+          onClick={closeMenus}
+        />
+      )}
+    </>
   );
 }

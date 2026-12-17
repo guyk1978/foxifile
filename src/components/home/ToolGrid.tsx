@@ -10,9 +10,10 @@ type ToolGridProps = {
   showIcons?: boolean;
   carousel?: boolean;
   maxItems?: number;
+
 };
 
-export default function ToolGrid({ items, showIcons = true, maxItems }: ToolGridProps) {
+export default function ToolGrid({ items, showIcons = true, carousel = false, maxItems }: ToolGridProps) {
   const { t } = useLocalization();
   const allTools = Array.isArray(items) ? items : [];
   const tools =
@@ -21,20 +22,22 @@ export default function ToolGrid({ items, showIcons = true, maxItems }: ToolGrid
       : allTools;
 
   return (
-    <div className="ff-tool-grid" aria-label="Available tools">
+    <div className={`ff-tool-grid${carousel ? " ff-tool-grid--carousel" : ""}`} aria-label="Available tools">
       {tools.map((tool) => {
         const nameKey = `tools.${tool.slug}.name`;
         const translatedName = t(nameKey);
+        const displayName = translatedName === nameKey ? tool.name : translatedName;
+        const isWide = Array.from(displayName.trim()).length > 11;
 
         return (
           <a
-            className="ff-tool-card"
+            className={`ff-tool-card${isWide ? " ff-tool-card--wide" : ""}`}
             href={`/tools/${tool.slug}`}
             key={tool.slug}
           >
             {showIcons && <ToolIcon slug={tool.slug} size={20} className="ff-tool-card-icon" />}
             <span className="ff-tool-card-name">
-              {translatedName === nameKey ? tool.name : translatedName}
+              {displayName}
             </span>
           </a>
         );

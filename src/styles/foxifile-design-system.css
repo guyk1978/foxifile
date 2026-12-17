@@ -1017,6 +1017,8 @@ textarea {
   padding: 14px;
 }
 
+
+
 .ff-tool-workbench.tool-workbench {
   width: 100% !important;
   max-width: 100% !important;
@@ -6886,3 +6888,865 @@ html[data-theme="dark"] .ff-scroll-to-top {
     justify-content: flex-start;
   }
 }
+
+/* FOXIFILE MOBILE APP NAVIGATION V1 */
+@media (max-width: 680px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ff-site-header {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+  }
+
+  .ff-site-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0;
+    min-height: 60px;
+    padding: 8px 16px;
+  }
+
+  .ff-site-brand {
+    min-width: 0;
+    justify-self: start;
+  }
+
+  .ff-site-brand-logo {
+    width: auto;
+    max-width: 154px;
+    height: 34px;
+  }
+
+  .ff-mobile-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .ff-mobile-search-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border: 1px solid var(--ff-border);
+    border-radius: 13px;
+    background: var(--ff-surface);
+    color: var(--ff-text);
+    cursor: pointer;
+  }
+
+  .ff-mobile-search-icon {
+    position: relative;
+    display: block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .ff-mobile-search-icon::after {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    width: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    content: "";
+    transform: rotate(45deg);
+    transform-origin: center;
+  }
+
+  .ff-header-search {
+    display: none !important;
+  }
+
+  .ff-header-search.is-mobile-open {
+    position: fixed;
+    z-index: 112;
+    top: calc(68px + env(safe-area-inset-top, 0px));
+    right: 12px;
+    left: 12px;
+    display: block !important;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--ff-border);
+    border-radius: 16px;
+    background: var(--ff-surface);
+    box-shadow: 0 16px 44px rgb(0 0 0 / 18%);
+  }
+
+  .ff-header-search.is-mobile-open input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .ff-header-search-results {
+    position: static;
+    width: 100%;
+    max-height: min(55vh, 420px);
+    overflow-y: auto;
+  }
+
+  .ff-site-navigation {
+    display: none !important;
+  }
+
+  .ff-site-navigation.is-mobile-open {
+    position: fixed;
+    z-index: 111;
+    right: 10px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: auto;
+    max-height: min(68vh, 620px);
+    overflow-y: auto;
+    padding: 18px;
+    border: 1px solid var(--ff-border);
+    border-radius: 20px;
+    background: var(--ff-surface);
+    box-shadow: 0 18px 48px rgb(0 0 0 / 20%);
+  }
+
+  .ff-site-navigation.is-mobile-open > a,
+  .ff-site-navigation.is-mobile-open > button,
+  .ff-site-navigation.is-mobile-open > .ff-pwa-install-wrapper,
+  .ff-site-navigation.is-mobile-open > .ff-language-selector {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    justify-content: flex-start;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-site-category-menu,
+  .ff-site-navigation.is-mobile-open .ff-site-tag-menu {
+    position: static;
+    display: none;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-site-category-menu.is-open,
+  .ff-site-navigation.is-mobile-open .ff-site-tag-menu.is-open {
+    display: block;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-site-category-menu-inner,
+  .ff-site-navigation.is-mobile-open .ff-site-tag-menu-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 4px 0 10px;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-site-category-menu a,
+  .ff-site-navigation.is-mobile-open .ff-site-tag-menu a {
+    min-height: 42px;
+    padding: 10px;
+    border: 1px solid var(--ff-border);
+    border-radius: 10px;
+    background: var(--ff-surface-soft);
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-theme-toggle {
+    display: inline-flex;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-language-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-language-menu {
+    position: static;
+    width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .ff-mobile-bottom-nav {
+    position: fixed;
+    z-index: 110;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    min-height: 64px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ff-border);
+    background: var(--ff-surface);
+    box-shadow: 0 -8px 28px rgb(0 0 0 / 8%);
+  }
+
+  .ff-mobile-bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ff-text-muted);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ff-mobile-bottom-nav-item.is-active {
+    background: var(--ff-surface-soft);
+    color: var(--ff-primary);
+  }
+
+  .ff-bottom-nav-icon {
+    position: relative;
+    display: block;
+    width: 21px;
+    height: 21px;
+    color: currentColor;
+  }
+
+  .ff-bottom-nav-home::before {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 13px;
+    height: 13px;
+    border: 2px solid currentColor;
+    border-top: 0;
+    border-radius: 2px;
+    content: "";
+  }
+
+  .ff-bottom-nav-home::after {
+    position: absolute;
+    top: 0;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-top: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    content: "";
+    transform: rotate(45deg);
+  }
+
+  .ff-bottom-nav-tools {
+    border: 2px solid currentColor;
+    border-radius: 5px;
+    background:
+      linear-gradient(currentColor, currentColor) 50% 0 / 2px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat;
+  }
+
+  .ff-bottom-nav-favorites::before {
+    position: absolute;
+    inset: 1px;
+    content: "♡";
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  .ff-bottom-nav-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .ff-bottom-nav-more span {
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .ff-mobile-ui-backdrop {
+    position: fixed;
+    z-index: 105;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgb(10 18 28 / 28%);
+  }
+
+  .ff-site-navigation.is-mobile-open,
+  .ff-header-search.is-mobile-open {
+    color: var(--ff-text);
+  }
+
+  .ff-tool-page-main,
+  .ff-home-page,
+  .ff-site-main {
+    padding-bottom: max(92px, calc(76px + env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+@media (min-width: 681px) {
+  .ff-mobile-bottom-nav,
+  .ff-mobile-ui-backdrop {
+    display: none !important;
+  }
+
+  .ff-mobile-header-actions {
+    display: none !important;
+  }
+}
+
+
+/* FOXIFILE MOBILE FULLSCREEN OVERLAYS V1 */
+@media (max-width: 680px) {
+
+  /* Full-screen navigation layer: Categories and More */
+  .ff-site-navigation.is-mobile-open {
+    position: fixed !important;
+    inset: 68px 0 calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 104 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 22px 18px 30px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--ff-surface, #fff) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    animation: ff-mobile-overlay-enter 180ms ease-out both;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ff-site-navigation.is-mobile-open > * {
+    width: 100%;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Dim and block the website behind the navigation */
+  .ff-mobile-ui-backdrop {
+    position: fixed !important;
+    inset: 68px 0 calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 103 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: rgb(10 16 24 / 58%) !important;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    cursor: default;
+  }
+
+  /* Keep bottom navigation above the backdrop and menu */
+  .ff-mobile-bottom-nav {
+    position: fixed !important;
+    z-index: 110 !important;
+  }
+
+  /* Full-screen search layer */
+  #ff-header-search-row.ff-header-search.is-mobile-open {
+    position: fixed !important;
+    inset: 68px 0 0 !important;
+    z-index: 112 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 22px 18px 30px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--ff-surface, #fff) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    animation: ff-mobile-overlay-enter 180ms ease-out both;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #ff-header-search-row .ff-search-results,
+  #ff-header-search-row .ff-header-search-results {
+    max-height: calc(100svh - 180px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @keyframes ff-mobile-overlay-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (min-width: 681px) {
+  .ff-site-navigation.is-mobile-open,
+  .ff-mobile-ui-backdrop {
+    /* Desktop navigation remains controlled by existing desktop styles. */
+  }
+}
+/* END FOXIFILE MOBILE FULLSCREEN OVERLAYS V1 */
+
+
+/* FOXIFILE MOBILE OVERLAY STACKING FIX V1 */
+@media (max-width: 680px) {
+  /*
+   * The header is its own stacking context (z-index 80).
+   * Keep the backdrop below it so menu controls remain clickable.
+   */
+  .ff-mobile-ui-backdrop {
+    z-index: 79 !important;
+  }
+}
+/* END FOXIFILE MOBILE OVERLAY STACKING FIX V1 */
+
+/* FOXIFILE MOBILE CATEGORY MORE SEPARATION V2 */
+@media (max-width: 680px) {
+  /* Categories mode: show the category and tag controls only */
+  .ff-site-navigation.is-mobile-open.is-tools-open > :nth-child(n+5) {
+    display: none !important;
+  }
+
+  /* More mode: show favorites, install, language and theme only */
+  .ff-site-navigation.is-mobile-open.is-more-open > :nth-child(-n+4) {
+    display: none !important;
+  }
+
+  .ff-site-navigation.is-mobile-open.is-more-open > :nth-child(n+5) {
+    display: flex !important;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-language-selector {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-site-language-menu {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-height: 240px;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-site-language-menu:not(.is-open) {
+    display: none !important;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-site-language-menu.is-open {
+    display: block !important;
+  }
+}
+/* END FOXIFILE MOBILE CATEGORY MORE SEPARATION V2 */
+/* FOXIFILE GLOBAL MOBILE TOOL GRID + TWO-WAY THEME SELECTOR V2 */
+@media (max-width: 720px) {
+  .ff-tool-grid:not(.ff-tool-grid--carousel) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    align-items: stretch;
+    gap: 9px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 0;
+    min-height: 68px;
+    padding: 11px 12px;
+    border-radius: 7px;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition:
+      transform 150ms ease,
+      border-color 150ms ease,
+      background 150ms ease;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card:active {
+    transform: scale(0.985);
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-icon {
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-name {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card--wide .ff-tool-card-name {
+    font-size: 15px;
+  }
+
+  .ff-site-navigation .ff-theme-choice-group {
+    display: none;
+  }
+
+  .ff-site-navigation.is-mobile-open .ff-theme-choice-group {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+  }
+
+  .ff-site-navigation .ff-theme-choice {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--ff-border, #d7dde5);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ff-text, #202833);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: none;
+  }
+
+  .ff-site-navigation .ff-theme-choice.is-active {
+    border-color: var(--ff-accent, #64748b);
+    background: var(--ff-surface-raised, rgba(100, 116, 139, 0.12));
+    box-shadow: inset 0 0 0 1px var(--ff-accent, #64748b);
+  }
+
+  .ff-site-navigation .ff-theme-choice:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .ff-site-navigation .ff-theme-choice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    line-height: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card {
+    transition: none;
+  }
+}
+/* END FOXIFILE GLOBAL MOBILE TOOL GRID + TWO-WAY THEME SELECTOR V2 */
+
+/* FOXIFILE APP-LIKE GLOBAL TOOL CARDS V1 */
+@media (max-width: 720px) {
+  .ff-tool-grid:not(.ff-tool-grid--carousel) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 11px;
+    min-width: 0;
+    min-height: 76px;
+    padding: 12px;
+    border: 1px solid var(--ff-border);
+    border-radius: 14px;
+    background: var(--ff-surface);
+    color: var(--ff-text);
+    box-shadow: var(--ff-shadow-card);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: start;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition:
+      transform 150ms ease,
+      border-color 150ms ease,
+      background 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card:hover {
+    border-color: var(--ff-primary);
+    background: var(--ff-surface-soft);
+    color: var(--ff-text);
+    box-shadow: var(--ff-shadow-card);
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card:active {
+    transform: scale(0.975);
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card:focus-visible {
+    outline: 2px solid var(--ff-primary);
+    outline-offset: 3px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-icon {
+    display: block;
+    box-sizing: content-box;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    padding: 8px;
+    border-radius: 11px;
+    background: var(--ff-primary-soft);
+    color: var(--ff-primary);
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-name {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card--wide {
+    grid-column: 1 / -1;
+    min-height: 72px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card--wide .ff-tool-card-name {
+    font-size: 15px;
+  }
+}
+/* END FOXIFILE APP-LIKE GLOBAL TOOL CARDS V1 */
+
+/* FOXIFILE DESKTOP APP-LIKE CARDS + THEME CONTROLS V1 */
+
+/* Desktop tool cards: preserve the mobile implementation above. */
+@media (min-width: 721px) {
+  .ff-tool-grid:not(.ff-tool-grid--carousel) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-width: 0;
+    min-height: 78px;
+    padding: 13px 15px;
+    border: 1px solid var(--ff-border);
+    border-radius: 14px;
+    background: var(--ff-surface);
+    color: var(--ff-text);
+    box-shadow: var(--ff-shadow-card);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: start;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition:
+      transform 150ms ease,
+      border-color 150ms ease,
+      background 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ff-primary);
+    background: var(--ff-surface-soft);
+    color: var(--ff-text);
+    box-shadow: var(--ff-shadow-card);
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card:active {
+    transform: scale(0.985);
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card:focus-visible {
+    outline: 2px solid var(--ff-primary);
+    outline-offset: 3px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-icon {
+    display: block;
+    box-sizing: content-box;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    padding: 8px;
+    border-radius: 11px;
+    background: var(--ff-primary-soft);
+    color: var(--ff-primary);
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-name {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Desktop Light/Dark selector */
+@media (min-width: 721px) {
+  .ff-site-navigation .ff-theme-choice-group {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+    padding: 4px;
+    border: 1px solid var(--ff-border);
+    border-radius: 12px;
+    background: var(--ff-surface-soft);
+  }
+
+  .ff-site-navigation .ff-theme-choice {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ff-text-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      color 140ms ease,
+      background 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .ff-site-navigation .ff-theme-choice:hover {
+    border-color: var(--ff-border);
+    background: var(--ff-surface);
+    color: var(--ff-text);
+  }
+
+  .ff-site-navigation .ff-theme-choice.is-active {
+    border-color: var(--ff-border);
+    background: var(--ff-surface);
+    color: var(--ff-primary);
+    box-shadow: var(--ff-shadow-card);
+  }
+
+  .ff-site-navigation .ff-theme-choice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .ff-site-navigation .ff-theme-choice:focus-visible {
+    outline: 2px solid var(--ff-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card,
+  .ff-site-navigation .ff-theme-choice {
+    transition: none;
+  }
+}
+/* END FOXIFILE DESKTOP APP-LIKE CARDS + THEME CONTROLS V1 */
