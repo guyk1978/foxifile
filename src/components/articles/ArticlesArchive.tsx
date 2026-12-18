@@ -44,7 +44,7 @@ const archiveLabels: Record<
   },
 };
 
-const articleSlugs = ["wifi-qr-code-not-working", "how-to-annotate-pdf", "how-to-upscale-an-image"] as const;
+const articleSlugs = ["wifi-qr-code-not-working", "how-to-annotate-pdf", "how-to-upscale-an-image", "convert-heic-to-jpg"] as const;
 
 export default function ArticlesArchive() {
   const { language, direction } = useLocalization();

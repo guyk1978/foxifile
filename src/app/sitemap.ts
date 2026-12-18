@@ -80,6 +80,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.7,
     },
+    {
+      url: `${baseUrl}/articles/convert-heic-to-jpg/`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
   ];
 
   const toolPages: MetadataRoute.Sitemap = allTools.map((tool) => ({

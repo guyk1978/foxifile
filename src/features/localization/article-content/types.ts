@@ -1,4 +1,4 @@
-export type ArticleSlug = "wifi-qr-code-not-working" | "how-to-annotate-pdf" | "how-to-upscale-an-image";
+export type ArticleSlug = "wifi-qr-code-not-working" | "how-to-annotate-pdf" | "how-to-upscale-an-image" | "convert-heic-to-jpg";
 
 export type ArticleInlineContent =
   | string
