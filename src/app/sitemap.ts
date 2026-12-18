@@ -57,6 +57,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.2,
     },
+    {
+      url: `${baseUrl}/articles/`,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/articles/wifi-qr-code-not-working/`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/articles/how-to-annotate-pdf/`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/articles/how-to-upscale-an-image/`,
+      lastModified: new Date("2026-12-18"),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
   ];
 
   const toolPages: MetadataRoute.Sitemap = allTools.map((tool) => ({

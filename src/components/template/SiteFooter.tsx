@@ -6,6 +6,7 @@ import useLocalization from "@/features/localization/useLocalization";
 const links = [
   { key: "footer.about", href: "/about" },
   { key: "footer.contact", href: "/contact" },
+  { key: "footer.articles", href: "/articles/" },
   { key: "footer.privacy", href: "/privacy" },
   { key: "footer.cookies", href: "/cookies" },
   { key: "footer.terms", href: "/terms" },

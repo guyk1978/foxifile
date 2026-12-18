@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import ArticleContent from "@/components/articles/ArticleContent";
+
+const articleUrl =
+  "https://foxifile.com/articles/how-to-upscale-an-image/";
+
+const articleTitle =
+  "How to Upscale an Image Without Losing Quality";
+
+const articleDescription =
+  "Learn how to upscale an image online with AI. Discover 4x enlargement, supported formats, batch processing, and tips for clearer results.";
+
+const publishedAt = "2026-12-18";
+const updatedAt = "2026-12-18";
+
+export const metadata: Metadata = {
+  title: `${articleTitle} | FoxiFile`,
+  description: articleDescription,
+  alternates: {
+    canonical: "/articles/how-to-upscale-an-image/",
+  },
+  openGraph: {
+    type: "article",
+    title: articleTitle,
+    description: articleDescription,
+    url: articleUrl,
+    publishedTime: publishedAt,
+    modifiedTime: updatedAt,
+    siteName: "FoxiFile",
+  },
+  twitter: {
+    card: "summary",
+    title: articleTitle,
+    description: articleDescription,
+  },
+};
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": `${articleUrl}#article`,
+  headline: articleTitle,
+  description: articleDescription,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": articleUrl,
+  },
+  datePublished: publishedAt,
+  dateModified: updatedAt,
+  author: {
+    "@type": "Organization",
+    name: "FoxiFile",
+    url: "https://foxifile.com/",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "FoxiFile",
+    url: "https://foxifile.com/",
+  },
+  inLanguage: ["en", "he", "es", "fr", "de", "it", "pt", "ru"],
+};
+
+export default function ImageUpscalerArticlePage() {
+  return (
+    <>
+      <ArticleContent slug="how-to-upscale-an-image" />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+    </>
+  );
+}
