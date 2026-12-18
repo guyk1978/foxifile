@@ -7750,3 +7750,301 @@ html[data-theme="dark"] .ff-scroll-to-top {
   }
 }
 /* END FOXIFILE DESKTOP APP-LIKE CARDS + THEME CONTROLS V1 */
+/* FOXIFILE ARTICLES STYLES V1 */
+.ff-article {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.ff-article-header {
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--ff-border);
+}
+
+.ff-article-header .ff-home-heading {
+  margin-bottom: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ff-article-description {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.ff-article-reading-time {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--ff-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ff-article-intro {
+  margin: 0 0 30px;
+  color: var(--ff-text);
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.85;
+}
+
+.ff-article-body {
+  max-width: 78ch;
+  color: var(--ff-text);
+  font-size: 16px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.ff-article-body p {
+  margin: 0 0 18px;
+}
+
+.ff-article-body ul,
+.ff-article-body ol {
+  margin: 0 0 22px;
+  padding-inline-start: 1.5em;
+}
+
+.ff-article-body li {
+  margin-bottom: 8px;
+  padding-inline-start: 3px;
+}
+
+.ff-article-section {
+  margin: 34px 0;
+}
+
+.ff-article-section h2 {
+  margin: 0 0 15px;
+  color: var(--ff-text);
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.ff-article-section h3 {
+  margin: 24px 0 10px;
+  color: var(--ff-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ff-article-body a,
+.ff-article-related-tool a {
+  color: var(--ff-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.ff-article-body a:hover,
+.ff-article-related-tool a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ff-article-body a:focus-visible,
+.ff-article-related-tool a:focus-visible,
+.ff-article-faq-item summary:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.ff-article-callout {
+  margin: 24px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--ff-border);
+  border-inline-start: 4px solid var(--ff-primary);
+  border-radius: 5px;
+  background: var(--ff-surface-soft);
+  color: var(--ff-text);
+}
+
+.ff-article-callout h2,
+.ff-article-callout h3,
+.ff-article-callout strong {
+  color: var(--ff-text);
+}
+
+.ff-article-callout p:last-child {
+  margin-bottom: 0;
+}
+
+.ff-article-faq {
+  margin-top: 42px;
+  padding-top: 26px;
+  border-top: 1px solid var(--ff-border);
+}
+
+.ff-article-faq > h2 {
+  margin: 0 0 18px;
+  color: var(--ff-text);
+  font-size: clamp(21px, 2.2vw, 26px);
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.ff-article-faq-item {
+  margin: 0 0 10px;
+  border: 1px solid var(--ff-border);
+  border-radius: 5px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+}
+
+.ff-article-faq-item summary {
+  padding: 15px 17px;
+  color: var(--ff-text);
+  font-weight: 700;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.ff-article-faq-answer {
+  padding: 0 17px 16px;
+  color: var(--ff-text-muted);
+  line-height: 1.8;
+}
+
+.ff-article-faq-answer p:last-child {
+  margin-bottom: 0;
+}
+
+.ff-article-related-tool {
+  margin-top: 34px;
+  padding: 18px 20px;
+  border: 1px solid var(--ff-border);
+  border-radius: 5px;
+  background: var(--ff-surface-soft);
+  color: var(--ff-text);
+  line-height: 1.7;
+}
+
+.ff-articles-archive .taxonomy-archive-heading {
+  margin-bottom: 26px;
+}
+
+.ff-articles-archive .taxonomy-archive-description {
+  max-width: 70ch;
+  color: var(--ff-text-muted);
+  line-height: 1.75;
+}
+
+.ff-article-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.ff-article-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--ff-border);
+  border-radius: 5px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.ff-article-card:hover {
+  border-color: var(--ff-primary);
+  background: var(--ff-surface-soft);
+}
+
+.ff-article-card h2,
+.ff-article-card h3 {
+  margin: 0 0 9px;
+  color: var(--ff-text);
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.ff-article-card p {
+  margin: 0;
+  color: var(--ff-text-muted);
+  line-height: 1.7;
+}
+
+.ff-article-card-link {
+  display: inline-block;
+  margin-top: 13px;
+  color: var(--ff-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ff-article-card-link:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+@media (min-width: 720px) {
+  .ff-article-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ff-article {
+    max-width: none;
+  }
+
+  .ff-article-header {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+  }
+
+  .ff-article-description {
+    font-size: 15px;
+  }
+
+  .ff-article-intro {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .ff-article-body {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .ff-article-section {
+    margin: 28px 0;
+  }
+
+  .ff-article-callout,
+  .ff-article-related-tool {
+    padding: 15px;
+  }
+
+  .ff-article-card {
+    padding: 16px;
+  }
+
+  .ff-article-faq-item summary {
+    padding: 13px 14px;
+  }
+
+  .ff-article-faq-answer {
+    padding: 0 14px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-article-card {
+    transition: none;
+  }
+}
+/* END FOXIFILE ARTICLES STYLES V1 */
