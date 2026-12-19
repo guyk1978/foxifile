@@ -8078,3 +8078,28 @@ html[data-theme="dark"] .ff-scroll-to-top {
   }
 }
 /* END FOXIFILE ARTICLES STYLES V1 */
+
+/* Article hero and archive images */
+.ff-article-hero-image,
+.ff-article-card-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.ff-article-hero-image {
+  margin: 18px 0 22px;
+}
+
+.ff-article-hero-image img,
+.ff-article-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ff-article-card-image {
+  margin: 0 0 18px;
+}

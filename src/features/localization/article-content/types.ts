@@ -1,4 +1,4 @@
-export type ArticleSlug = "wifi-qr-code-not-working" | "how-to-annotate-pdf" | "how-to-upscale-an-image" | "convert-heic-to-jpg" | "compress-pdf-without-uploading" | "remove-image-background-online" | "extract-pdf-pages-online" | "repair-pdf-without-uploading" | "password-generator-without-uploading";
+export type ArticleSlug = "wifi-qr-code-not-working" | "how-to-annotate-pdf" | "how-to-upscale-an-image" | "convert-heic-to-jpg" | "compress-pdf-without-uploading" | "remove-image-background-online" | "extract-pdf-pages-online" | "repair-pdf-without-uploading" | "password-generator-without-uploading" | "pick-colors-from-image-online";
 
 export type ArticleInlineContent =
   | string

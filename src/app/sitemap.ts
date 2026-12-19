@@ -105,6 +105,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date("2026-12-19"),
       changeFrequency: "yearly",
       priority: 0.7,
+    },    {
+      url: `${baseUrl}/articles/pick-colors-from-image-online/`,
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "yearly",
+      priority: 0.7,
     },
   ];
 

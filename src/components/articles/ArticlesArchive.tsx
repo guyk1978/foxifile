@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { articleImageBySlug } from "./article-images";
 
 import useLocalization from "@/features/localization/useLocalization";
 import type { LanguageCode } from "@/features/localization/types/localization";
@@ -44,7 +46,7 @@ const archiveLabels: Record<
   },
 };
 
-const articleSlugs = ["wifi-qr-code-not-working", "how-to-annotate-pdf", "how-to-upscale-an-image", "convert-heic-to-jpg", "compress-pdf-without-uploading", "remove-image-background-online", "extract-pdf-pages-online", "repair-pdf-without-uploading", "password-generator-without-uploading"] as const;
+const articleSlugs = ["wifi-qr-code-not-working", "how-to-annotate-pdf", "how-to-upscale-an-image", "convert-heic-to-jpg", "compress-pdf-without-uploading", "remove-image-background-online", "extract-pdf-pages-online", "repair-pdf-without-uploading", "password-generator-without-uploading", "pick-colors-from-image-online"] as const;
 
 export default function ArticlesArchive() {
   const { language, direction } = useLocalization();
@@ -74,6 +76,16 @@ export default function ArticlesArchive() {
         <div className="ff-article-list">
           {articles.map(({ slug, content }) => (
             <article className="ff-article-card" key={slug}>
+              <div className="ff-article-card-image">
+              <Image
+                src={articleImageBySlug[slug]}
+                alt={content.title}
+                width={1344}
+                height={756}
+                sizes="(max-width: 720px) 100vw, 50vw"
+                unoptimized
+              />
+            </div>
               <h2>
                 <Link href={`/articles/${slug}/`}>
                   {content.title}

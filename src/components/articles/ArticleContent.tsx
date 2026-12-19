@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { articleImageBySlug } from "./article-images";
 
 import useLocalization from "@/features/localization/useLocalization";
 import { getArticleContent } from "@/features/localization/article-content";
@@ -97,6 +99,18 @@ export default function ArticleContent({ slug }: ArticleContentProps) {
           <p className="ff-article-description">
             {article.description}
           </p>
+
+          <div className="ff-article-hero-image">
+            <Image
+              src={articleImageBySlug[slug]}
+              alt={article.title}
+              width={1344}
+              height={756}
+              sizes="(max-width: 960px) 100vw, 900px"
+              unoptimized
+              preload
+            />
+          </div>
 
           <p className="ff-article-reading-time">
             {article.readingTime}
