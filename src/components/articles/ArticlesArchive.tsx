@@ -44,7 +44,7 @@ const archiveLabels: Record<
   },
 };
 
-const articleSlugs = ["wifi-qr-code-not-working", "how-to-annotate-pdf", "how-to-upscale-an-image", "convert-heic-to-jpg"] as const;
+const articleSlugs = ["wifi-qr-code-not-working", "how-to-annotate-pdf", "how-to-upscale-an-image", "convert-heic-to-jpg", "compress-pdf-without-uploading", "remove-image-background-online", "extract-pdf-pages-online", "repair-pdf-without-uploading", "password-generator-without-uploading"] as const;
 
 export default function ArticlesArchive() {
   const { language, direction } = useLocalization();
@@ -82,16 +82,20 @@ export default function ArticlesArchive() {
 
               <p>{content.description}</p>
 
-              <p className="ff-article-reading-time">
-                {content.readingTime}
-              </p>
+              <div className="ff-article-card-meta">
+                <p className="ff-article-reading-time">
+                  {content.readingTime}
+                </p>
+              </div>
 
-              <Link
+              <div className="ff-article-card-footer">
+                <Link
                 className="ff-article-card-link"
                 href={`/articles/${slug}/`}
               >
                 {content.title}
               </Link>
+              </div>
             </article>
           ))}
         </div>

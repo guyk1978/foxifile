@@ -86,6 +86,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.7,
     },
+    {
+      url: `${baseUrl}/articles/compress-pdf-without-uploading/`,
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/articles/remove-image-background-online/`,
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
+    {       url: `${baseUrl}/articles/extract-pdf-pages-online/`,       lastModified: new Date("2026-12-19"),       changeFrequency: "yearly",       priority: 0.7,     },
+{       url: `${baseUrl}/articles/repair-pdf-without-uploading/`,       lastModified: new Date("2026-12-19"),       changeFrequency: "yearly",       priority: 0.7,     },
+    {
+      url: `${baseUrl}/articles/password-generator-without-uploading/`,
+      lastModified: new Date("2026-12-19"),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    },
   ];
 
   const toolPages: MetadataRoute.Sitemap = allTools.map((tool) => ({

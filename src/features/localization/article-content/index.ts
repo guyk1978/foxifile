@@ -39,19 +39,59 @@ import heicToJpgArticleDe from "./heic-to-jpg-de";
 import heicToJpgArticleIt from "./heic-to-jpg-it";
 import heicToJpgArticlePt from "./heic-to-jpg-pt";
 import heicToJpgArticleRu from "./heic-to-jpg-ru";
+import compressPdfArticleEn from "./compress-pdf-en";
+import compressPdfArticleHe from "./compress-pdf-he";
+import compressPdfArticleEs from "./compress-pdf-es";
+import compressPdfArticleFr from "./compress-pdf-fr";
+import compressPdfArticleDe from "./compress-pdf-de";
+import compressPdfArticleIt from "./compress-pdf-it";
+import compressPdfArticlePt from "./compress-pdf-pt";
+import compressPdfArticleRu from "./compress-pdf-ru";
+import removeBackgroundArticleEn from "./remove-background-en";
+import removeBackgroundArticleHe from "./remove-background-he";
+import removeBackgroundArticleEs from "./remove-background-es";
+import removeBackgroundArticleFr from "./remove-background-fr";
+import removeBackgroundArticleDe from "./remove-background-de";
+import removeBackgroundArticleIt from "./remove-background-it";
+import removeBackgroundArticlePt from "./remove-background-pt";
+import removeBackgroundArticleRu from "./remove-background-ru";
+import repairPdfArticleEn from "./repair-pdf-en";
+import extractPdfPagesArticleEn from "./extract-pdf-pages-en";
+import repairPdfArticleHe from "./repair-pdf-he";
+import extractPdfPagesArticleHe from "./extract-pdf-pages-he";
+import repairPdfArticleEs from "./repair-pdf-es";
+import extractPdfPagesArticleEs from "./extract-pdf-pages-es";
+import repairPdfArticleFr from "./repair-pdf-fr";
+import extractPdfPagesArticleFr from "./extract-pdf-pages-fr";
+import repairPdfArticleDe from "./repair-pdf-de";
+import extractPdfPagesArticleDe from "./extract-pdf-pages-de";
+import repairPdfArticleIt from "./repair-pdf-it";
+import extractPdfPagesArticleIt from "./extract-pdf-pages-it";
+import repairPdfArticlePt from "./repair-pdf-pt";
+import extractPdfPagesArticlePt from "./extract-pdf-pages-pt";
+import repairPdfArticleRu from "./repair-pdf-ru";
+import extractPdfPagesArticleRu from "./extract-pdf-pages-ru";
+import passwordGeneratorArticleEn from "./password-generator-en";
+import passwordGeneratorArticleHe from "./password-generator-he";
+import passwordGeneratorArticleEs from "./password-generator-es";
+import passwordGeneratorArticleFr from "./password-generator-fr";
+import passwordGeneratorArticleDe from "./password-generator-de";
+import passwordGeneratorArticleIt from "./password-generator-it";
+import passwordGeneratorArticlePt from "./password-generator-pt";
+import passwordGeneratorArticleRu from "./password-generator-ru";
 
 export const articleContentByLanguage: Record<
   LanguageCode,
   ArticleContentDictionary
 > = {
-  en: { ...articleContentEn, "how-to-annotate-pdf": annotatePdfArticle, "how-to-upscale-an-image": imageUpscalerArticleEn, "convert-heic-to-jpg": heicToJpgArticleEn },
-  he: { ...articleContentHe, "how-to-annotate-pdf": annotatePdfArticleHe, "how-to-upscale-an-image": imageUpscalerArticleHe, "convert-heic-to-jpg": heicToJpgArticleHe },
-  es: { ...articleContentEs, "how-to-annotate-pdf": annotatePdfArticleEs, "how-to-upscale-an-image": imageUpscalerArticleEs, "convert-heic-to-jpg": heicToJpgArticleEs },
-  fr: { ...articleContentFr, "how-to-annotate-pdf": annotatePdfArticleFr, "how-to-upscale-an-image": imageUpscalerArticleFr, "convert-heic-to-jpg": heicToJpgArticleFr },
-  de: { ...articleContentDe, "how-to-annotate-pdf": annotatePdfArticleDe, "how-to-upscale-an-image": imageUpscalerArticleDe, "convert-heic-to-jpg": heicToJpgArticleDe },
-  it: { ...articleContentIt, "how-to-annotate-pdf": annotatePdfArticleIt, "how-to-upscale-an-image": imageUpscalerArticleIt, "convert-heic-to-jpg": heicToJpgArticleIt },
-  pt: { ...articleContentPt, "how-to-annotate-pdf": annotatePdfArticlePt, "how-to-upscale-an-image": imageUpscalerArticlePt, "convert-heic-to-jpg": heicToJpgArticlePt },
-  ru: { ...articleContentRu, "how-to-annotate-pdf": annotatePdfArticleRu, "how-to-upscale-an-image": imageUpscalerArticleRu, "convert-heic-to-jpg": heicToJpgArticleRu },
+  en: { ...articleContentEn, "how-to-annotate-pdf": annotatePdfArticle, "how-to-upscale-an-image": imageUpscalerArticleEn, "convert-heic-to-jpg": heicToJpgArticleEn, "compress-pdf-without-uploading": compressPdfArticleEn, "remove-image-background-online": removeBackgroundArticleEn, "extract-pdf-pages-online": extractPdfPagesArticleEn, "repair-pdf-without-uploading": repairPdfArticleEn, "password-generator-without-uploading": passwordGeneratorArticleEn },
+  he: { ...articleContentHe, "how-to-annotate-pdf": annotatePdfArticleHe, "how-to-upscale-an-image": imageUpscalerArticleHe, "convert-heic-to-jpg": heicToJpgArticleHe, "compress-pdf-without-uploading": compressPdfArticleHe, "remove-image-background-online": removeBackgroundArticleHe, "extract-pdf-pages-online": extractPdfPagesArticleHe, "repair-pdf-without-uploading": repairPdfArticleHe, "password-generator-without-uploading": passwordGeneratorArticleHe },
+  es: { ...articleContentEs, "how-to-annotate-pdf": annotatePdfArticleEs, "how-to-upscale-an-image": imageUpscalerArticleEs, "convert-heic-to-jpg": heicToJpgArticleEs, "compress-pdf-without-uploading": compressPdfArticleEs, "remove-image-background-online": removeBackgroundArticleEs, "extract-pdf-pages-online": extractPdfPagesArticleEs, "repair-pdf-without-uploading": repairPdfArticleEs, "password-generator-without-uploading": passwordGeneratorArticleEs },
+  fr: { ...articleContentFr, "how-to-annotate-pdf": annotatePdfArticleFr, "how-to-upscale-an-image": imageUpscalerArticleFr, "convert-heic-to-jpg": heicToJpgArticleFr, "compress-pdf-without-uploading": compressPdfArticleFr, "remove-image-background-online": removeBackgroundArticleFr, "extract-pdf-pages-online": extractPdfPagesArticleFr, "repair-pdf-without-uploading": repairPdfArticleFr, "password-generator-without-uploading": passwordGeneratorArticleFr },
+  de: { ...articleContentDe, "how-to-annotate-pdf": annotatePdfArticleDe, "how-to-upscale-an-image": imageUpscalerArticleDe, "convert-heic-to-jpg": heicToJpgArticleDe, "compress-pdf-without-uploading": compressPdfArticleDe, "remove-image-background-online": removeBackgroundArticleDe, "extract-pdf-pages-online": extractPdfPagesArticleDe, "repair-pdf-without-uploading": repairPdfArticleDe, "password-generator-without-uploading": passwordGeneratorArticleDe },
+  it: { ...articleContentIt, "how-to-annotate-pdf": annotatePdfArticleIt, "how-to-upscale-an-image": imageUpscalerArticleIt, "convert-heic-to-jpg": heicToJpgArticleIt, "compress-pdf-without-uploading": compressPdfArticleIt, "remove-image-background-online": removeBackgroundArticleIt, "extract-pdf-pages-online": extractPdfPagesArticleIt, "repair-pdf-without-uploading": repairPdfArticleIt, "password-generator-without-uploading": passwordGeneratorArticleIt },
+  pt: { ...articleContentPt, "how-to-annotate-pdf": annotatePdfArticlePt, "how-to-upscale-an-image": imageUpscalerArticlePt, "convert-heic-to-jpg": heicToJpgArticlePt, "compress-pdf-without-uploading": compressPdfArticlePt, "remove-image-background-online": removeBackgroundArticlePt, "extract-pdf-pages-online": extractPdfPagesArticlePt, "repair-pdf-without-uploading": repairPdfArticlePt, "password-generator-without-uploading": passwordGeneratorArticlePt },
+  ru: { ...articleContentRu, "how-to-annotate-pdf": annotatePdfArticleRu, "how-to-upscale-an-image": imageUpscalerArticleRu, "convert-heic-to-jpg": heicToJpgArticleRu, "compress-pdf-without-uploading": compressPdfArticleRu, "remove-image-background-online": removeBackgroundArticleRu, "extract-pdf-pages-online": extractPdfPagesArticleRu, "repair-pdf-without-uploading": repairPdfArticleRu, "password-generator-without-uploading": passwordGeneratorArticleRu },
 };
 
 export const articleMetadata: ArticleMetadata[] = [
@@ -81,6 +121,41 @@ export const articleMetadata: ArticleMetadata[] = [
     publishedAt: "2026-12-18",
     updatedAt: "2026-12-18",
     category: "Image Tools",
+    featured: false,
+  },
+  {
+    slug: "compress-pdf-without-uploading",
+    publishedAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+    category: "PDF Tools",
+    featured: false,
+  },
+  {
+    slug: "remove-image-background-online",
+    publishedAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+    category: "Image Tools",
+    featured: false,
+  },
+  {
+    slug: "extract-pdf-pages-online",
+    publishedAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+    category: "PDF Tools",
+    featured: false,
+  },
+  {
+    slug: "repair-pdf-without-uploading",
+    publishedAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+    category: "PDF Tools",
+    featured: false,
+  },
+  {
+    slug: "password-generator-without-uploading",
+    publishedAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+    category: "Productivity",
     featured: false,
   },
 ];
