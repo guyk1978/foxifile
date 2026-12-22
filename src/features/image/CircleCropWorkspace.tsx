@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { getImageSourceBlob } from "./imageFileDecoder";
 import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
@@ -138,7 +140,8 @@ function isSupportedImageFile(file: File): boolean {
 }
 
 export default function CircleCropWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "circle-crop");
   const initialInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -807,6 +810,7 @@ export default function CircleCropWorkspace() {
       )}
     </section>
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

@@ -16,6 +16,8 @@ import { getRelatedTools } from "@/config/tools";
 import styles from "./ImageToTextWorkspace.module.css";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 
 const LANGUAGES = [
@@ -110,7 +112,8 @@ function downloadBlob(blob: Blob, filename: string): void {
 }
 
 export default function ImageToTextWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "image-to-text");
   const {
     header,
     setHasFiles,
@@ -714,6 +717,7 @@ return (
       )}
     </section>
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

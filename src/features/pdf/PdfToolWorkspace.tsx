@@ -7,6 +7,8 @@ import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import UploadSourceMenu from "@/components/UploadSourceMenu";
 import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
@@ -70,7 +72,7 @@ function parseRanges(value: string, pageCount: number, t: (key: string, values?:
 }
 
 export default function PdfToolWorkspace({ slug }: { slug: string }) {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const [files, setFiles] = useState<PdfEntry[]>([]);
   const [rangeText, setRangeText] = useState("1-1");
@@ -96,6 +98,11 @@ export default function PdfToolWorkspace({ slug }: { slug: string }) {
 
   const isMerge = slug === "merge-pdf";
   const isSplit = slug === "split-pdf";
+  const toolContent = isMerge
+    ? getToolContent(language, "merge-pdf")
+    : isSplit
+      ? getToolContent(language, "split-pdf")
+      : null;
   const isOrganize = slug === "organize-pdf";
 
   const actionLabel = useMemo(() => {
@@ -462,6 +469,8 @@ export default function PdfToolWorkspace({ slug }: { slug: string }) {
     </section>
 
       {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
+
+  {toolContent && <ToolExplanation content={toolContent} />}
 
   <RelatedToolsSection items={relatedTools} />
 

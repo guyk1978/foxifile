@@ -11,6 +11,8 @@ import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type ExportMode = "single" | "separate";
 
@@ -85,7 +87,7 @@ function parsePageSelection(value: string, pageCount: number, translate: (key: s
 }
 
 export default function ExtractPdfPagesWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -100,6 +102,7 @@ export default function ExtractPdfPagesWorkspace() {
   const [status, setStatus] = useState("");
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
+  const toolContent = getToolContent(language, "extract-pdf-pages");
   const relatedTools = getRelatedTools("extract-pdf-pages");
 
   useEffect(() => {
@@ -503,6 +506,8 @@ export default function ExtractPdfPagesWorkspace() {
           </p>
         )}
       </section>
+
+      <ToolExplanation content={toolContent} />
 
       {relatedTools.length > 0 && (
   <RelatedToolsSection items={relatedTools} />

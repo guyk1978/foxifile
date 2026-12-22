@@ -8,6 +8,8 @@ import UploadSourceMenu from "@/components/UploadSourceMenu";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
@@ -1234,7 +1236,8 @@ async function createFoxiPdfArchive(
 }
 
 export default function PdfProtectionLabWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "pdf-protection-lab");
   const inputRef = useRef<HTMLInputElement>(null);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const [file, setFile] = useState<File | null>(null);
@@ -3515,7 +3518,8 @@ return (
     </section>
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-    <RelatedToolsSection items={relatedTools} />
+    <ToolExplanation content={toolContent} />
+      <RelatedToolsSection items={relatedTools} />
   </main>
 );
 }

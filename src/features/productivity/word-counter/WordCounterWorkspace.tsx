@@ -4,9 +4,12 @@ import { useMemo, useState } from "react";
 import styles from "./WordCounterWorkspace.module.css";
 import { analyzeText } from "./analyzeText";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 export default function WordCounterWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "word-counter");
   const [text, setText] = useState("");
   const [status, setStatus] = useState("");
 
@@ -189,6 +192,7 @@ export default function WordCounterWorkspace() {
           </p>
         </section>
       </div>
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

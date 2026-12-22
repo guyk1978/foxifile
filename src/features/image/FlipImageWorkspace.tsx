@@ -11,6 +11,8 @@ import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import styles from "./FlipImageWorkspace.module.css";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 const MAX_OUTPUT_PIXELS = 100_000_000;
 const MAX_CANVAS_DIMENSION = 32_767;
@@ -132,7 +134,8 @@ function drawFlippedImage(
 }
 
 export default function FlipImageWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "flip-image");
   const inputRef = useRef<HTMLInputElement>(null);
   const initialInputRef = useRef<HTMLInputElement>(null);
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
@@ -646,6 +649,7 @@ export default function FlipImageWorkspace() {
         />
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

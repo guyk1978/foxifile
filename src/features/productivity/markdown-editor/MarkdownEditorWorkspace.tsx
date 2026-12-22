@@ -6,6 +6,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import styles from "./MarkdownEditorWorkspace.module.css";
 import {
   createMarkdownInsertion,
@@ -17,7 +19,8 @@ import {
 type ViewMode = "editor" | "preview";
 
 export default function MarkdownEditorWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "markdown-editor");
   const [markdown, setMarkdown] = useState(markdownExample);
   const [view, setView] = useState<ViewMode>("editor");
   const [status, setStatus] = useState("");
@@ -326,6 +329,7 @@ export default function MarkdownEditorWorkspace() {
           </div>
         </section>
       </div>
+    <ToolExplanation content={toolContent} />
     </section>
   );
 }

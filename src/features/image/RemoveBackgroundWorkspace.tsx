@@ -11,6 +11,8 @@ import { fetchChunkedAsset } from "@/lib/chunked-assets";
 import styles from "./RemoveBackgroundWorkspace.module.css";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 const SIZE = 512;
 const PIXELS = SIZE * SIZE;
@@ -215,7 +217,8 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function RemoveBackgroundWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "remove-background");
 
   const [items, setItems] = useState<ImageItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -750,6 +753,8 @@ export default function RemoveBackgroundWorkspace() {
           </div>
         )}
       </section>
+
+      <ToolExplanation content={toolContent} />
 
       <RelatedToolsSection items={relatedTools} />
     </main>

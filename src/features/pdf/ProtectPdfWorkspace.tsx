@@ -9,6 +9,9 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
+import useLocalization from "@/features/localization/useLocalization";
 
 type ProtectPdfItem = {
   id: string;
@@ -51,6 +54,7 @@ function getFileKey(file: File) {
 
 export default function ProtectPdfWorkspace() {
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { language } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
 
@@ -59,6 +63,7 @@ export default function ProtectPdfWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
   const relatedTools = getRelatedTools("protect-pdf", "pdf", 12);
+  const toolContent = getToolContent(language, "protect-pdf");
   const selectedFile = files.find((item) => item.id === selectedFileId) ?? null;
   const hasFiles = files.length > 0;
 
@@ -536,6 +541,8 @@ export default function ProtectPdfWorkspace() {
         )}
       </section>
 
+
+  <ToolExplanation content={toolContent} />
 
   <RelatedToolsSection items={relatedTools} />
 

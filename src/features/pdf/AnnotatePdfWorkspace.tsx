@@ -14,6 +14,8 @@ import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import UploadedFileName from "@/components/UploadedFileName";
 import { getRelatedTools } from "@/config/tools";
 import styles from "./AnnotatePdfWorkspace.module.css";
@@ -208,7 +210,8 @@ function AnnotationShape({
 
 export default function AnnotatePdfWorkspace() {
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "annotate-pdf");
 
   const [file, setFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
@@ -776,6 +779,7 @@ export default function AnnotatePdfWorkspace() {
         </div>
       )}
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </div>
   );

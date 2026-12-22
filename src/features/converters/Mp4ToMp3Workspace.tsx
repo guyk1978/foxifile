@@ -9,6 +9,9 @@ import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import styles from "./Mp4ToMp3Workspace.module.css";
 
@@ -56,6 +59,8 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function Mp4ToMp3Workspace() {
+  const { language } = useLocalization();
+  const toolContent = getToolContent(language, "mp4-to-mp3");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
 
   const [files, setFiles] = useState<VideoEntry[]>([]);
@@ -733,6 +738,7 @@ export default function Mp4ToMp3Workspace() {
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

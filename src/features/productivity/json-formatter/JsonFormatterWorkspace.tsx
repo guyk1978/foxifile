@@ -4,11 +4,14 @@ import { useState } from "react";
 import styles from "./JsonFormatterWorkspace.module.css";
 import { formatJson } from "./formatJson";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type Indentation = 2 | 4;
 
 export default function JsonFormatterWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "json-formatter");
 
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
@@ -186,6 +189,7 @@ export default function JsonFormatterWorkspace() {
           </button>
         </div>
       </div>
+      <ToolExplanation content={toolContent} />
     </section>
   );
 }

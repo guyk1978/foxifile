@@ -7,9 +7,11 @@ import { getImageSourceBlob } from "./imageFileDecoder";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import { getToolContent } from "@/features/localization/tool-content";
 
 const MAX_OUTPUT_PIXELS = 100_000_000;
 const MAX_CANVAS_DIMENSION = 32_767;
@@ -239,7 +241,8 @@ function RotateImageThumbnail({ bitmap }: { bitmap: ImageBitmap }) {
 }
 
 export default function RotateImageWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "rotate-image");
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -1386,6 +1389,7 @@ export default function RotateImageWorkspace() {
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

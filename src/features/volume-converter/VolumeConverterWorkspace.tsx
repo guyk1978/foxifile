@@ -3,6 +3,8 @@
 import styles from "./VolumeConverterWorkspace.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   VOLUME_UNIT_CATEGORIES,
   VOLUME_UNITS,
@@ -201,6 +203,7 @@ function parseVolume(value: string): number | null {
 
 export default function VolumeConverterWorkspace() {
   const { t, language, direction } = useLocalization();
+  const toolContent = getToolContent(language, "volume-converter");
   const localizationRef = useRef(t);
   useEffect(() => {
     localizationRef.current = t;
@@ -679,6 +682,7 @@ export default function VolumeConverterWorkspace() {
 
       {error && <p className="volume-feedback is-error" role="alert">{error}</p>}
       {message && <p className="volume-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

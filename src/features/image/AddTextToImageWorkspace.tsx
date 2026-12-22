@@ -14,9 +14,11 @@ import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
+import ToolExplanation from "@/components/tools/ToolExplanation";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
+import { getToolContent } from "@/features/localization/tool-content";
 
 import {
   MAX_CANVAS_DIMENSION,
@@ -198,7 +200,8 @@ function createLayer(
 }
 
 export default function AddTextToImageWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "add-text-to-image");
 
   const {
     header,
@@ -1591,6 +1594,7 @@ const previewScale = selectedImage
       )}
     </section>
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

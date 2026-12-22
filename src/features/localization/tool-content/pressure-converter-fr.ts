@@ -1,0 +1,5 @@
+import type { ToolContent } from "./types";
+
+const content: ToolContent = {"title":"À propos du convertisseur de pression","intro":"Convertissez instantanément des valeurs de pression entre les unités courantes, directement dans votre navigateur.","sections":[{"paragraphs":["Saisissez une valeur, choisissez les unités source et cible, et le résultat se met à jour automatiquement.","Utilisez la commande d’inversion pour changer le sens de la conversion."],"heading":"Comment convertir une pression"},{"paragraphs":["Convertissez entre pascal, kilopascal, mégapascal, bar, millibar, PSI, atmosphère, torr, mmHg et inHg."],"heading":"Unités prises en charge"},{"paragraphs":["Enregistrez des conversions utiles avec un nom et une couleur, puis retrouvez les conversions récentes."],"heading":"Conversions enregistrées et historique"},{"paragraphs":["Les calculs sont effectués dans votre navigateur. Les conversions enregistrées et l’historique restent stockés localement et ne sont pas envoyés à un serveur."],"heading":"Confidentialité"}]};
+
+export default content;

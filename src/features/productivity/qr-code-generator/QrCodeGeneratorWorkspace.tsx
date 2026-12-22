@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import styles from "./QrCodeGeneratorWorkspace.module.css";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   buildQrContent,
   type QrContentInput,
@@ -60,7 +62,8 @@ function getContrastRatio(foreground: string, background: string): number {
 }
 
 export default function QrCodeGeneratorWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "qr-code-generator");
 
   const [type, setType] = useState<QrType>("url");
   const [url, setUrl] = useState("");
@@ -546,6 +549,7 @@ export default function QrCodeGeneratorWorkspace() {
           </div>
         </section>
       </div>
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

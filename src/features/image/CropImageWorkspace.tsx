@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
 import { getImageSourceBlob } from "./imageFileDecoder";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
@@ -201,7 +203,8 @@ async function createTransformedSource(
 }
 
 export default function CropImageWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "crop-image");
 
   const cropImageMessages: CropImageMessages = {
     imageTooLarge: t("cropImage.imageTooLarge"),
@@ -1937,6 +1940,7 @@ export default function CropImageWorkspace() {
         showHelper={false}
       />
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

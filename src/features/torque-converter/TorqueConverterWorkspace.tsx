@@ -12,6 +12,8 @@ import {
   type TorqueUnitCategory,
 } from "./torqueUnits";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   addRecentTorqueConversion,
   deleteSavedTorqueConversion,
@@ -163,7 +165,8 @@ function makeId(): string {
 }
 
 export default function TorqueConverterWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "torque-converter");
   const [fromUnitId, setFromUnitId] = useState("nm");
   const [toUnitId, setToUnitId] = useState("lb-ft");
   const [fromValue, setFromValue] = useState("100");
@@ -645,6 +648,7 @@ export default function TorqueConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

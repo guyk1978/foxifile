@@ -11,6 +11,8 @@ import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "../localization/tool-content";
 
 type CompressionLevel = "light" | "recommended" | "strong";
 type ItemStatus = "pending" | "processing" | "done" | "error";
@@ -220,7 +222,8 @@ function uniqueZipName(filename: string, usedNames: Set<string>): string {
 }
 
 export default function CompressPdfWorkspace() {
-  const { t } = useLocalization();
+  const { language, t } = useLocalization();
+  const toolContent = getToolContent(language, "compress-pdf");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(1);
@@ -718,6 +721,7 @@ export default function CompressPdfWorkspace() {
 
       {/* ׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬׳’ג‚¬ֲ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ¨ ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ³ֲ·׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג‚¬ֲײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ ׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ¡׳³ֲ³ײ²ֲ³׳³ג€™׳’ג‚¬ֲײ³ג€”׳³ֲ³ײ²ֲ³׳³ג€™׳’ג‚¬ֲײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ ׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ»ײ²ֲ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ׳³ֲ³ײ²ֲ³׳²ֲ»ײ²ֲ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג‚¬ֲײ²ֲ¢ ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ»ֲ׳³ֲ³ײ²ֲ³׳²ֲ³׳’ג‚¬ג€׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬׳’ג‚¬ֲ׳³ֲ³ײ²ֲ³׳²ֲ³׳’ג‚¬ג€׳³ֲ³ײ²ֲ³׳³ג€™׳’ג‚¬ֲײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ³׳’ג‚¬ג€ ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ²ֲ׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ¢׳³ֲ³ײ²ֲ³׳²ֲ²ײ²ֲ׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ²ֲ¢׳³ֲ³ײ²ֲ³׳³ג€™׳’ג€ֲ¬ײ²ֲ */}
 
+  <ToolExplanation content={toolContent} />
   <RelatedToolsSection items={relatedTools} />
 
     </main>

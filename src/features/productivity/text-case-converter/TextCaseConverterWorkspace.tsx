@@ -7,6 +7,8 @@ import {
   type TextCaseMode,
 } from "./convertTextCase";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 const MODES: { value: TextCaseMode; labelKey: string }[] = [
   { value: "uppercase", labelKey: "textCase.mode.uppercase" },
@@ -21,7 +23,8 @@ const MODES: { value: TextCaseMode; labelKey: string }[] = [
 ];
 
 export default function TextCaseConverterWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "text-case-converter");
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<TextCaseMode>("uppercase");
   const [status, setStatus] = useState("");
@@ -132,6 +135,7 @@ export default function TextCaseConverterWorkspace() {
           {t("textCase.copy")}
         </button>
       </div>
+      <ToolExplanation content={toolContent} />
     </section>
   );
 }

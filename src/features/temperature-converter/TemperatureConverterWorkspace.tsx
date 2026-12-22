@@ -3,6 +3,8 @@
 import styles from "./TemperatureConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   TEMPERATURE_UNIT_CATEGORIES,
   TEMPERATURE_UNITS,
@@ -169,6 +171,7 @@ function parseTemperature(value: string, unitId: string): number | null {
 
 export default function TemperatureConverterWorkspace() {
   const { language, direction, t } = useLocalization();
+  const toolContent = getToolContent(language, "temperature-converter");
   const [fromUnitId, setFromUnitId] = useState("celsius");
   const [toUnitId, setToUnitId] = useState("fahrenheit");
   const [fromValue, setFromValue] = useState("0");
@@ -642,6 +645,7 @@ export default function TemperatureConverterWorkspace() {
 
       {error && <p className="temperature-feedback is-error" role="alert">{error}</p>}
       {message && <p className="temperature-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

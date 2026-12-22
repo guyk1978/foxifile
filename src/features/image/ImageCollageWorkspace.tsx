@@ -15,6 +15,8 @@ import UploadedFileName from "@/components/UploadedFileName";
 import useLocalization from "@/features/localization/useLocalization";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 
 import { getImageSourceBlob } from "./imageFileDecoder";
@@ -173,7 +175,8 @@ function getImageName(file: File): string {
 }
 
 export default function ImageCollageWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "image-collage");
 
   const { header, setHasFiles, setOpenFilePicker } =
     useToolFileState();
@@ -2001,6 +2004,7 @@ export default function ImageCollageWorkspace() {
         </div>
       )}
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

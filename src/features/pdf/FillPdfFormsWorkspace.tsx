@@ -17,6 +17,8 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import ToolGrid from "@/components/home/ToolGrid";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 
 type FieldKind = "text" | "checkbox" | "dropdown" | "radio";
@@ -34,7 +36,7 @@ type FormField = {
 };
 
 export default function FillPdfFormsWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -48,6 +50,7 @@ export default function FillPdfFormsWorkspace() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const relatedTools = getRelatedTools("fill-pdf-forms", "pdf", 12);
+  const toolContent = getToolContent(language, "fill-pdf-forms");
   
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -836,6 +839,8 @@ return (
         </p>
       )}
     </section>
+
+        <ToolExplanation content={toolContent} />
 
     <section
       style={{

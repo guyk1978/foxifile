@@ -13,6 +13,8 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 
 type WatermarkPosition =
@@ -303,7 +305,8 @@ async function createWatermarkedPdf(
 
 export default function WatermarkPdfWorkspace() {
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "watermark-pdf");
   const inputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nextId = useRef(1);
@@ -1245,6 +1248,7 @@ return (
       </>
     )}
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

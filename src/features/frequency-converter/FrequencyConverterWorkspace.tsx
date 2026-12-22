@@ -3,6 +3,8 @@
 import styles from "./FrequencyConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   FREQUENCY_UNIT_CATEGORIES,
   FREQUENCY_UNITS,
@@ -160,7 +162,8 @@ function makeId(): string {
 }
 
 export default function FrequencyConverterWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "frequency-converter");
   const [fromUnitId, setFromUnitId] = useState("hz");
   const [toUnitId, setToUnitId] = useState("khz");
   const [fromValue, setFromValue] = useState("1000");
@@ -634,6 +637,7 @@ export default function FrequencyConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

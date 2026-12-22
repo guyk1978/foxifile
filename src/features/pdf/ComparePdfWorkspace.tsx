@@ -7,6 +7,8 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type PageResult = {
   pageNumber: number;
@@ -235,7 +237,8 @@ export default function ComparePdfWorkspace() {
   const originalInputRef = useRef<HTMLInputElement>(null);
   const updatedInputRef = useRef<HTMLInputElement>(null);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "compare-pdf");
 
   const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [updatedFile, setUpdatedFile] = useState<File | null>(null);
@@ -753,6 +756,7 @@ return (
       </div>
     )}
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </section>
 );

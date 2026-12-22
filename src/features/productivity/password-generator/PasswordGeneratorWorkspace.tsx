@@ -7,6 +7,8 @@ import {
   type PasswordOptions,
 } from "./generatePassword";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 const INITIAL_OPTIONS: PasswordOptions = {
   length: 16,
@@ -18,7 +20,8 @@ const INITIAL_OPTIONS: PasswordOptions = {
 };
 
 export default function PasswordGeneratorWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "password-generator");
   const [options, setOptions] = useState<PasswordOptions>(INITIAL_OPTIONS);
   const [password, setPassword] = useState("");
   const [strengthBits, setStrengthBits] = useState(0);
@@ -82,13 +85,8 @@ export default function PasswordGeneratorWorkspace() {
   const strengthPercent = Math.min(100, Math.max(8, (currentStrengthBits / 100) * 100));
 
   return (
-    <div className={styles.workspace} dir={direction}>
-      <div className={styles.intro}>
-        <h2 className={styles.title}>{t("passwordGenerator.title")}</h2>
-        <p className={styles.description}>
-          {t("passwordGenerator.description")}
-        </p>
-      </div>
+    <>
+      <div className={styles.workspace} dir={direction}>
 
       <div className={styles.layout}>
         <section className={styles.mainPanel}>
@@ -267,5 +265,7 @@ export default function PasswordGeneratorWorkspace() {
         </aside>
       </div>
     </div>
+      <ToolExplanation content={toolContent} />
+    </>
   );
 }

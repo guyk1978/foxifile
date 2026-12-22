@@ -6,6 +6,8 @@ import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import UploadSourceMenu from "@/components/UploadSourceMenu";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
@@ -40,7 +42,8 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export default function OrganizePdfWorkspace() {
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "organize-pdf");
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<OrganizedPage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -676,7 +679,8 @@ return (
 
     {/* More tools */}
 
-    <RelatedToolsSection items={relatedTools} />
+    <ToolExplanation content={toolContent} />
+      <RelatedToolsSection items={relatedTools} />
 
   </main>
 );

@@ -3,6 +3,8 @@
 import styles from "./PressureConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   PRESSURE_UNIT_CATEGORIES,
   PRESSURE_UNITS,
@@ -203,6 +205,7 @@ function parsePressure(value: string): number | null {
 
 export default function PressureConverterWorkspace() {
   const { t, language, direction } = useLocalization();
+  const toolContent = getToolContent(language, "pressure-converter");
   const [fromUnitId, setFromUnitId] = useState("bar");
   const [toUnitId, setToUnitId] = useState("psi");
   const [fromValue, setFromValue] = useState("1");
@@ -676,6 +679,7 @@ export default function PressureConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

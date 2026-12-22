@@ -9,6 +9,8 @@ import UploadSourceMenu from "@/components/UploadSourceMenu";
 import UploadedFileName from "@/components/UploadedFileName";
 import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 
@@ -57,7 +59,7 @@ function createId() {
 }
 
 export default function SplitPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const [documents, setDocuments] = useState<SplitDocument[]>([]);
   const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
@@ -88,6 +90,7 @@ export default function SplitPdfWorkspace() {
   const file = selectedDocument?.file ?? null;
   const groups = selectedDocument?.groups ?? [];
 
+  const toolContent = getToolContent(language, "split-pdf");
   const relatedTools = getRelatedTools("split-pdf", "pdf", 12);
 
 
@@ -1029,7 +1032,8 @@ export default function SplitPdfWorkspace() {
 
       {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
 
-  <RelatedToolsSection items={relatedTools} />
+  <ToolExplanation content={toolContent} />
+      <RelatedToolsSection items={relatedTools} />
 
     </main>
   );

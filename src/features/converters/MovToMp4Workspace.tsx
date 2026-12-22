@@ -10,6 +10,8 @@ import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import useLocalization from "@/features/localization/useLocalization";
 import styles from "./MovToMp4Workspace.module.css";
 
@@ -57,7 +59,7 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function MovToMp4Workspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
 
   const [files, setFiles] = useState<VideoEntry[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -71,8 +73,9 @@ export default function MovToMp4Workspace() {
 
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
 
-  const relatedTools =
-    getRelatedTools("mov-to-mp4", "converters", 12) ?? [];
+  const relatedTools = getRelatedTools("mov-to-mp4", "converters", 12);
+
+  const toolContent = getToolContent(language, "mov-to-mp4");
 
   const selectedVideo =
     files.find((item) => item.id === selectedId) ?? files[0] ?? null;
@@ -778,7 +781,7 @@ export default function MovToMp4Workspace() {
           </p>
         )}
       </section>
-
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

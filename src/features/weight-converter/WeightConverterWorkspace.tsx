@@ -11,6 +11,8 @@ import {
   type WeightUnitCategory,
 } from "./weightUnits";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   addRecentWeightConversion,
   deleteSavedWeightConversion,
@@ -184,6 +186,7 @@ function parseWeight(value: string): number | null {
 
 export default function WeightConverterWorkspace() {
   const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "weight-converter");
   const [fromUnitId, setFromUnitId] = useState("kilogram");
   const [toUnitId, setToUnitId] = useState("pound");
   const [fromValue, setFromValue] = useState("1");
@@ -657,6 +660,8 @@ export default function WeightConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

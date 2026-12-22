@@ -13,6 +13,8 @@ import { fetchChunkedAsset } from "@/lib/chunked-assets";
 import styles from "./ImageUpscalerWorkspace.module.css";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type OutputFormat = "png" | "webp" | "jpeg";
 type Translate = ReturnType<typeof useLocalization>["t"];
@@ -430,7 +432,8 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function ImageUpscalerWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "image-upscaler");
 
   const [items, setItems] = useState<UpscaleItem[]>([]);
   const [globalError, setGlobalError] = useState("");
@@ -878,6 +881,7 @@ return (
       )}
     </section>
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

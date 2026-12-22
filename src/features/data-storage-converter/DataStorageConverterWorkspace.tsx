@@ -3,6 +3,8 @@
 import styles from "./DataStorageConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   DATA_STORAGE_UNIT_CATEGORIES,
   DATA_STORAGE_UNITS,
@@ -195,6 +197,7 @@ function parseDataStorage(value: string): number | null {
 
 export default function DataStorageConverterWorkspace() {
   const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "data-storage-converter");
   const [fromUnitId, setFromUnitId] = useState("gb");
   const [toUnitId, setToUnitId] = useState("gib");
   const [fromValue, setFromValue] = useState("1");
@@ -664,6 +667,7 @@ export default function DataStorageConverterWorkspace() {
       </section>
       </div>
 
+      <ToolExplanation content={toolContent} />
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
     </div>

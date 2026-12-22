@@ -11,6 +11,8 @@ import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type ImageFormat = "png" | "jpg";
 type SelectionMode = "all" | "range" | "specific";
@@ -127,7 +129,8 @@ function parsePageExpression(
 }
 
 export default function PdfToImagesWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "pdf-to-images");
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef(false);
   const zipCancelRef = useRef(false);
@@ -1791,6 +1794,7 @@ export default function PdfToImagesWorkspace() {
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

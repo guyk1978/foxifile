@@ -10,7 +10,8 @@ import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
-import styles from "./RemoveBlankPagesWorkspace.module.css";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";import styles from "./RemoveBlankPagesWorkspace.module.css";
 
 type PageStatus = "blank" | "suspicious" | "content";
 type WorkMode = "automatic" | "review";
@@ -114,7 +115,8 @@ function analyzeCanvas(canvas: HTMLCanvasElement) {
 }
 
 export default function RemoveBlankPagesWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "remove-blank-pages");
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
 
   const [file, setFile] = useState<File | null>(null);
@@ -850,6 +852,7 @@ export default function RemoveBlankPagesWorkspace() {
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

@@ -11,6 +11,8 @@ import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import styles from "./WavToMp3Workspace.module.css";
 
@@ -61,7 +63,7 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export default function WavToMp3Workspace() {
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
 
   const [files, setFiles] = useState<AudioEntry[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -74,6 +76,7 @@ export default function WavToMp3Workspace() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const relatedTools = getRelatedTools("wav-to-mp3", "converters", 12) ?? [];
+  const toolContent = getToolContent(language, "wav-to-mp3");
 
   const selectedAudio =
     files.find((item) => item.id === selectedId) ?? files[0] ?? null;
@@ -779,6 +782,7 @@ export default function WavToMp3Workspace() {
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

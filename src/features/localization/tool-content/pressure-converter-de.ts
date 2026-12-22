@@ -1,0 +1,5 @@
+import type { ToolContent } from "./types";
+
+const content: ToolContent = {"title":"Über den Druckumrechner","intro":"Wandle Druckwerte sofort zwischen gängigen Einheiten um – direkt in deinem Browser.","sections":[{"paragraphs":["Gib einen Wert ein, wähle die Ausgangs- und Zieleinheit aus und das Ergebnis wird automatisch aktualisiert.","Mit der Tauschfunktion kannst du die Umrechnungsrichtung umkehren."],"heading":"So funktioniert die Druckumrechnung"},{"paragraphs":["Umrechnung zwischen Pascal, Kilopascal, Megapascal, Bar, Millibar, PSI, Atmosphäre, Torr, mmHg und inHg."],"heading":"Unterstützte Druckeinheiten"},{"paragraphs":["Speichere nützliche Umrechnungen mit Namen und Farbe und rufe zuletzt verwendete Umrechnungen wieder auf."],"heading":"Gespeicherte Umrechnungen und Verlauf"},{"paragraphs":["Die Berechnungen erfolgen in deinem Browser. Gespeicherte Umrechnungen und der Verlauf bleiben lokal gespeichert und werden nicht hochgeladen."],"heading":"Datenschutz"}]};
+
+export default content;

@@ -12,6 +12,8 @@ import UploadSourceMenu from "@/components/UploadSourceMenu";
 import UploadedFileName from "@/components/UploadedFileName";
 import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 
@@ -98,7 +100,8 @@ export default function AddPageNumbersWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [previewPageUrl, setPreviewPageUrl] = useState<string | null>(null);
 
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "add-page-numbers");
   const relatedTools = getRelatedTools("add-page-numbers");
 
   useEffect(() => {
@@ -522,6 +525,8 @@ export default function AddPageNumbersWorkspace() {
           </p>
         )}
       </section>
+
+      <ToolExplanation content={toolContent} />
 
       {relatedTools.length > 0 && (
         <RelatedToolsSection items={relatedTools} />

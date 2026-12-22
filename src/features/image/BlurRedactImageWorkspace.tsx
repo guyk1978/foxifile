@@ -18,6 +18,8 @@ import styles from "./BlurRedactImageWorkspace.module.css";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
 
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 const MAX_FILE_SIZE = 40 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 100_000_000;
 const MIN_REGION_SIZE = 4;
@@ -243,7 +245,7 @@ function drawRegions(
 }
 
 export default function BlurRedactImageWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const {
     header,
     setHasFiles,
@@ -273,6 +275,7 @@ export default function BlurRedactImageWorkspace() {
   const [message, setMessage] = useState("");
 
   const relatedTools = getRelatedTools("blur-redact-image", "image", 12) ?? [];
+  const toolContent = getToolContent(language, "blur-redact-image");
 
   const busy = loading || exporting;
   const selectedImage =
@@ -1421,7 +1424,8 @@ export default function BlurRedactImageWorkspace() {
       )}
     </section>
 
-    <RelatedToolsSection items={relatedTools} />
+    <ToolExplanation content={toolContent} />
+        <RelatedToolsSection items={relatedTools} />
   </main>
 );
 }

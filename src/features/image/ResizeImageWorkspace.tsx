@@ -12,6 +12,8 @@ import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type Translate = ReturnType<typeof useLocalization>["t"];
 
@@ -165,7 +167,7 @@ async function resizeSingleImage(
 }
 
 export default function ResizeImageWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
 
   const [items, setItems] = useState<ImageItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -190,6 +192,7 @@ export default function ResizeImageWorkspace() {
   const knownFilesRef = useRef<Set<string>>(new Set());
   const itemsRef = useRef<ImageItem[]>([]);
   const relatedTools = getRelatedTools("resize-image", "image", 12);
+  const toolContent = getToolContent(language, "resize-image");
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
 
@@ -1520,6 +1523,7 @@ export default function ResizeImageWorkspace() {
       />
 
       {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

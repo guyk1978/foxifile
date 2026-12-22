@@ -3,6 +3,8 @@
 import styles from "./LengthConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   LENGTH_UNIT_CATEGORIES,
   LENGTH_UNITS,
@@ -178,6 +180,7 @@ function parseLength(value: string): number | null {
 
 export default function LengthConverterWorkspace() {
   const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "length-converter");
   const [fromUnitId, setFromUnitId] = useState("meter");
   const [toUnitId, setToUnitId] = useState("foot");
   const [fromValue, setFromValue] = useState("1");
@@ -652,6 +655,7 @@ export default function LengthConverterWorkspace() {
 
       {error && <p className="length-feedback is-error" role="alert">{error}</p>}
       {message && <p className="length-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

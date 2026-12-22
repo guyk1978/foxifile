@@ -3,6 +3,8 @@
 import styles from "./EnergyConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   ENERGY_UNIT_CATEGORIES,
   ENERGY_UNITS,
@@ -170,7 +172,8 @@ function makeId(): string {
 }
 
 export default function EnergyConverterWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "energy-converter");
   const [fromUnitId, setFromUnitId] = useState("joule");
   const [toUnitId, setToUnitId] = useState("kilojoule");
   const [fromValue, setFromValue] = useState("1000");
@@ -684,6 +687,7 @@ return (
 
     {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
     {message && <p className="weight-feedback" role="status">{message}</p>}
+    <ToolExplanation content={toolContent} />
   </div>
 );
 }

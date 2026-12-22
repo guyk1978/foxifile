@@ -2,11 +2,14 @@
 
 import { useMemo, useState } from "react";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { removeDuplicateLines } from "./removeDuplicateLines";
 import styles from "./RemoveDuplicateLinesWorkspace.module.css";
 
 export default function RemoveDuplicateLinesWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "remove-duplicate-lines");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [keep, setKeep] = useState<"first" | "last">("first");
@@ -63,10 +66,6 @@ export default function RemoveDuplicateLinesWorkspace() {
 
   return (
     <div className={styles.workspace} dir={direction}>
-      <div className={styles.intro}>
-        <h2>{t("removeDuplicateLines.title")}</h2>
-        <p>{t("removeDuplicateLines.description")}</p>
-      </div>
 
       <div className={styles.options}>
         <div className={styles.optionGroup}>
@@ -180,6 +179,7 @@ export default function RemoveDuplicateLinesWorkspace() {
       </div>
 
       {status && <p className={styles.status} role="status">{status}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

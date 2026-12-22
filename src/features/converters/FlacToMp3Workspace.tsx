@@ -9,6 +9,8 @@ import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import UploadedFileName from "@/components/UploadedFileName";
 import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
 import styles from "./FlacToMp3Workspace.module.css";
@@ -59,7 +61,7 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function FlacToMp3Workspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
 
   const [files, setFiles] = useState<AudioEntry[]>([]);
@@ -74,6 +76,7 @@ export default function FlacToMp3Workspace() {
 
   const relatedTools =
     getRelatedTools("flac-to-mp3", "converters", 12) ?? [];
+  const toolContent = getToolContent(language, "flac-to-mp3");
 
   const selectedAudio =
     files.find((item) => item.id === selectedId) ?? files[0] ?? null;
@@ -816,6 +819,7 @@ export default function FlacToMp3Workspace() {
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

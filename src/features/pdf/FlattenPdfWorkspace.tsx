@@ -8,6 +8,8 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import UploadedFileName from "@/components/UploadedFileName";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import styles from "./FlattenPdfWorkspace.module.css";
 
 type FlattenMode = "form" | "everything";
@@ -51,7 +53,8 @@ function canvasToPng(canvas: HTMLCanvasElement): Promise<Uint8Array> {
 }
 
 export default function FlattenPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "flatten-pdf");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
 
   const [file, setFile] = useState<File | null>(null);
@@ -353,6 +356,7 @@ export default function FlattenPdfWorkspace() {
         </div>
       )}
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </div>
   );

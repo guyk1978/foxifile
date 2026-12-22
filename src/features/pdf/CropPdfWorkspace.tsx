@@ -13,6 +13,8 @@ import { PDFDocument } from "pdf-lib";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import UploadedFileName from "@/components/UploadedFileName";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
@@ -60,7 +62,8 @@ function parsePageRange(value: string, pageCount: number): number[] | null {
 }
 
 export default function CropPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "crop-pdf");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
 
   const [file, setFile] = useState<File | null>(null);
@@ -540,6 +543,7 @@ export default function CropPdfWorkspace() {
         </>
       )}
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </div>
   );

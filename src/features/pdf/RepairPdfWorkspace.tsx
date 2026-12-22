@@ -7,6 +7,8 @@ import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import UploadSourceMenu from "@/components/UploadSourceMenu";
 import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
 import styles from "./RepairPdfWorkspace.module.css";
@@ -36,7 +38,8 @@ function downloadPdf(bytes: Uint8Array, filename: string): void {
 }
 
 export default function RepairPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "repair-pdf");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -228,6 +231,8 @@ export default function RepairPdfWorkspace() {
         )}
 
       </section>
+
+      <ToolExplanation content={toolContent} />
 
       {relatedTools.length > 0 && (
         <RelatedToolsSection items={relatedTools} />

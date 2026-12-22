@@ -9,6 +9,8 @@ import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import styles from "./ExcelToCsvWorkspace.module.css";
 
@@ -98,7 +100,7 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function ExcelToCsvWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(1);
   const outputUrlsRef = useRef<Set<string>>(new Set());
@@ -115,6 +117,7 @@ export default function ExcelToCsvWorkspace() {
 
   const relatedTools =
     getRelatedTools("excel-to-csv", "converters", 12) ?? [];
+  const toolContent = getToolContent(language, "excel-to-csv");
 
   const selectedFile =
     files.find((item) => item.id === selectedId) ?? files[0] ?? null;
@@ -1062,6 +1065,7 @@ export default function ExcelToCsvWorkspace() {
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

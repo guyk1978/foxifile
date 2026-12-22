@@ -17,6 +17,8 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type TextItem = {
   id: string;
@@ -75,7 +77,8 @@ type DragState = {
 const INITIAL_TEXT_POSITION = { x: 0.1, y: 0.1, width: 0.65, height: 0.18 };
 
 export default function EditPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "edit-pdf");
 
   const [file, setFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
@@ -1632,6 +1635,7 @@ export default function EditPdfWorkspace() {
       )}
     </section>
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

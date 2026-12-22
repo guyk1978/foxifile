@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import JSZip from "jszip";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
@@ -197,9 +199,10 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function FaviconGeneratorWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
   const relatedTools = getRelatedTools("favicon-generator", "image", 12);
+  const toolContent = getToolContent(language, "favicon-generator");
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -761,6 +764,7 @@ export default function FaviconGeneratorWorkspace() {
       {error && <p className={styles.errorMessage} role="alert">{error}</p>}
       {status && <p className={styles.successMessage} role="status">{status}</p>}
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
 
       {zoomPreview && (

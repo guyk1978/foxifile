@@ -11,6 +11,8 @@ import {
 } from "@/features/productivity/stickyNotesStorage";
 import type { StickyNote } from "@/features/productivity/stickyNotesStorage";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type NoteDraft = {
   id: string;
@@ -79,6 +81,7 @@ function formatDate(value: string, language: string) {
 export default function StickyNotesWorkspace() {
   const { language, t } = useLocalization();
   const direction = language === "he" ? "rtl" : "ltr";
+  const toolContent = getToolContent(language, "sticky-notes");
   const [notes, setNotes] = useState<StickyNote[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<NoteDraft | null>(null);
@@ -619,6 +622,7 @@ export default function StickyNotesWorkspace() {
           {message}
         </p>
       )}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

@@ -3,6 +3,8 @@
 import styles from "./SpeedConverterWorkspace.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   SPEED_UNIT_CATEGORIES,
   SPEED_UNITS,
@@ -194,6 +196,7 @@ function parseSpeed(value: string): number | null {
 
 export default function SpeedConverterWorkspace() {
   const { t, language, direction } = useLocalization();
+  const toolContent = getToolContent(language, "speed-converter");
   const localizationRef = useRef(t);
   localizationRef.current = t;
 
@@ -670,6 +673,7 @@ export default function SpeedConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+          <ToolExplanation content={toolContent} />
     </div>
   );
 }

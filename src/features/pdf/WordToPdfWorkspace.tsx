@@ -8,9 +8,11 @@ import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import UploadSourceMenu from "@/components/UploadSourceMenu";
 import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
+import { getToolContent } from "@/features/localization/tool-content";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 
 type ItemStatus = "pending" | "processing" | "done" | "error";
@@ -117,7 +119,8 @@ export default function WordToPdfWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const relatedTools = getRelatedTools("word-to-pdf", "pdf", 12);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "word-to-pdf");
 
   useEffect(() => {
     setHasFiles(items.length > 0);
@@ -631,6 +634,8 @@ export default function WordToPdfWorkspace() {
     </section>
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+
+    <ToolExplanation content={toolContent} />
 
     <RelatedToolsSection items={relatedTools} />
   </main>

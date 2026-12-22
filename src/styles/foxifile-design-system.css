@@ -8103,3 +8103,303 @@ html[data-theme="dark"] .ff-scroll-to-top {
 .ff-article-card-image {
   margin: 0 0 18px;
 }
+
+/* FoxiFile trust and transparency section */
+.ff-trust-section {
+  width: 100%;
+  margin: 36px 0 0;
+  padding: 34px 20px 28px;
+  border-top: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  color: var(--ff-text);
+}
+
+.ff-trust-inner {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+}
+
+.ff-trust-heading {
+  margin: 0 0 22px;
+  text-align: center;
+}
+
+.ff-trust-heading h2 {
+  margin: 0 0 8px;
+  color: var(--ff-text);
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.ff-trust-heading p {
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.ff-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ff-trust-card {
+  min-width: 0;
+  padding: 20px 18px;
+  border: 1px solid var(--ff-border);
+  border-radius: 12px;
+  background: var(--ff-surface);
+}
+
+.ff-trust-icon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 13px;
+  border: 1px solid var(--ff-border);
+  border-radius: 9px;
+  color: var(--ff-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ff-trust-card h3 {
+  margin: 0 0 7px;
+  color: var(--ff-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ff-trust-card p {
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ff-trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  margin-top: 22px;
+}
+
+.ff-trust-link {
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ff-text-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  text-decoration: underline;
+  text-decoration-color: var(--ff-border);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ff-trust-link:hover {
+  color: var(--ff-text);
+  text-decoration-color: currentColor;
+}
+
+.ff-trust-link:focus-visible {
+  outline: 2px solid var(--ff-text);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+  .ff-trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .ff-trust-section {
+    margin-top: 26px;
+    padding: 28px 16px 24px;
+  }
+
+  .ff-trust-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ff-trust-card {
+    padding: 16px;
+  }
+
+  .ff-trust-links {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 18px;
+  }
+}
+
+/* =========================================================
+   FoxiFile Tool Explanation
+   Scoped styles for localized tool content sections.
+   ========================================================= */
+
+.ff-tool-explanation {
+  width: 100%;
+  margin: 36px auto 32px;
+  padding: 0;
+  color: var(--ff-text);
+}
+
+.ff-tool-explanation__inner {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px;
+  background: var(--ff-surface-soft);
+  border: 1px solid var(--ff-border);
+  border-radius: 18px;
+}
+
+.ff-tool-explanation__header {
+  max-width: 760px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.ff-tool-explanation__header h2 {
+  margin: 0 0 12px;
+  color: var(--ff-text);
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.ff-tool-explanation__header p {
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.ff-tool-explanation__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ff-tool-explanation__section {
+  min-width: 0;
+  padding: 22px;
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-border);
+  border-radius: 12px;
+}
+
+.ff-tool-explanation__section h3 {
+  margin: 0 0 12px;
+  color: var(--ff-text);
+  font-size: 1.05rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.ff-tool-explanation__section p {
+  margin: 0 0 10px;
+  color: var(--ff-text-muted);
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+
+.ff-tool-explanation__section p:last-child {
+  margin-bottom: 0;
+}
+
+.ff-tool-explanation__section ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-inline-start: 20px;
+  color: var(--ff-text-muted);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.ff-tool-explanation__section li {
+  padding-inline-start: 3px;
+}
+
+.ff-tool-explanation__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.ff-tool-explanation__footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 17px;
+  border: 1px solid var(--ff-border);
+  border-radius: 9px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.ff-tool-explanation__footer a:hover {
+  background: var(--ff-surface-soft);
+  border-color: #AFC2D8;
+}
+
+.ff-tool-explanation__footer a:focus-visible {
+  outline: 2px solid var(--ff-text);
+  outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+  .ff-tool-explanation {
+    margin-top: 28px;
+  }
+
+  .ff-tool-explanation__inner {
+    padding: 22px 16px;
+    border-radius: 14px;
+  }
+
+  .ff-tool-explanation__header {
+    margin-bottom: 22px;
+    text-align: start;
+  }
+
+  .ff-tool-explanation__sections {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ff-tool-explanation__section {
+    padding: 18px;
+  }
+
+  .ff-tool-explanation__footer {
+    justify-content: flex-start;
+  }
+}
+
+/* Tool explanation - dark theme interaction */
+html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
+  border-color: #5278B5;
+}

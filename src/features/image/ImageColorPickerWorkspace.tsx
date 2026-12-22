@@ -9,6 +9,8 @@ import type {
 } from "react";
 
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
@@ -75,7 +77,8 @@ function createSample(
 }
 
 export default function ImageColorPickerWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "image-color-picker");
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -588,6 +591,7 @@ export default function ImageColorPickerWorkspace() {
         </p>
       )}
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection
         items={relatedTools}
         titleStyle={{ marginTop: 0 }}

@@ -10,6 +10,8 @@ import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 const DOCX_MIME =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -196,7 +198,8 @@ function createWordItem(file: File, id: number): WordItem {
 }
 
 export default function PdfToWordWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "pdf-to-word");
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(1);
   const processingRef = useRef(false);
@@ -876,7 +879,8 @@ return (
     </section>
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-    <RelatedToolsSection items={relatedTools} />
+    <ToolExplanation content={toolContent} />
+      <RelatedToolsSection items={relatedTools} />
   </main>
 );
 

@@ -3,6 +3,8 @@
 import styles from "./TimeConverterWorkspace.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   TIME_UNIT_CATEGORIES,
   TIME_UNITS,
@@ -198,6 +200,7 @@ function parseTime(value: string): number | null {
 
 export default function TimeConverterWorkspace() {
   const { t, language, direction } = useLocalization();
+  const toolContent = getToolContent(language, "time-converter");
   const localizationRef = useRef(t);
   useEffect(() => {
     localizationRef.current = t;
@@ -676,6 +679,7 @@ export default function TimeConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

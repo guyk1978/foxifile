@@ -6,6 +6,8 @@ import JSZip from "jszip";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
@@ -84,6 +86,7 @@ export default function ExcelToPdfWorkspace() {
   const [message, setMessage] = useState("");
 
   const relatedTools = getRelatedTools("excel-to-pdf", "converter", 12) ?? [];
+  const toolContent = getToolContent(language, "excel-to-pdf");
   const selected =
     files.find((item) => item.id === selectedId) ?? files[0] ?? null;
   const busy = adding || processing || zipping;
@@ -841,6 +844,7 @@ th{background:#eef2f7;font-weight:bold}
         )}
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

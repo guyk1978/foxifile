@@ -8,6 +8,8 @@ import UploadSourceMenu from "@/components/UploadSourceMenu";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import UploadedFileName from "@/components/UploadedFileName";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
@@ -57,7 +59,8 @@ const INITIAL_POSITION: Position = {
 };
 
 export default function SignPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "sign-pdf");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const [file, setFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
@@ -1021,7 +1024,8 @@ export default function SignPdfWorkspace() {
       </div>
     )}
 
-    <RelatedToolsSection items={relatedTools} />
+    <ToolExplanation content={toolContent} />
+     <RelatedToolsSection items={relatedTools} />
   </main>
 );
 }

@@ -3,6 +3,8 @@
 import styles from "./PowerConverterWorkspace.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   POWER_UNIT_CATEGORIES,
   POWER_UNITS,
@@ -186,6 +188,7 @@ function makeId(): string {
 
 export default function PowerConverterWorkspace() {
   const { t, language, direction } = useLocalization();
+  const toolContent = getToolContent(language, "power-converter");
   const localizationRef = useRef(t);
   useEffect(() => {
     localizationRef.current = t;
@@ -719,6 +722,7 @@ export default function PowerConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

@@ -3,6 +3,8 @@
 import styles from "./AngleConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   ANGLE_UNIT_CATEGORIES,
   ANGLE_UNITS,
@@ -154,6 +156,7 @@ function makeId(): string {
 
 export default function AngleConverterWorkspace() {
   const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "angle-converter");
   const [fromUnitId, setFromUnitId] = useState("degree");
   const [toUnitId, setToUnitId] = useState("radian");
   const [fromValue, setFromValue] = useState("90");
@@ -632,6 +635,8 @@ export default function AngleConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

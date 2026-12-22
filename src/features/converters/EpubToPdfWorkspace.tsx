@@ -21,6 +21,8 @@ import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import styles from "./EpubToPdfWorkspace.module.css";
 
 type Status = "ready" | "converting" | "completed" | "failed";
@@ -614,7 +616,7 @@ function sizeLabel(bytes: number) {
 }
 
 export default function EpubToPdfWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
 
   const {
     header,
@@ -631,6 +633,8 @@ export default function EpubToPdfWorkspace() {
 
   const relatedTools =
     getRelatedTools("epub-to-pdf", "converters", 12) ?? [];
+
+  const toolContent = getToolContent(language, "epub-to-pdf");
 
   useEffect(() => {
     setHasFiles(books.length > 0);
@@ -1143,6 +1147,8 @@ export default function EpubToPdfWorkspace() {
           </p>
         )}
       </section>
+
+      <ToolExplanation content={toolContent} />
 
       <RelatedToolsSection items={relatedTools} />
     </main>

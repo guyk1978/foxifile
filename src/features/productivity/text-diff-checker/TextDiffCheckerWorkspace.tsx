@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   compareTextLines,
   formatDiffResult,
@@ -10,7 +12,8 @@ import {
 import styles from "./TextDiffCheckerWorkspace.module.css";
 
 export default function TextDiffCheckerWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "text-diff-checker");
   const [original, setOriginal] = useState("");
   const [modified, setModified] = useState("");
   const [ignoreWhitespace, setIgnoreWhitespace] = useState(true);
@@ -67,10 +70,6 @@ export default function TextDiffCheckerWorkspace() {
 
   return (
     <div className={styles.workspace} dir={direction}>
-      <div className={styles.intro}>
-        <h2>{t("textDiffChecker.title")}</h2>
-        <p>{t("textDiffChecker.description")}</p>
-      </div>
 
       <div className={styles.editorGrid}>
         <section className={styles.panel}>
@@ -196,6 +195,7 @@ export default function TextDiffCheckerWorkspace() {
       )}
 
       {status && <p className={styles.status} role="status">{status}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

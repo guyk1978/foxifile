@@ -461,17 +461,17 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       workspace = <JsonFormatterWorkspace />;
       break;
     case "markdown-editor":
-      headerPlacement = "workspace";
+
       workspace = <MarkdownEditorWorkspace />;
       break;    case "text-diff-checker":
-      headerPlacement = "workspace";
+
       workspace = <TextDiffCheckerWorkspace />;
       break;
     case "remove-duplicate-lines":
-      headerPlacement = "workspace";
+
       workspace = <RemoveDuplicateLinesWorkspace />;
       break;    case "password-generator":
-      headerPlacement = "workspace";
+
       workspace = <PasswordGeneratorWorkspace />;
       break;
   }

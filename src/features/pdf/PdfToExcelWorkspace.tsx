@@ -6,6 +6,8 @@ import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
 import styles from "./PdfToExcelWorkspace.module.css";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
 type ExtractedPage = {
   pageNumber: number;
@@ -141,7 +143,8 @@ async function renderPageImage(
 }
 
 export default function PdfToExcelWorkspace() {
-  const { t, direction } = useLocalization();
+  const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "pdf-to-excel");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const relatedTools = getRelatedTools("pdf-to-excel", "pdf", 12);
 
@@ -519,6 +522,7 @@ export default function PdfToExcelWorkspace() {
           </div>
         </div>
       )}
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
     </div>
   );

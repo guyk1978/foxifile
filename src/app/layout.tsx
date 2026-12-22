@@ -1,3 +1,4 @@
+import SiteTrustSignals from "@/components/template/SiteTrustSignals";
 import type { Metadata } from "next";
 import Script from "next/script";
 import SiteHeader from "@/components/template/SiteHeader";
@@ -69,31 +70,35 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
-
-      <body>
-        <LocalizationProvider>
-          <SiteHeader />
-          <ScrollToTop />
-          {children}
-          <SiteFooter />
-          <CookieConsent />
-        </LocalizationProvider>
-
+      <head>
         <Script
           id="theme-init"
           src="/theme-init.js"
           strategy="beforeInteractive"
         />
-
-        <script
+        <Script
+          id="language-init"
+          src="/language-init.js"
+          strategy="beforeInteractive"
+        />
+        <Script
+          id="structured-data"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(structuredData),
           }}
         />
+      </head>
+      <body>
+        <LocalizationProvider>
+          <SiteHeader />
+          <ScrollToTop />
+          {children}
+          <SiteTrustSignals />
+          <SiteFooter />
+          <CookieConsent />
+        </LocalizationProvider>
       </body>
-
-      <Script id="language-init" src="/language-init.js" strategy="beforeInteractive" />
     </html>
   );
 }

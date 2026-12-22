@@ -3,6 +3,8 @@
 import styles from "./AreaConverterWorkspace.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   AREA_UNIT_CATEGORIES,
   AREA_UNITS,
@@ -187,6 +189,7 @@ function parseArea(value: string): number | null {
 
 export default function AreaConverterWorkspace() {
   const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "area-converter");
   const [fromUnitId, setFromUnitId] = useState("square-meter");
   const [toUnitId, setToUnitId] = useState("square-foot");
   const [fromValue, setFromValue] = useState("100");
@@ -661,6 +664,7 @@ export default function AreaConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
@@ -255,7 +257,7 @@ function outputName(filename: string) {
 }
 
 export default function SvgToPngWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -270,6 +272,7 @@ export default function SvgToPngWorkspace() {
   const [error, setError] = useState("");
 
   const relatedTools = getRelatedTools("svg-to-png", "image", 12);
+  const toolContent = getToolContent(language, "svg-to-png");
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
@@ -608,6 +611,7 @@ export default function SvgToPngWorkspace() {
 
       {error && !files.length && <div className={styles.error}>{error}</div>}
 
+      <ToolExplanation content={toolContent} />
 <RelatedToolsSection items={relatedTools} />
     </div>
   );

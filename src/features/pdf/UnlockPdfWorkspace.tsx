@@ -11,6 +11,8 @@ import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type UnlockPdfItem = {
   id: string;
@@ -34,7 +36,7 @@ function getFileKey(file: File) {
 }
 
 export default function UnlockPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
   const nextIdRef = useRef(0);
@@ -45,6 +47,7 @@ export default function UnlockPdfWorkspace() {
   const [uploadError, setUploadError] = useState("");
 
   const relatedTools = getRelatedTools("unlock-pdf", "pdf", 12);
+  const toolContent = getToolContent(language, "unlock-pdf");
   const selectedFile = files.find((item) => item.id === selectedFileId) ?? null;
   const hasFiles = files.length > 0;
 
@@ -480,6 +483,8 @@ return (
         </>
       )}
     </section>
+
+    <ToolExplanation content={toolContent} />
 
     <RelatedToolsSection items={relatedTools} />
   </main>

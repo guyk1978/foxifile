@@ -7,6 +7,8 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import styles from "./HtmlToPdfWorkspace.module.css";
 
 const MAX_HTML_SIZE = 20 * 1024 * 1024;
@@ -435,7 +437,8 @@ async function prepareZipHtml(
 }
 
 export default function HtmlToPdfWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "html-to-pdf");
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -1040,6 +1043,7 @@ export default function HtmlToPdfWorkspace() {
       )}
     </section>
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

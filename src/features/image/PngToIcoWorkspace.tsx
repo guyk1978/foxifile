@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import JSZip from "jszip";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
@@ -145,7 +147,7 @@ async function createIco(file: File): Promise<Blob> {
 }
 
 export default function PngToIcoWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -157,6 +159,7 @@ export default function PngToIcoWorkspace() {
   const [error, setError] = useState("");
 
   const relatedTools = getRelatedTools("png-to-ico", "image", 12);
+  const toolContent = getToolContent(language, "png-to-ico");
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
@@ -470,6 +473,7 @@ export default function PngToIcoWorkspace() {
         <div className={styles.error}>{error}</div>
       )}
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} titleStyle={{ marginTop: 0 }} />
     </div>
   );

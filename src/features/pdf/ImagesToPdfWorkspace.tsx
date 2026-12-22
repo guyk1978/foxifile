@@ -11,6 +11,8 @@ import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 function downloadPdf(bytes: Uint8Array, filename: string) {
   const blob = new Blob([bytes.buffer as ArrayBuffer], {
@@ -104,7 +106,8 @@ export default function ImagesToPdfWorkspace() {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const relatedTools = getRelatedTools("images-to-pdf", "pdf", 12);
   const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "images-to-pdf");
 
   useEffect(() => {
     setHasFiles(files.length > 0);
@@ -533,6 +536,7 @@ export default function ImagesToPdfWorkspace() {
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
 
+  <ToolExplanation content={toolContent} />
   <RelatedToolsSection items={relatedTools} />
 
   </main>

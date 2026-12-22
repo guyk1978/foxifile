@@ -3,6 +3,8 @@
 import styles from "./FuelConsumptionConverterWorkspace.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useLocalization from "../localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 import {
   FUEL_CONSUMPTION_UNIT_CATEGORIES,
   FUEL_CONSUMPTION_UNITS,
@@ -185,6 +187,7 @@ function makeId(): string {
 
 export default function FuelConsumptionConverterWorkspace() {
   const { t, direction, language } = useLocalization();
+  const toolContent = getToolContent(language, "fuel-consumption-converter");
   const localizationRef = useRef(t);
   useEffect(() => {
     localizationRef.current = t;
@@ -678,6 +681,7 @@ export default function FuelConsumptionConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

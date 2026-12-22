@@ -10,6 +10,8 @@ import JSZip from "jszip";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type ImageFormat = "jpeg" | "png" | "webp" | "heic";
 
@@ -140,7 +142,8 @@ function downloadBlob(blob: Blob, filename: string): void {
 }
 
 export default function RemoveImageMetadataWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "remove-image-metadata");
 
   const inputRef = useRef<HTMLInputElement>(null);
   const initialInputRef = useRef<HTMLInputElement>(null);
@@ -701,6 +704,7 @@ export default function RemoveImageMetadataWorkspace() {
         />
       </section>
 
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

@@ -11,6 +11,8 @@ import { getRelatedTools } from "@/config/tools";
 import styles from "./HeicToJpgWorkspace.module.css";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type HeicItem = {
   id: string;
@@ -48,7 +50,8 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export default function HeicToJpgWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
+  const toolContent = getToolContent(language, "heic-to-jpg");
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -466,6 +469,8 @@ export default function HeicToJpgWorkspace() {
       </section>
 
       {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+      <ToolExplanation content={toolContent} />
+
       <RelatedToolsSection items={relatedTools} />
     </main>
   );

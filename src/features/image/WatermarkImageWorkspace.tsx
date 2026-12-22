@@ -11,6 +11,8 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import useLocalization from "@/features/localization/useLocalization";
+import ToolExplanation from "@/components/tools/ToolExplanation";
+import { getToolContent } from "@/features/localization/tool-content";
 
 const MAX_OUTPUT_PIXELS = 100_000_000;
 const MAX_CANVAS_DIMENSION = 32_767;
@@ -277,7 +279,7 @@ function drawWatermarkedImage(
 }
 
 export default function WatermarkImageWorkspace() {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
   const inputRef = useRef<HTMLInputElement>(null);
   const initialInputRef = useRef<HTMLInputElement>(null);
   const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
@@ -318,6 +320,7 @@ export default function WatermarkImageWorkspace() {
   const [quality, setQuality] = useState(92);
   
   const relatedTools = getRelatedTools("watermark-image", "image", 12) ?? [];
+  const toolContent = getToolContent(language, "watermark-image");
 
   const busy = loading || watermarkLoading || exporting;
 
@@ -1223,6 +1226,7 @@ return (
       />
     </section>
 
+    <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );
