@@ -607,11 +607,7 @@ export default function ExcelToCsvWorkspace() {
           }
           helperText={t("upload.privacy")}
           instructionText="Drag and drop your Excel files here"
-          wrapperClassName={
-            files.length === 0
-              ? styles.uploadEmpty
-              : styles.uploadHidden
-          }
+          wrapperClassName={files.length === 0 ? [styles.uploadEmpty, "ff-global-upload-frame"].filter(Boolean).join(" ") : styles.uploadHidden}
           icon={
             <svg
               width="48"
@@ -754,13 +750,13 @@ export default function ExcelToCsvWorkspace() {
                           >
                             {formatFileSize(entry.file.size)}
                             {entry.selectedSheet &&
-                              ` · ${entry.selectedSheet}`}
+                              ` ֲ· ${entry.selectedSheet}`}
                             {entry.status === "converting" &&
-                              ` · ${t("excelToCsv.statusConverting")}`}
+                              ` ֲ· ${t("excelToCsv.statusConverting")}`}
                             {entry.status === "ready" &&
-                              ` · ${t("excelToCsv.statusDone")}`}
+                              ` ֲ· ${t("excelToCsv.statusDone")}`}
                             {entry.status === "error" &&
-                              ` · ${t("excelToCsv.statusError")}`}
+                              ` ֲ· ${t("excelToCsv.statusError")}`}
                           </small>
                         </span>
                       </button>
@@ -821,7 +817,7 @@ export default function ExcelToCsvWorkspace() {
                           })}
                           title={t("excelToCsv.removeFileTitle")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -1065,6 +1061,13 @@ export default function ExcelToCsvWorkspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/excel-to-csv-illustration.png"
+            alt="Excel spreadsheet converted into a CSV text document"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

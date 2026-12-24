@@ -154,7 +154,7 @@ async function resizeSingleImage(
 
     const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
     const outputName = `${baseName}-resized.${settings.format}`;
-    const resultText = `${targetWidth} × ${targetHeight} px · ${settings.format.toUpperCase()} · ${formatBytes(outputBlob.size)}`;
+    const resultText = `${targetWidth} ֳ— ${targetHeight} px ֲ· ${settings.format.toUpperCase()} ֲ· ${formatBytes(outputBlob.size)}`;
 
     return { blob: outputBlob, outputName, resultText };
   } finally {
@@ -615,13 +615,13 @@ export default function ResizeImageWorkspace() {
                 triggerLabel={t("upload.uploadImages")}
                 helperText={t("upload.privacy")}
                 showTrigger
-                wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+                wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
               />
             </div>
           )}
         </div>
 
-        {/* אזור העבודה המלא מופיע מיד מתחת להעלאה ברגע שיש קבצים */}
+        {/* ׳׳–׳•׳¨ ׳”׳¢׳‘׳•׳“׳” ׳”׳׳׳ ׳׳•׳₪׳™׳¢ ׳׳™׳“ ׳׳×׳—׳× ׳׳”׳¢׳׳׳” ׳‘׳¨׳’׳¢ ׳©׳™׳© ׳§׳‘׳¦׳™׳ */}
         {items.length > 0 && (
           <div
             className="resize-image-workspace-grid resize-image-mobile-layout"
@@ -636,7 +636,7 @@ export default function ResizeImageWorkspace() {
               minWidth: 0,
             }}
           >
-            {/* צד שמאל: תצוגה מקדימה ראשית ורשימת הקבצים */}
+            {/* ׳¦׳“ ׳©׳׳׳: ׳×׳¦׳•׳’׳” ׳׳§׳“׳™׳׳” ׳¨׳׳©׳™׳× ׳•׳¨׳©׳™׳׳× ׳”׳§׳‘׳¦׳™׳ */}
             <div
               style={{
                 display: "flex",
@@ -661,7 +661,7 @@ export default function ResizeImageWorkspace() {
                   </h3>
                   <p style={{ fontSize: "13px", opacity: 0.7 }}>
                     {activeItem
-                      ? `${activeItem.originalWidth} × ${activeItem.originalHeight} px`
+                      ? `${activeItem.originalWidth} ֳ— ${activeItem.originalHeight} px`
                       : t("resizeImage.selectImageToPreview")}
                   </p>
                 </div>
@@ -891,7 +891,7 @@ export default function ResizeImageWorkspace() {
                           />
                         </span>
                         <span style={{ fontSize: "11px", opacity: 0.7 }}>
-                          {item.originalWidth} × {item.originalHeight} px ·{" "}
+                          {item.originalWidth} ֳ— {item.originalHeight} px ֲ·{" "}
                           {formatBytes(item.file.size)}
                         </span>
                         {item.resizeResultText && (
@@ -960,7 +960,7 @@ export default function ResizeImageWorkspace() {
               </div>
             </div>
 
-            {/* צד ימין: אזור תפעול והגדרות מעוצב ורחב */}
+            {/* ׳¦׳“ ׳™׳׳™׳: ׳׳–׳•׳¨ ׳×׳₪׳¢׳•׳ ׳•׳”׳’׳“׳¨׳•׳× ׳׳¢׳•׳¦׳‘ ׳•׳¨׳—׳‘ */}
             <div
               style={{
                 border: "1px solid var(--border-color, rgba(128,128,128,0.2))",
@@ -1312,7 +1312,7 @@ export default function ResizeImageWorkspace() {
                               100,
                           ),
                         )}{" "}
-                        ×{" "}
+                        ֳ—{" "}
                         {Math.max(
                           1,
                           Math.round(
@@ -1522,7 +1522,14 @@ export default function ResizeImageWorkspace() {
         showHelper={false}
       />
 
-      {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+      {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/resize-image-illustration.png"
+            alt="Resize an image while preserving its proportions"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

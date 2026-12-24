@@ -2127,6 +2127,8 @@ export const dictionaries = {
   "imageCollage.exportSuccess": "Your collage has been exported.",
   "imageCollage.exportError": "Could not export the collage. Please try again.",
 
+    "home.heroTitle": "File tools, made simple",
+  "home.heroDescription": "Work with PDFs, images, and documents using simple online tools.",
   "home.chooseTool": "Choose a tool",
   "brand.name": "FoxiFile",
   "tools.repair-pdf.name": "Repair PDF",
@@ -5880,6 +5882,8 @@ cancelling: "Cancelling...",
   "imageCollage.exportSuccess": "הקולאז׳ יוצא בהצלחה.",
   "imageCollage.exportError": "ייצוא הקולאז׳ נכשל. נסו שוב.",
 
+    "home.heroTitle": "כלי קבצים, בפשטות",
+  "home.heroDescription": "עבדו עם קובצי PDF, תמונות ומסמכים בעזרת כלים מקוונים פשוטים ונוחים.",
   "home.chooseTool": "בחרו כלי",
   "brand.name": "פוקסיפייל",
 
@@ -9632,6 +9636,8 @@ cancelling: "מבטל...",
   "imageCollage.exportSuccess": "El collage se ha exportado correctamente.",
   "imageCollage.exportError": "No se pudo exportar el collage. Inténtalo de nuevo.",
 
+    "home.heroTitle": "Herramientas para archivos, sin complicaciones",
+  "home.heroDescription": "Trabaja con archivos PDF, imágenes y documentos mediante herramientas online sencillas.",
   "home.chooseTool": "Elige una herramienta",
   "brand.name": "FoxiFile",
 
@@ -13389,6 +13395,8 @@ cancelling: "Cancelando...",
   "imageCollage.exportSuccess": "Votre collage a été exporté.",
   "imageCollage.exportError": "Impossible d’exporter le collage. Veuillez réessayer.",
 
+    "home.heroTitle": "Les outils de fichiers, en toute simplicité",
+  "home.heroDescription": "Travaillez avec des PDF, des images et des documents grâce à des outils en ligne simples.",
   "home.chooseTool": "Choisissez un outil",
   "brand.name": "FoxiFile",
 
@@ -17145,6 +17153,8 @@ cancelling: "Annulation en cours...",
   "imageCollage.exportSuccess": "Deine Collage wurde exportiert.",
   "imageCollage.exportError": "Die Collage konnte nicht exportiert werden. Bitte versuche es erneut.",
 
+    "home.heroTitle": "Dateien einfach bearbeiten",
+  "home.heroDescription": "Bearbeite PDFs, Bilder und Dokumente mit einfachen Online-Tools.",
   "home.chooseTool": "Wähle ein Tool",
   "brand.name": "FoxiFile",
 
@@ -20902,6 +20912,8 @@ cancelling: "Wird abgebrochen...",
   "imageCollage.exportSuccess": "Il collage è stato esportato.",
   "imageCollage.exportError": "Impossibile esportare il collage. Riprova.",
 
+    "home.heroTitle": "Strumenti per i file, in modo semplice",
+  "home.heroDescription": "Lavora con PDF, immagini e documenti usando strumenti online semplici e pratici.",
   "home.chooseTool": "Scegli uno strumento",
   "brand.name": "FoxiFile",
   "tools.repair-pdf.name": "Ripara PDF",
@@ -24659,6 +24671,8 @@ cancelling: "Annullamento in corso...",
   "imageCollage.exportSuccess": "A sua colagem foi exportada.",
   "imageCollage.exportError": "Não foi possível exportar a colagem. Tente novamente.",
 
+    "home.heroTitle": "Ferramentas para arquivos, sem complicações",
+  "home.heroDescription": "Trabalhe com PDFs, imagens e documentos usando ferramentas online simples.",
   "home.chooseTool": "Escolha uma ferramenta",
   "brand.name": "FoxiFile",
 
@@ -28418,6 +28432,8 @@ cancelling: "A cancelar...",
   "imageCollage.exportSuccess": "Коллаж успешно экспортирован.",
   "imageCollage.exportError": "Не удалось экспортировать коллаж. Попробуйте ещё раз.",
 
+    "home.heroTitle": "Работа с файлами — просто",
+  "home.heroDescription": "Работайте с PDF-файлами, изображениями и документами с помощью простых онлайн-инструментов.",
   "home.chooseTool": "Выберите инструмент",
 "brand.name": "ФоксиФайл",
 

@@ -105,7 +105,7 @@ function UnitPicker({ side, unitId, onChange, t }: UnitPickerProps) {
               : t("area.chooseUnit")}
           </small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -504,7 +504,7 @@ export default function AreaConverterWorkspace() {
             aria-label={t("area.swapUnits")}
             title={t("area.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -615,7 +615,7 @@ export default function AreaConverterWorkspace() {
                   title={t("area.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getAreaUnit(item.fromUnitId)?.symbol} → {getAreaUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getAreaUnit(item.fromUnitId)?.symbol} ג†’ {getAreaUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("area.renameSaved", { name: item.name })}>{t("common.rename")}</button>
@@ -651,7 +651,7 @@ export default function AreaConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getAreaUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getAreaUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -664,6 +664,13 @@ export default function AreaConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/area-converter-illustration.png"
+          alt="Area conversion showing one square meter equivalent to ten thousand square centimeters"
+          loading="lazy"
+        />
+      </div>
       <ToolExplanation content={toolContent} />
     </div>
   );

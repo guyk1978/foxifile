@@ -871,11 +871,7 @@ export default function EpubToPdfWorkspace() {
           }
           helperText={t("upload.privacy")}
           instructionText="Drag and drop your EPUB files here"
-          wrapperClassName={
-            books.length === 0
-              ? styles.uploadEmpty
-              : styles.uploadHidden
-          }
+          wrapperClassName={books.length === 0 ? [styles.uploadEmpty, "ff-global-upload-frame"].filter(Boolean).join(" ") : styles.uploadHidden}
           icon={
             <svg
               width="48"
@@ -968,7 +964,7 @@ export default function EpubToPdfWorkspace() {
                           <small className={styles.fileMetadata}>
                             {sizeLabel(book.file.size)}
                             {book.status !== "ready" &&
-                              ` · ${statusLabels[book.status]}`}
+                              ` ֲ· ${statusLabels[book.status]}`}
                           </small>
                         </span>
                       </button>
@@ -1010,7 +1006,7 @@ export default function EpubToPdfWorkspace() {
                           })}
                           title={t("epubToPdf.removeFile")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -1148,6 +1144,15 @@ export default function EpubToPdfWorkspace() {
         )}
       </section>
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/epub-to-pdf-illustration.png"
+            alt="Convert an EPUB ebook into a PDF document"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
 
       <RelatedToolsSection items={relatedTools} />

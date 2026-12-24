@@ -526,7 +526,7 @@ export default function RemoveImageMetadataWorkspace() {
                   />
                 </svg>
               }
-              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             />
           </div>
         )}
@@ -568,8 +568,8 @@ export default function RemoveImageMetadataWorkspace() {
                           </strong>
 
                           <small>
-                            {entry.width.toLocaleString()} ×{" "}
-                            {entry.height.toLocaleString()} px ·{" "}
+                            {entry.width.toLocaleString()} ֳ—{" "}
+                            {entry.height.toLocaleString()} px ֲ·{" "}
                             {(entry.file.size / (1024 * 1024)).toFixed(2)} MB
                           </small>
                         </span>
@@ -600,7 +600,7 @@ export default function RemoveImageMetadataWorkspace() {
                         ).replace("{filename}", entry.file.name)}
                         title={t("removeImageMetadata.removeImageTitle")}
                       >
-                        ×
+                        ֳ—
                       </button>
                     </div>
                   ))}
@@ -640,7 +640,7 @@ export default function RemoveImageMetadataWorkspace() {
 
                 {selectedImage && (
                   <span>
-                    {selectedImage.width.toLocaleString()} ×{" "}
+                    {selectedImage.width.toLocaleString()} ֳ—{" "}
                     {selectedImage.height.toLocaleString()} px
                   </span>
                 )}
@@ -662,7 +662,7 @@ export default function RemoveImageMetadataWorkspace() {
                   title={selectedImage.file.name}
                 >
                   {selectedImage.file.name.length > 25
-                    ? selectedImage.file.name.slice(0, 25) + "…"
+                    ? selectedImage.file.name.slice(0, 25) + "ג€¦"
                     : selectedImage.file.name}{" "}
                   ({t("removeImageMetadata.output")}:{" "}
                   {selectedImage.format === "heic"
@@ -704,6 +704,13 @@ export default function RemoveImageMetadataWorkspace() {
         />
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/remove-image-metadata-illustration.png"
+            alt="Before and after example showing image metadata removed while the photo remains unchanged"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

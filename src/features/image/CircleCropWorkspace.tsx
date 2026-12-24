@@ -180,7 +180,7 @@ export default function CircleCropWorkspace() {
     };
   }, []);
 
-  // ציור הקנבס של התמונה הנבחרת
+  // ׳¦׳™׳•׳¨ ׳”׳§׳ ׳‘׳¡ ׳©׳ ׳”׳×׳׳•׳ ׳” ׳”׳ ׳‘׳—׳¨׳×
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !selectedItem) return;
@@ -236,7 +236,7 @@ export default function CircleCropWorkspace() {
           return updated;
         });
       } catch (err) {
-        // התעלמות מקבצים פגומים
+        // ׳”׳×׳¢׳׳׳•׳× ׳׳§׳‘׳¦׳™׳ ׳₪׳’׳•׳׳™׳
       }
     }
   }
@@ -433,7 +433,7 @@ export default function CircleCropWorkspace() {
                 <path d="M32 5V11M32 53V59M5 32H11M53 32H59" stroke="#8CC4FF" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
             }
-            wrapperClassName="clean-upload-area circle-crop-empty-upload"
+            wrapperClassName="clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
           />
         </div>
       )}
@@ -631,7 +631,7 @@ export default function CircleCropWorkspace() {
                     opacity: selectedItem.zoom <= MIN_ZOOM ? 0.45 : 1,
                   }}
                 >
-                  −
+                  גˆ’
                 </button>
                 <input
                   id="circle-crop-zoom"
@@ -810,7 +810,14 @@ export default function CircleCropWorkspace() {
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/circle-crop-illustration.png"
+            alt="Crop a rectangular image into a circular image"
+            loading="lazy"
+          />
+        </div>
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

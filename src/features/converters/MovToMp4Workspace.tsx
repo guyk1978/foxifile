@@ -490,7 +490,7 @@ export default function MovToMp4Workspace() {
             triggerLabel={t("movToMp4.uploadTrigger")}
             instructionText={t("movToMp4.uploadInstruction")}
             helperText={t("upload.privacy")}
-            wrapperClassName="clean-upload-area"
+            wrapperClassName="clean-upload-area ff-global-upload-frame"
             icon={
               <svg
                 width="48"
@@ -612,13 +612,13 @@ export default function MovToMp4Workspace() {
                             <small>
                               {entry.sizeFormatted}
                               {entry.status === "converting" &&
-                                ` · ${t("movToMp4.convertingProgress", {
+                                ` ֲ· ${t("movToMp4.convertingProgress", {
                                   progress: entry.progress,
                                 })}`}
                               {entry.status === "done" &&
-                                ` · ${t("movToMp4.done")} ✓`}
+                                ` ֲ· ${t("movToMp4.done")} ג“`}
                               {entry.status === "error" &&
-                                ` · ${t("movToMp4.failed")}`}
+                                ` ֲ· ${t("movToMp4.failed")}`}
                             </small>
                           </span>
                         </button>
@@ -672,7 +672,7 @@ export default function MovToMp4Workspace() {
                             })}
                             title={t("movToMp4.removeFile")}
                           >
-                            ×
+                            ֳ—
                           </button>
                         </div>
                       </div>
@@ -781,6 +781,13 @@ export default function MovToMp4Workspace() {
           </p>
         )}
       </section>
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/mov-to-mp4-illustration.png"
+            alt="MOV video file converted to MP4 video format"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

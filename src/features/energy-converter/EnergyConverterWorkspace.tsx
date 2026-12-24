@@ -96,7 +96,7 @@ function UnitPicker({ label, searchLabel, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("energy.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("energy.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -493,7 +493,7 @@ return (
           aria-label={t("energy.swapUnits")}
           title={t("energy.swapUnits")}
         >
-          ⇄
+          ג‡„
         </button>
 
         <div className="weight-value-card">
@@ -618,7 +618,7 @@ return (
                 title={t("energy.loadSaved", { name: item.name })}
               >
                 <strong>{item.name}</strong>
-                <span>{item.fromValue} {getEnergyUnit(item.fromUnitId)?.symbol} → {getEnergyUnit(item.toUnitId)?.symbol}</span>
+                <span>{item.fromValue} {getEnergyUnit(item.fromUnitId)?.symbol} ג†’ {getEnergyUnit(item.toUnitId)?.symbol}</span>
               </button>
               <div className="weight-saved-tools">
                 <button
@@ -675,7 +675,7 @@ return (
               onClick={() => loadRecent(item)}
             >
               <span>{item.fromValue} {getEnergyUnit(item.fromUnitId)?.symbol}</span>
-              <span className="weight-recent-arrow">→</span>
+              <span className="weight-recent-arrow">ג†’</span>
               <strong>{item.toValue} {getEnergyUnit(item.toUnitId)?.symbol}</strong>
               <time>{new Date(item.createdAt).toLocaleString()}</time>
             </button>
@@ -687,7 +687,14 @@ return (
 
     {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
     {message && <p className="weight-feedback" role="status">{message}</p>}
-    <ToolExplanation content={toolContent} />
+          <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/energy-converter-illustration.png"
+          alt="Energy conversion showing one kilowatt-hour equivalent to 3.6 megajoules and 3,600,000 joules"
+          loading="lazy"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
   </div>
 );
 }

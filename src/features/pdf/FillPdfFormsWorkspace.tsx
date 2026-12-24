@@ -489,22 +489,22 @@ async function fillPdf() {
           radio.updateAppearances();
         }
       } catch {
-        // מנגנון גיבוי למקרה ששדה ספציפי בטופס נעול או דורש טיפול מיוחד
+        // ׳׳ ׳’׳ ׳•׳ ׳’׳™׳‘׳•׳™ ׳׳׳§׳¨׳” ׳©׳©׳“׳” ׳¡׳₪׳¦׳™׳₪׳™ ׳‘׳˜׳•׳₪׳¡ ׳ ׳¢׳•׳ ׳׳• ׳“׳•׳¨׳© ׳˜׳™׳₪׳•׳ ׳׳™׳•׳—׳“
       }
     }
 
-    // מניעת נפילה בטעינת פונטים ויזואלית גלובלית
+    // ׳׳ ׳™׳¢׳× ׳ ׳₪׳™׳׳” ׳‘׳˜׳¢׳™׳ ׳× ׳₪׳•׳ ׳˜׳™׳ ׳•׳™׳–׳•׳׳׳™׳× ׳’׳׳•׳‘׳׳™׳×
     try {
       form.updateFieldAppearances(customFont);
     } catch {
-      // התעלמות אם נכשל גלובלית כל עוד השדות עודכנו פרטנית
+      // ׳”׳×׳¢׳׳׳•׳× ׳׳ ׳ ׳›׳©׳ ׳’׳׳•׳‘׳׳™׳× ׳›׳ ׳¢׳•׳“ ׳”׳©׳“׳•׳× ׳¢׳•׳“׳›׳ ׳• ׳₪׳¨׳˜׳ ׳™׳×
     }
 
-    // הסרת נעילת הטופס כדי שהערכים יהיו גלויים בכל צופה PDF חיצוני
+    // ׳”׳¡׳¨׳× ׳ ׳¢׳™׳׳× ׳”׳˜׳•׳₪׳¡ ׳›׳“׳™ ׳©׳”׳¢׳¨׳›׳™׳ ׳™׳”׳™׳• ׳’׳׳•׳™׳™׳ ׳‘׳›׳ ׳¦׳•׳₪׳” PDF ׳—׳™׳¦׳•׳ ׳™
     try {
       form.flatten();
     } catch {
-      // אם ה-flatten נכשל, נשמור את הטופס כפי שהוא
+      // ׳׳ ׳”-flatten ׳ ׳›׳©׳, ׳ ׳©׳׳•׳¨ ׳׳× ׳”׳˜׳•׳₪׳¡ ׳›׳₪׳™ ׳©׳”׳•׳
     }
 
     stage = t("fillPdfForms.stageBranding");
@@ -572,7 +572,7 @@ return (
         <div className="tool-page-header">{header}</div>
 
         <GlobalToolUploadArea
-          wrapperClassName="clean-upload-area"
+          wrapperClassName="clean-upload-area ff-global-upload-frame"
           inputRef={inputRef}
           onChange={(event) => {
             void selectFile(event.currentTarget.files?.[0] ?? null);
@@ -840,7 +840,16 @@ return (
       )}
     </section>
 
-        <ToolExplanation content={toolContent} />
+        {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/fill-pdf-forms-illustration.png"
+            alt="Fill in interactive fields and checkboxes in a PDF form"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
 
     <section
       style={{

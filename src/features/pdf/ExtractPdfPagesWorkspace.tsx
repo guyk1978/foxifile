@@ -278,7 +278,7 @@ export default function ExtractPdfPagesWorkspace() {
 
   <GlobalToolUploadArea
     inputRef={inputRef}
-    wrapperClassName="clean-upload-area"
+    wrapperClassName="clean-upload-area ff-global-upload-frame"
     onChange={(event) => {
       void selectFile(event.currentTarget.files?.[0]);
       event.currentTarget.value = "";
@@ -507,7 +507,16 @@ export default function ExtractPdfPagesWorkspace() {
         )}
       </section>
 
-      <ToolExplanation content={toolContent} />
+      {toolContent && (
+  <div className="tool-explanatory-illustration">
+    <img
+      src="/images/explanatory-illustration/extract-pdf-pages-illustration.png"
+      alt="Illustration showing selected pages being extracted from a PDF"
+      loading="lazy"
+    />
+  </div>
+)}
+<ToolExplanation content={toolContent} />
 
       {relatedTools.length > 0 && (
   <RelatedToolsSection items={relatedTools} />

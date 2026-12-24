@@ -88,7 +88,7 @@ function UnitPicker({ label, searchLabel, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("frequency.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("frequency.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -477,7 +477,7 @@ export default function FrequencyConverterWorkspace() {
             aria-label={t("frequency.swapUnits")}
             title={t("frequency.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -589,7 +589,7 @@ export default function FrequencyConverterWorkspace() {
                   title={t("frequency.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getFrequencyUnit(item.fromUnitId)?.symbol} → {getFrequencyUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getFrequencyUnit(item.fromUnitId)?.symbol} ג†’ {getFrequencyUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("frequency.renameSaved", { name: item.name })}>{t("frequency.rename")}</button>
@@ -625,7 +625,7 @@ export default function FrequencyConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getFrequencyUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getFrequencyUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString()}</time>
               </button>
@@ -637,7 +637,9 @@ export default function FrequencyConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
-      <ToolExplanation content={toolContent} />
+      <img src="/images/explanatory-illustration/frequency-converter-illustration.png" alt="Frequency conversion showing one kilohertz equivalent to one thousand hertz and one million millihertz" className="tool-explanatory-illustration" />
+
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

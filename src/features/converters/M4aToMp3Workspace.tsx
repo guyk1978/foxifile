@@ -564,7 +564,7 @@ export default function M4aToMp3Workspace() {
                   strokeLinecap="round"
                 />
               </svg>
-            }
+            } wrapperClassName="ff-global-upload-frame"
           />
         </div>
 
@@ -607,13 +607,13 @@ export default function M4aToMp3Workspace() {
                           <small>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · ${t("m4aToMp3.convertingProgress", {
+                              ` ֲ· ${t("m4aToMp3.convertingProgress", {
                                 progress: entry.progress,
                               })}`}
                             {entry.status === "done" &&
-                              ` · ${t("m4aToMp3.done")} ✓`}
+                              ` ֲ· ${t("m4aToMp3.done")} ג“`}
                             {entry.status === "error" &&
-                              ` · ${t("m4aToMp3.failed")}`}
+                              ` ֲ· ${t("m4aToMp3.failed")}`}
                           </small>
                         </span>
                       </button>
@@ -664,7 +664,7 @@ export default function M4aToMp3Workspace() {
                           })}
                           title={t("m4aToMp3.removeFile")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -782,6 +782,13 @@ export default function M4aToMp3Workspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/m4a-to-mp3-illustration.png"
+            alt="M4A audio file converted into MP3 format with its waveform preserved"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

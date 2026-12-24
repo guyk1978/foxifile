@@ -734,7 +734,7 @@ return (
           triggerLabel={t("imageUpscaler.uploadImages")}
           helperText="Your files are processed locally in your browser and are not uploaded."
           showTrigger
-          wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+          wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
         />
       </div>
 
@@ -794,7 +794,7 @@ return (
                         <UploadedFileName value={item.file.name} focusable={false} />
                       </h4>
                       <span className={styles.dimensions}>
-                        {item.imageWidth} × {item.imageHeight} px (→ {item.imageWidth * 4} × {item.imageHeight * 4} px)
+                        {item.imageWidth} ֳ— {item.imageHeight} px (ג†’ {item.imageWidth * 4} ֳ— {item.imageHeight * 4} px)
                       </span>
                     </div>
                   </div>
@@ -869,7 +869,7 @@ return (
               onClick={() => setPreviewTarget(null)}
               aria-label={t("imageUpscaler.closeImagePreview")}
             >
-              ×
+              ֳ—
             </button>
             <img
               className={styles.previewImage}
@@ -881,7 +881,14 @@ return (
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/image-upscaler-illustration.png"
+            alt="Enlarge an image to improve its resolution and clarity"
+            loading="lazy"
+          />
+        </div>
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

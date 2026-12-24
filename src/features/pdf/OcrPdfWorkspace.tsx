@@ -524,7 +524,7 @@ return (
             instructionText={t("ocrPdf.uploadInstruction")}
             helperText={t("ocrPdf.privacyNotice")}
             triggerLabel={t("ocrPdf.uploadButton")}
-            wrapperClassName="ocr-pdf-upload-area clean-upload-area"
+            wrapperClassName="ocr-pdf-upload-area clean-upload-area ff-global-upload-frame"
           />
         </>
       )}
@@ -539,7 +539,7 @@ return (
             showTrigger={false}
             showHelper={false}
             multiple
-            accept="application/pdf,.pdf"
+            accept="application/pdf,.pdf" wrapperClassName="ff-global-upload-frame"
           />
         </div>
       )}
@@ -770,7 +770,16 @@ return (
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/ocr-pdf-illustration.png"
+            alt="Convert scanned PDF pages into searchable text using OCR"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

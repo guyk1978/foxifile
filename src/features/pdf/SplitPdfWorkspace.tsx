@@ -604,7 +604,7 @@ export default function SplitPdfWorkspace() {
           <div className="tool-page-header">{header}</div>
           <GlobalToolUploadArea
   inputRef={inputRef}
-  wrapperClassName="clean-upload-area circle-crop-empty-upload"
+  wrapperClassName="clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
   onChange={(event) => {
     void handleFiles(event.currentTarget.files ?? []);
     event.currentTarget.value = "";
@@ -1032,7 +1032,14 @@ export default function SplitPdfWorkspace() {
 
       {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
 
-  <ToolExplanation content={toolContent} />
+  <div className="tool-explanatory-illustration">
+  <img
+    src="/images/explanatory-illustration/split-pdf-illustration.png"
+    alt="Illustration showing one PDF document being split into multiple files"
+    loading="lazy"
+  />
+</div>
+<ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
 
     </main>

@@ -363,7 +363,7 @@ export default function PngToIcoWorkspace() {
             triggerLabel={t("pngToIco.upload")}
             helperText={t("upload.privacy")}
             showTrigger
-            wrapperClassName={styles.uploadArea}
+            wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
           />
         </div>
       ) : (
@@ -397,7 +397,7 @@ export default function PngToIcoWorkspace() {
             <div className={styles.sizeList}>
               {ICO_SIZES.map((size) => (
                 <span className={styles.sizeChip} key={size}>
-                  {size} × {size}
+                  {size} ֳ— {size}
                 </span>
               ))}
             </div>
@@ -430,7 +430,7 @@ export default function PngToIcoWorkspace() {
                     </strong>
 
                     <span>
-                      {file.width} × {file.height} px
+                      {file.width} ֳ— {file.height} px
                     </span>
                   </div>
 
@@ -473,6 +473,15 @@ export default function PngToIcoWorkspace() {
         <div className={styles.error}>{error}</div>
       )}
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/png-to-ico-illustration.png"
+            alt="Convert a PNG image into an ICO file with multiple icon sizes"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} titleStyle={{ marginTop: 0 }} />
     </div>

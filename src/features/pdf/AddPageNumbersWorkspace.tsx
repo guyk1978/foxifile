@@ -313,7 +313,7 @@ export default function AddPageNumbersWorkspace() {
             <div className="tool-page-header">{header}</div>
         
         <GlobalToolUploadArea
-          wrapperClassName="clean-upload-area"
+          wrapperClassName="clean-upload-area ff-global-upload-frame"
           inputRef={inputRef}
           onChange={(event) => {
             void selectFile(event.currentTarget.files?.[0]);
@@ -526,7 +526,16 @@ export default function AddPageNumbersWorkspace() {
         )}
       </section>
 
-      <ToolExplanation content={toolContent} />
+      {toolContent && (
+  <div className="tool-explanatory-illustration">
+    <img
+      src="/images/explanatory-illustration/add-page-numbers-illustration.png"
+      alt="Illustration showing page numbers being added to a PDF document"
+      loading="lazy"
+    />
+  </div>
+)}
+<ToolExplanation content={toolContent} />
 
       {relatedTools.length > 0 && (
         <RelatedToolsSection items={relatedTools} />

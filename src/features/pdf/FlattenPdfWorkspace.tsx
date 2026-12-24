@@ -244,7 +244,7 @@ export default function FlattenPdfWorkspace() {
           <div className="tool-page-header">{header}</div>
           <GlobalToolUploadArea
             inputRef={inputRef}
-            wrapperClassName={styles.uploadArea}
+            wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
             accept="application/pdf,.pdf"
             emptyState
             instructionText={t("flattenPdf.dropFile")}
@@ -351,11 +351,20 @@ export default function FlattenPdfWorkspace() {
         <div className={styles.error} role="alert">
           <span>{error}</span>
           <button type="button" onClick={() => setError("")}>
-            ×
+            ֳ—
           </button>
         </div>
       )}
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/flatten-pdf-illustration.png"
+            alt="Flatten a PDF by combining annotations, form fields and other layers into the page"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </div>

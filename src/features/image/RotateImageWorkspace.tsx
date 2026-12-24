@@ -664,7 +664,7 @@ export default function RotateImageWorkspace() {
       downloadBlob(blob, `${baseName}-rotated.${extension}`);
 
       setMessage(
-        `${formatNumber(dimensions.width)} — ${formatNumber(dimensions.height)} px · ${extension.toUpperCase()} · ${(blob.size / 1024).toFixed(1)} KB`,
+        `${formatNumber(dimensions.width)} ג€” ${formatNumber(dimensions.height)} px ֲ· ${extension.toUpperCase()} ֲ· ${(blob.size / 1024).toFixed(1)} KB`,
       );
     } catch (caught) {
       setError(
@@ -803,7 +803,7 @@ export default function RotateImageWorkspace() {
               triggerLabel={t("rotateImage.uploadButton")}
               helperText={t("upload.privacy")}
               showTrigger
-              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             />
           </div>
         )}
@@ -935,9 +935,9 @@ export default function RotateImageWorkspace() {
                       />
                     </span>
                     <span style={{ fontSize: "12px", opacity: 0.7 }}>
-                      {item.rotation}°
+                      {item.rotation}ֲ°
                       {item.id === activeId
-                        ? ` · ${t("rotateImage.editing")}`
+                        ? ` ֲ· ${t("rotateImage.editing")}`
                         : ""}
                     </span>
                   </button>
@@ -962,7 +962,7 @@ export default function RotateImageWorkspace() {
                         filename: item.file.name,
                       })}
                     >
-                      -90°
+                      -90ֲ°
                     </button>
                     <button
                       type="button"
@@ -983,7 +983,7 @@ export default function RotateImageWorkspace() {
                         filename: item.file.name,
                       })}
                     >
-                      +90°
+                      +90ֲ°
                     </button>
                     <button
                       type="button"
@@ -1048,7 +1048,7 @@ export default function RotateImageWorkspace() {
                       className={`${styles.controlHeading} rotate-image-control-heading`}
                     >
                       <span>{t("rotateImage.rotate")}</span>
-                      <output>{rotation}°</output>
+                      <output>{rotation}ֲ°</output>
                     </div>
 
                     <div
@@ -1076,7 +1076,7 @@ export default function RotateImageWorkspace() {
                         onClick={() => updateRotation(180)}
                         disabled={busy}
                       >
-                        180°
+                        180ֲ°
                       </button>
                     </div>
 
@@ -1126,7 +1126,7 @@ export default function RotateImageWorkspace() {
                         onClick={() => rotateSelectedBy(-90)}
                         disabled={busy || !items.some((item) => item.selected)}
                       >
-                        -90°
+                        -90ֲ°
                       </button>
                       <button
                         type="button"
@@ -1134,7 +1134,7 @@ export default function RotateImageWorkspace() {
                         onClick={() => rotateSelectedBy(90)}
                         disabled={busy || !items.some((item) => item.selected)}
                       >
-                        +90°
+                        +90ֲ°
                       </button>
                       <button
                         type="button"
@@ -1142,7 +1142,7 @@ export default function RotateImageWorkspace() {
                         onClick={() => rotateSelectedBy(180)}
                         disabled={busy || !items.some((item) => item.selected)}
                       >
-                        +180°
+                        +180ֲ°
                       </button>
                     </div>
                   </div>
@@ -1367,7 +1367,7 @@ export default function RotateImageWorkspace() {
                   >
                     <span>{t("rotateImage.outputDimensions")}</span>
                     <strong>
-                      {formatNumber(outputDimensions.width)} —{" "}
+                      {formatNumber(outputDimensions.width)} ג€”{" "}
                       {formatNumber(outputDimensions.height)} px
                     </strong>
                   </div>
@@ -1389,6 +1389,13 @@ export default function RotateImageWorkspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/rotate-image-illustration.png"
+            alt="Rotate an image by 90 degrees to change its orientation"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

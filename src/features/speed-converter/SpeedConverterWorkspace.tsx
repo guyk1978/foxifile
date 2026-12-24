@@ -113,7 +113,7 @@ function UnitPicker({ label, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("speedConverter.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("speedConverter.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -514,7 +514,7 @@ export default function SpeedConverterWorkspace() {
             aria-label={t("speedConverter.swapUnits")}
             title={t("speedConverter.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -625,7 +625,7 @@ export default function SpeedConverterWorkspace() {
                     title={t("speedConverter.loadSaved", { name: item.name })}
                   >
                     <strong>{item.name}</strong>
-                    <span>{item.fromValue} {getSpeedUnit(item.fromUnitId)?.symbol} → {getSpeedUnit(item.toUnitId)?.symbol}</span>
+                    <span>{item.fromValue} {getSpeedUnit(item.fromUnitId)?.symbol} ג†’ {getSpeedUnit(item.toUnitId)?.symbol}</span>
                   </button>
                   <div className="weight-saved-tools">
                     <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("speedConverter.renameSaved", { name: item.name })}>{t("speedConverter.rename")}</button>
@@ -661,7 +661,7 @@ export default function SpeedConverterWorkspace() {
                   onClick={() => loadRecent(item)}
                 >
                   <span>{item.fromValue} {getSpeedUnit(item.fromUnitId)?.symbol}</span>
-                  <span className="weight-recent-arrow">→</span>
+                  <span className="weight-recent-arrow">ג†’</span>
                   <strong>{item.toValue} {getSpeedUnit(item.toUnitId)?.symbol}</strong>
                   <time>{new Date(item.createdAt).toLocaleString(language)}</time>
                 </button>
@@ -673,7 +673,14 @@ export default function SpeedConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
-          <ToolExplanation content={toolContent} />
+                <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/speed-converter-illustration.png"
+          alt="Speed conversion showing equivalent values in kilometers per hour and miles per hour"
+          loading="lazy"
+        />
+      </div>
+      <ToolExplanation content={toolContent} />
     </div>
   );
 }

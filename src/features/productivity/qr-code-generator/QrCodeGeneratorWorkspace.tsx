@@ -549,7 +549,13 @@ export default function QrCodeGeneratorWorkspace() {
           </div>
         </section>
       </div>
-      <ToolExplanation content={toolContent} />
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/qr-code-generator-illustration.png"
+          alt="Create QR codes for websites, text, Wi-Fi networks and contact cards"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

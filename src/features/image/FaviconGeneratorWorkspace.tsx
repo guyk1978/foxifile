@@ -496,7 +496,7 @@ export default function FaviconGeneratorWorkspace() {
           triggerLabel="Upload images"
           helperText="Your files are processed locally in your browser and are not uploaded."
           showTrigger
-          wrapperClassName={styles.uploadArea}
+          wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
         />
       ) : (
         <>
@@ -542,7 +542,7 @@ export default function FaviconGeneratorWorkspace() {
                     />
                     <span className={styles.imageName}>{entry.file.name}</span>
                     <span className={styles.imageDimensions}>
-                      {entry.image.naturalWidth} × {entry.image.naturalHeight}
+                      {entry.image.naturalWidth} ֳ— {entry.image.naturalHeight}
                     </span>
                   </button>
                   <button
@@ -553,7 +553,7 @@ export default function FaviconGeneratorWorkspace() {
                     title={t("favicon.removeImage")}
                     disabled={isGenerating}
                   >
-                    ×
+                    ֳ—
                   </button>
                 </div>
               ))}
@@ -597,7 +597,7 @@ export default function FaviconGeneratorWorkspace() {
                 <div className={styles.fileDetails}>
                   <span className={styles.fileName}>{activeImage.file.name}</span>
                   <span className={styles.fileMeta}>
-                    {activeImage.image.naturalWidth} × {activeImage.image.naturalHeight}
+                    {activeImage.image.naturalWidth} ֳ— {activeImage.image.naturalHeight}
                   </span>
                 </div>
               </div>
@@ -650,7 +650,7 @@ export default function FaviconGeneratorWorkspace() {
 
                 <div className={styles.settingGroup}>
                   <label className={styles.settingLabel} htmlFor="favicon-padding">
-                    {t("favicon.padding")} — {padding}%
+                    {t("favicon.padding")} ג€” {padding}%
                   </label>
                   <input
                     id="favicon-padding"
@@ -689,7 +689,7 @@ export default function FaviconGeneratorWorkspace() {
                           onClick={() => {
                             setZoomPreview({
                               canvas,
-                              title: `${size} × ${size}`,
+                              title: `${size} ֳ— ${size}`,
                             });
                             setZoomLevel(100);
                           }}
@@ -715,7 +715,7 @@ export default function FaviconGeneratorWorkspace() {
                             </div>
                           </div>
                         </button>
-                        <span>{size} × {size}</span>
+                        <span>{size} ֳ— {size}</span>
                       </div>
                     );
                   })}
@@ -751,7 +751,7 @@ export default function FaviconGeneratorWorkspace() {
                     <span>
                       <strong>{item.folder}</strong>
                       <br />
-                      {item.sourceName} · {item.files.length} files
+                      {item.sourceName} ֲ· {item.files.length} files
                     </span>
                   </div>
                 ))}
@@ -764,6 +764,15 @@ export default function FaviconGeneratorWorkspace() {
       {error && <p className={styles.errorMessage} role="alert">{error}</p>}
       {status && <p className={styles.successMessage} role="status">{status}</p>}
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/favicon-generator-illustration.png"
+            alt="Generate multiple favicon sizes from a single image or logo"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
 
@@ -790,7 +799,7 @@ export default function FaviconGeneratorWorkspace() {
                 title="Close preview"
                 onClick={() => setZoomPreview(null)}
               >
-                ×
+                ֳ—
               </button>
             </div>
 
@@ -803,7 +812,7 @@ export default function FaviconGeneratorWorkspace() {
                 disabled={zoomLevel <= 25}
                 onClick={() => setZoomLevel((value) => Math.max(25, value - 25))}
               >
-                −
+                גˆ’
               </button>
               <span className={styles.zoomValue}>{zoomLevel}%</span>
               <button

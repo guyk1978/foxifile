@@ -84,7 +84,7 @@ function UnitPicker({ label, unitId, onChange, t }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("angle.selectUnit")}</strong>
           <small>{selected ? getLocalizedTemperatureUnitName(selected.id, selected.name, t) : t("angle.chooseUnit")}</small>
         </span>
-        <span className="temperature-chevron" aria-hidden="true">⌄</span>
+        <span className="temperature-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -486,7 +486,7 @@ export default function TemperatureConverterWorkspace() {
             aria-label={t("angle.swapUnits")}
             title={t("angle.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="temperature-value-card">
@@ -597,7 +597,7 @@ export default function TemperatureConverterWorkspace() {
                   title={t("angle.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getTemperatureUnit(item.fromUnitId)?.symbol} → {getTemperatureUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getTemperatureUnit(item.fromUnitId)?.symbol} ג†’ {getTemperatureUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="temperature-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("angle.renameSaved", { name: item.name })}>{t("common.rename")}</button>
@@ -633,7 +633,7 @@ export default function TemperatureConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getTemperatureUnit(item.fromUnitId)?.symbol}</span>
-                <span className="temperature-recent-arrow">→</span>
+                <span className="temperature-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getTemperatureUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -645,6 +645,13 @@ export default function TemperatureConverterWorkspace() {
 
       {error && <p className="temperature-feedback is-error" role="alert">{error}</p>}
       {message && <p className="temperature-feedback" role="status">{message}</p>}
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/temperature-converter-illustration.png"
+          alt="The same temperature shown in Celsius, Fahrenheit, and Kelvin scales"
+          loading="lazy"
+        />
+      </div>
       <ToolExplanation content={toolContent} />
     </div>
   );

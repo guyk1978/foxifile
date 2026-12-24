@@ -195,7 +195,14 @@ export default function TextDiffCheckerWorkspace() {
       )}
 
       {status && <p className={styles.status} role="status">{status}</p>}
-      <ToolExplanation content={toolContent} />
+      <div className="tool-explanatory-illustration">
+  <img
+    src="/images/explanatory-illustration/text-diff-checker-illustration.png"
+    alt="Visual explanation of comparing original and modified text"
+    loading="lazy"
+    decoding="async"
+  />
+</div><ToolExplanation content={toolContent} />
     </div>
   );
 }

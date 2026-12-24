@@ -750,7 +750,7 @@ return (
           instructionText={t("watermarkPdf.uploadInstruction")}
           triggerLabel={t("watermarkPdf.uploadButton")}
           showTrigger
-          wrapperClassName="compress-pdf-upload-area clean-upload-area circle-crop-empty-upload"
+          wrapperClassName="compress-pdf-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
         />
       </div>
     )}
@@ -764,7 +764,7 @@ return (
           accept=".pdf,application/pdf"
           multiple
           showTrigger={false}
-          showHelper={false}
+          showHelper={false} wrapperClassName="ff-global-upload-frame"
         />
 
         <section style={{ ...cardStyle, marginBottom: 16 }}>
@@ -803,7 +803,7 @@ return (
                     {index + 1}. <UploadedFileName value={item.file.name} focusable={false} />
                   </strong>
                   <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "var(--ff-text-muted, #666)" }}>
-                    {(item.file.size / 1024 / 1024).toFixed(2)} MB · {item.pdf
+                    {(item.file.size / 1024 / 1024).toFixed(2)} MB ֲ· {item.pdf
                       ? t("watermarkPdf.pageCount", { count: item.pdf.numPages })
                       : item.loading
                         ? t("watermarkPdf.statusLoading")
@@ -1006,7 +1006,7 @@ return (
                     </label>
 
                     <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>
-                      {t("watermarkPdf.rotation")}: {activeConfig.rotation}°
+                      {t("watermarkPdf.rotation")}: {activeConfig.rotation}ֲ°
                       <input
                         type="range"
                         min="-180"
@@ -1248,7 +1248,16 @@ return (
       </>
     )}
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/watermark-pdf-illustration.png"
+            alt="Add a watermark across the pages of a PDF document"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

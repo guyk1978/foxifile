@@ -135,6 +135,12 @@ export default function TextCaseConverterWorkspace() {
           {t("textCase.copy")}
         </button>
       </div>
+      <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/text-case-converter-illustration.png"
+          alt="Examples of different text case formats"
+        />
+      </div>
       <ToolExplanation content={toolContent} />
     </section>
   );

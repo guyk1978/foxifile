@@ -478,7 +478,7 @@ export default function Mp4ToMp3Workspace() {
             triggerLabel="Upload MP4 videos"
             instructionText="Drag and drop your MP4 video files here"
             helperText="Your files are processed locally in your browser and are not uploaded."
-            wrapperClassName="clean-upload-area"
+            wrapperClassName="clean-upload-area ff-global-upload-frame"
             icon={
               <svg
                 width="48"
@@ -585,9 +585,9 @@ export default function Mp4ToMp3Workspace() {
                           <small>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · Converting (${entry.progress}%)`}
-                            {entry.status === "done" && " · Done ✓"}
-                            {entry.status === "error" && " · Failed"}
+                              ` ֲ· Converting (${entry.progress}%)`}
+                            {entry.status === "done" && " ֲ· Done ג“"}
+                            {entry.status === "error" && " ֲ· Failed"}
                           </small>
                         </span>
                       </button>
@@ -639,7 +639,7 @@ export default function Mp4ToMp3Workspace() {
                           aria-label={`Remove ${entry.file.name}`}
                           title="Remove file"
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -738,6 +738,13 @@ export default function Mp4ToMp3Workspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/mp4-to-mp3-illustration.png"
+            alt="MP4 video converted into a separate MP3 audio file"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

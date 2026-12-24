@@ -818,7 +818,7 @@ return (
             triggerLabel={t("compressImage.uploadImages")}
             helperText={t("compressImage.privacyNotice")}
             showTrigger
-            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             icon={
               <svg
                 width="48"
@@ -1253,7 +1253,16 @@ return (
     </section>
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+  <div className="tool-explanatory-illustration">
+    <img
+      src="/images/explanatory-illustration/compress-image-illustration.png"
+      alt="Illustration showing an image being compressed to a smaller file size"
+      loading="lazy"
+    />
+  </div>
+)}
+<ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

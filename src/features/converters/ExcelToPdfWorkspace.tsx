@@ -612,9 +612,7 @@ th{background:#eef2f7;font-weight:bold}
           }
           helperText={t("upload.privacy")}
           instructionText="Drag and drop your Excel files here"
-          wrapperClassName={
-            files.length === 0 ? styles.uploadEmpty : styles.uploadHidden
-          }
+          wrapperClassName={files.length === 0 ? [styles.uploadEmpty, "ff-global-upload-frame"].filter(Boolean).join(" ") : styles.uploadHidden}
           icon={<div className={styles.fileIcon}>XLS</div>}
         />
 
@@ -657,7 +655,7 @@ th{background:#eef2f7;font-weight:bold}
                             />
                           </strong>
                           <small>
-                            {sizeLabel(entry.file.size)} ·{" "}
+                            {sizeLabel(entry.file.size)} ֲ·{" "}
                             {entry.status === "ready"
                               ? t("excelToPdf.statusDone")
                               : entry.status === "converting"
@@ -697,7 +695,7 @@ th{background:#eef2f7;font-weight:bold}
                           })}
                           title={t("excelToPdf.removeFileTitle")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -844,6 +842,13 @@ th{background:#eef2f7;font-weight:bold}
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/excel-to-pdf-illustration.png"
+            alt="Excel spreadsheet converted into a PDF document"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

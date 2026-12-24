@@ -120,7 +120,7 @@ function UnitPicker({ label, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("volumeConverter.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("volumeConverter.chooseUnit")}</small>
         </span>
-        <span className="volume-chevron" aria-hidden="true">⌄</span>
+        <span className="volume-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -523,7 +523,7 @@ export default function VolumeConverterWorkspace() {
             aria-label={t("volumeConverter.swapUnits")}
             title={t("volumeConverter.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="volume-value-card">
@@ -634,7 +634,7 @@ export default function VolumeConverterWorkspace() {
                   title={t("volumeConverter.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getVolumeUnit(item.fromUnitId)?.symbol} → {getVolumeUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getVolumeUnit(item.fromUnitId)?.symbol} ג†’ {getVolumeUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="volume-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("volumeConverter.renameSaved", { name: item.name })}>{t("volumeConverter.rename")}</button>
@@ -670,7 +670,7 @@ export default function VolumeConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getVolumeUnit(item.fromUnitId)?.symbol}</span>
-                <span className="volume-recent-arrow">→</span>
+                <span className="volume-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getVolumeUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -682,6 +682,13 @@ export default function VolumeConverterWorkspace() {
 
       {error && <p className="volume-feedback is-error" role="alert">{error}</p>}
       {message && <p className="volume-feedback" role="status">{message}</p>}
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/volume-converter-illustration.png"
+          alt="Volume measurements converted between liters and milliliters using measuring containers"
+          loading="lazy"
+        />
+      </div>
       <ToolExplanation content={toolContent} />
     </div>
   );

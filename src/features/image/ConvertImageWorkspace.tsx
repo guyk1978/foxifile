@@ -128,7 +128,7 @@ async function convertSingleImage(
     const blob = await canvasToBlob(canvas, settings.format, settings.quality);
     const extension = settings.format === "jpeg" ? "jpg" : settings.format;
     const outputName = `${getBaseName(file.name)}-converted.${extension}`;
-    const resultText = `${settings.format.toUpperCase()} · ${formatBytes(blob.size)}`;
+    const resultText = `${settings.format.toUpperCase()} ֲ· ${formatBytes(blob.size)}`;
 
     return { blob, outputName, resultText };
   } finally {
@@ -512,7 +512,7 @@ return (
             triggerLabel={t("upload.uploadImages")}
             helperText={t("upload.privacy")}
             showTrigger
-            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
           />
         </div>
       )}
@@ -627,7 +627,7 @@ return (
                 <h3 style={{ fontSize: "18px", fontWeight: "600" }}>{t("convertImage.imagePreview")}</h3>
                 <p style={{ fontSize: "13px", opacity: 0.7 }}>
                   {activeItem
-                    ? `${activeItem.originalWidth} × ${activeItem.originalHeight} px`
+                    ? `${activeItem.originalWidth} ֳ— ${activeItem.originalHeight} px`
                     : t("convertImage.selectImageToPreview")}
                 </p>
               </div>
@@ -723,7 +723,7 @@ return (
                         <UploadedFileName value={item.file.name} focusable={false} />
                       </span>
                       <span style={{ fontSize: "11px", opacity: 0.7 }}>
-                        {formatBytes(item.file.size)} · {item.file.name.split(".").pop()?.toUpperCase()}
+                        {formatBytes(item.file.size)} ֲ· {item.file.name.split(".").pop()?.toUpperCase()}
                       </span>
                       {item.convertResultText && (
                         <span style={{ fontSize: "11px", color: "#10b981", fontWeight: "500" }}>{item.convertResultText}</span>
@@ -770,7 +770,14 @@ return (
       multiple
     />
 
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/convert-image-illustration.png"
+            alt="Convert an image between file formats such as JPG and PNG"
+            loading="lazy"
+          />
+        </div>
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection
       items={relatedTools}
       beforeGrid={

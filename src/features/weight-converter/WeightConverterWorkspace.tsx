@@ -103,7 +103,7 @@ function UnitPicker({ label, unitId, onChange, t }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("angle.selectUnit")}</strong>
           <small>{selected ? getLocalizedUnitName(selected.id, selected.name, t) : t("angle.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -501,7 +501,7 @@ export default function WeightConverterWorkspace() {
             aria-label={t("angle.swapUnits")}
             title={t("angle.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -612,7 +612,7 @@ export default function WeightConverterWorkspace() {
                   title={t("angle.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getWeightUnit(item.fromUnitId)?.symbol} → {getWeightUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getWeightUnit(item.fromUnitId)?.symbol} ג†’ {getWeightUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={`${t("weight.rename")} ${item.name}`}>{t("weight.rename")}</button>
@@ -648,7 +648,7 @@ export default function WeightConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getWeightUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getWeightUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -661,6 +661,13 @@ export default function WeightConverterWorkspace() {
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/weight-converter-illustration.png"
+            alt="Weight conversion between kilograms, grams, pounds and ounces"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
     </div>
   );

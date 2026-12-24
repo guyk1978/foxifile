@@ -283,11 +283,9 @@ export default function PdfToolWorkspace({ slug }: { slug: string }) {
           {isMerge && <div className="tool-page-header">{header}</div>}
 
           <GlobalToolUploadArea
-            wrapperClassName={
-              isMerge
+            wrapperClassName={["ff-global-upload-frame", (isMerge
                 ? "compress-pdf-upload-area clean-upload-area circle-crop-empty-upload"
-                : "merge-pdf-upload-area clean-upload-area"
-            }
+                : "merge-pdf-upload-area clean-upload-area")].filter(Boolean).join(" ")}
             inputRef={inputRef}
             accept=".pdf,application/pdf"
             multiple={isMerge}
@@ -470,7 +468,14 @@ export default function PdfToolWorkspace({ slug }: { slug: string }) {
 
       {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
 
-  {toolContent && <ToolExplanation content={toolContent} />}
+  {toolContent && <div className="tool-explanatory-illustration">
+  <img
+    src="/images/explanatory-illustration/merge-pdf-illustration.png"
+    alt="Illustration showing multiple PDF files being combined into one document"
+    loading="lazy"
+  />
+</div>}
+{toolContent && <ToolExplanation content={toolContent} />}
 
   <RelatedToolsSection items={relatedTools} />
 

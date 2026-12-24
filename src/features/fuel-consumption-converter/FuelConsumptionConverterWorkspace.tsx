@@ -111,7 +111,7 @@ function UnitPicker({ label, searchLabel, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("fuelConsumption.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("fuelConsumption.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -517,7 +517,7 @@ export default function FuelConsumptionConverterWorkspace() {
             aria-label={t("fuelConsumption.swapUnits")}
             title={t("fuelConsumption.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -633,7 +633,7 @@ export default function FuelConsumptionConverterWorkspace() {
                   title={t("fuelConsumption.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getFuelConsumptionUnit(item.fromUnitId)?.symbol} → {getFuelConsumptionUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getFuelConsumptionUnit(item.fromUnitId)?.symbol} ג†’ {getFuelConsumptionUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("fuelConsumption.renameSaved", { name: item.name })}>{t("fuelConsumption.rename")}</button>
@@ -669,7 +669,7 @@ export default function FuelConsumptionConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getFuelConsumptionUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getFuelConsumptionUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -681,7 +681,9 @@ export default function FuelConsumptionConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
-      <ToolExplanation content={toolContent} />
+      <img src="/images/explanatory-illustration/fuel-consumption-converter-illustration.png" alt="Fuel consumption conversion showing equivalent values in liters per 100 kilometers, kilometers per liter, and miles per gallon" className="tool-explanatory-illustration" />
+
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

@@ -274,7 +274,7 @@ return (
             instructionText={t("pdfToWord.dropInstruction")}
             triggerLabel={t("pdfToWord.uploadFiles")}
             helperText={t("pdfToWord.privacyNotice")}
-            wrapperClassName="protect-pdf-upload-area clean-upload-area"
+            wrapperClassName="protect-pdf-upload-area clean-upload-area ff-global-upload-frame"
           />
 
           {uploadError && (
@@ -295,7 +295,7 @@ return (
             showTrigger={false}
             showHelper={false}
             multiple
-            accept="application/pdf,.pdf"
+            accept="application/pdf,.pdf" wrapperClassName="ff-global-upload-frame"
           />
 
           <div className="protect-pdf-multifile-layout">
@@ -484,7 +484,16 @@ return (
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/unlock-pdf-illustration.png"
+            alt="Unlock a PDF document by removing its password protection"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
 
     <RelatedToolsSection items={relatedTools} />
   </main>

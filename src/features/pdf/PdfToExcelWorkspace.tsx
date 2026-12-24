@@ -371,7 +371,7 @@ export default function PdfToExcelWorkspace() {
             }}
             onFilesDrop={(dropped) => {
               if (dropped.length > 0) void handleFile(dropped[0]);
-            }}
+            }} wrapperClassName="ff-global-upload-frame"
           />
         </section>
       )}
@@ -522,7 +522,16 @@ export default function PdfToExcelWorkspace() {
           </div>
         </div>
       )}
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/pdf-to-excel-illustration.png"
+            alt="Convert a PDF table into an editable Excel spreadsheet"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
     </div>
   );

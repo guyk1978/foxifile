@@ -589,7 +589,7 @@ export default function AnnotatePdfWorkspace() {
           <div className="tool-page-header">{header}</div>
           <GlobalToolUploadArea
             inputRef={pdfInputRef}
-            wrapperClassName={styles.uploadArea}
+            wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
             accept="application/pdf,.pdf"
             emptyState
             instructionText="Drag and drop your PDF file here"
@@ -602,7 +602,7 @@ export default function AnnotatePdfWorkspace() {
             }}
             showTrigger
           />
-          {isLoading && <p className={styles.status}>Loading PDF…</p>}
+          {isLoading && <p className={styles.status}>Loading PDFג€¦</p>}
         </div>
       ) : (
         <>
@@ -774,11 +774,20 @@ export default function AnnotatePdfWorkspace() {
         <div className={styles.error} role="alert">
           {error}
           <button type="button" onClick={() => setError("")} aria-label={t("annotatePdf.dismissError")}>
-            ×
+            ֳ—
           </button>
         </div>
       )}
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/annotate-pdf-illustration.png"
+            alt="Annotate a PDF with highlights, arrows, freehand marks and comments"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </div>

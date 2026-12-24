@@ -265,7 +265,15 @@ export default function PasswordGeneratorWorkspace() {
         </aside>
       </div>
     </div>
-      <ToolExplanation content={toolContent} />
+      <div className="tool-explanatory-illustration">
+  <img
+    src="/images/explanatory-illustration/password-generator-illustration.png"
+    alt="Visual explanation of generating a secure password"
+    loading="lazy"
+    decoding="async"
+  />
+</div>
+<ToolExplanation content={toolContent} />
     </>
   );
 }

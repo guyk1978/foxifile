@@ -1018,7 +1018,7 @@ const previewScale = selectedImage
           }
           instructionText={t("addTextToImage.dragDrop")}
           helperText={t("addTextToImage.localProcessing")}
-          wrapperClassName="clean-upload-area"
+          wrapperClassName="clean-upload-area ff-global-upload-frame"
           icon={
             <svg
               width="48"
@@ -1116,7 +1116,7 @@ const previewScale = selectedImage
                           />
                         </strong>
                         <small>
-                          {entry.width.toLocaleString()} ×{" "}
+                          {entry.width.toLocaleString()} ֳ—{" "}
                           {entry.height.toLocaleString()} px
                         </small>
                       </span>
@@ -1130,7 +1130,7 @@ const previewScale = selectedImage
                       aria-label={t("addTextToImage.removeImage")}
                       title={t("addTextToImage.removeImage")}
                     >
-                      ×
+                      ֳ—
                     </button>
                   </div>
                 ))}
@@ -1410,7 +1410,7 @@ const previewScale = selectedImage
                       {t("addTextToImage.previewCanvas")}
                     </span>
                     <span className={styles.dimensions}>
-                      {selectedImage.width.toLocaleString()} ×{" "}
+                      {selectedImage.width.toLocaleString()} ֳ—{" "}
                       {selectedImage.height.toLocaleString()} px
                     </span>
                   </div>
@@ -1594,7 +1594,14 @@ const previewScale = selectedImage
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/add-text-to-image-illustration.png"
+            alt="Before and after example showing text added as an overlay on an image"
+            loading="lazy"
+          />
+        </div>
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

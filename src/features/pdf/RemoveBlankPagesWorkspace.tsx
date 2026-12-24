@@ -570,7 +570,7 @@ export default function RemoveBlankPagesWorkspace() {
             <div className={styles.pageHeader}>{header}</div>
             <GlobalToolUploadArea
               inputRef={inputRef}
-              wrapperClassName={styles.uploadArea}
+              wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
               accept=".pdf,application/pdf"
               emptyState
               instructionText={t("removeBlankPages.dropFile")}
@@ -621,7 +621,7 @@ export default function RemoveBlankPagesWorkspace() {
                 }}
                 onFilesDrop={(files) => {
                   if (files.length > 0) void handleFile(files[0]);
-                }}
+                }} wrapperClassName="ff-global-upload-frame"
               />
             </div>
 
@@ -786,7 +786,7 @@ export default function RemoveBlankPagesWorkspace() {
                   onClick={closePreview}
                   aria-label={t("splitPdf.group.closePreview")}
                 >
-                  ×
+                  ֳ—
                 </button>
               </div>
 
@@ -852,6 +852,15 @@ export default function RemoveBlankPagesWorkspace() {
         )}
       </section>
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/remove-blank-pages-illustration.png"
+            alt="Remove empty pages from a PDF while keeping pages that contain content"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

@@ -560,7 +560,7 @@ export default function Mp4ToGifWorkspace() {
             triggerLabel={t("mp4ToGif.uploadTrigger")}
             instructionText={t("mp4ToGif.uploadInstruction")}
             helperText={t("upload.privacy")}
-            wrapperClassName="clean-upload-area"
+            wrapperClassName="clean-upload-area ff-global-upload-frame"
             icon={
               <svg
                 width="48"
@@ -663,13 +663,13 @@ export default function Mp4ToGifWorkspace() {
                           <small>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · ${t("mp4ToGif.convertingProgress", {
+                              ` ֲ· ${t("mp4ToGif.convertingProgress", {
                                 progress: entry.progress,
                               })}`}
                             {entry.status === "done" &&
-                              ` · ${t("mp4ToGif.done")} ✓`}
+                              ` ֲ· ${t("mp4ToGif.done")} ג“`}
                             {entry.status === "error" &&
-                              ` · ${t("mp4ToGif.failed")}`}
+                              ` ֲ· ${t("mp4ToGif.failed")}`}
                           </small>
                         </span>
                       </button>
@@ -718,7 +718,7 @@ export default function Mp4ToGifWorkspace() {
                           })}
                           title={t("mp4ToGif.removeFile")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -902,6 +902,13 @@ export default function Mp4ToGifWorkspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/mp4-to-gif-illustration.png"
+            alt="MP4 video converted into a short looping animated GIF"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

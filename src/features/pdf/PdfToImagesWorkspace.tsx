@@ -324,7 +324,7 @@ export default function PdfToImagesWorkspace() {
     }
   }
 
-  // טעינת עמוד ספציפי בחדות גבוהה (HD) עבור ה-Modal
+  // ׳˜׳¢׳™׳ ׳× ׳¢׳׳•׳“ ׳¡׳₪׳¦׳™׳₪׳™ ׳‘׳—׳“׳•׳× ׳’׳‘׳•׳”׳” (HD) ׳¢׳‘׳•׳¨ ׳”-Modal
   useEffect(() => {
     if (previewPage === null || !file) return;
     if (hdPreviews[previewPage]) return;
@@ -373,7 +373,7 @@ export default function PdfToImagesWorkspace() {
 
         page.cleanup();
       } catch {
-        // התעלמות משגיאות טעינת תצוגה מקדימה
+        // ׳”׳×׳¢׳׳׳•׳× ׳׳©׳’׳™׳׳•׳× ׳˜׳¢׳™׳ ׳× ׳×׳¦׳•׳’׳” ׳׳§׳“׳™׳׳”
       } finally {
         if (loadingTask) {
           await loadingTask.destroy().catch(() => undefined);
@@ -687,7 +687,7 @@ export default function PdfToImagesWorkspace() {
               instructionText={t("pdfToImages.uploadInstruction")}
               triggerLabel={t("pdfToImages.uploadButton")}
               helperText={t("pdfToImages.privacyNotice")}
-              wrapperClassName="pdf-to-images-upload-area clean-upload-area"
+              wrapperClassName="pdf-to-images-upload-area clean-upload-area ff-global-upload-frame"
               onChange={(event) => void handleFileChange(event)}
               onFilesDrop={(files) => {
                 const selected = files[0];
@@ -709,7 +709,7 @@ export default function PdfToImagesWorkspace() {
                 const selected = files[0];
                 if (selected) void loadPdfFile(selected);
               }}
-              disabled={isLoading || isProcessing || isZipping}
+              disabled={isLoading || isProcessing || isZipping} wrapperClassName="ff-global-upload-frame"
             />
           </div>
         )}
@@ -1196,7 +1196,7 @@ export default function PdfToImagesWorkspace() {
                             fontWeight: "bold",
                           }}
                         >
-                          {isSelected ? "✓" : ""}
+                          {isSelected ? "ג“" : ""}
                         </span>
 
                         <div
@@ -1266,7 +1266,7 @@ export default function PdfToImagesWorkspace() {
                           fontWeight: "500",
                         }}
                       >
-                        🔍 {t("pdfToImages.hdPreview")}
+                        נ” {t("pdfToImages.hdPreview")}
                       </button>
                     </div>
                   );
@@ -1556,7 +1556,7 @@ export default function PdfToImagesWorkspace() {
                       }}
                       aria-label={t("pdfToImages.hdPreview")}
                     >
-                      🔍
+                      נ”
                     </button>
                   </div>
                 </article>
@@ -1620,7 +1620,7 @@ export default function PdfToImagesWorkspace() {
                   }}
                   aria-label={t("pdfToImages.cancel")}
                 >
-                  ✕
+                  ג•
                 </button>
               </div>
 
@@ -1794,6 +1794,15 @@ export default function PdfToImagesWorkspace() {
         )}
       </section>
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/pdf-to-images-illustration.png"
+            alt="Convert each page of a PDF into a separate image file"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

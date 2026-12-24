@@ -446,7 +446,7 @@ export default function FlipImageWorkspace() {
               triggerLabel={t("flipImage.uploadImages")}
               helperText={t("flipImage.localProcessingNotice")}
               showTrigger
-              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             />
           </div>
         )}
@@ -479,7 +479,7 @@ export default function FlipImageWorkspace() {
                         <strong title={entry.file.name}>
                           <UploadedFileName value={entry.file.name} focusable={false} />
                         </strong>
-                        <small>{formatNumber(entry.width)} × {formatNumber(entry.height)} px</small>
+                        <small>{formatNumber(entry.width)} ֳ— {formatNumber(entry.height)} px</small>
                       </span>
                     </button>
                     <button
@@ -490,7 +490,7 @@ export default function FlipImageWorkspace() {
                       aria-label={t("flipImage.removeFile", { name: entry.file.name })}
                       title={t("flipImage.removeImage")}
                     >
-                      ×
+                      ֳ—
                     </button>
                   </div>
                 ))}
@@ -504,7 +504,7 @@ export default function FlipImageWorkspace() {
                   <h2>{t("flipImage.livePreview")}</h2>
                   {selectedImage && (
                     <span className={styles.dimensions}>
-                      {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
+                      {formatNumber(selectedImage.width)} ֳ— {formatNumber(selectedImage.height)} px
                     </span>
                   )}
                 </div>
@@ -539,7 +539,7 @@ export default function FlipImageWorkspace() {
                       disabled={busy}
                       aria-pressed={selectedImage?.mode === "horizontal"}
                     >
-                      <span className={styles.modeIcon} aria-hidden="true">↔</span>
+                      <span className={styles.modeIcon} aria-hidden="true">ג†”</span>
                       <strong>{t("flipImage.horizontal")}</strong>
                       <small>{t("flipImage.leftRight")}</small>
                     </button>
@@ -550,7 +550,7 @@ export default function FlipImageWorkspace() {
                       disabled={busy}
                       aria-pressed={selectedImage?.mode === "vertical"}
                     >
-                      <span className={styles.modeIcon} aria-hidden="true">↕</span>
+                      <span className={styles.modeIcon} aria-hidden="true">ג†•</span>
                       <strong>{t("flipImage.vertical")}</strong>
                       <small>{t("flipImage.topBottom")}</small>
                     </button>
@@ -561,7 +561,7 @@ export default function FlipImageWorkspace() {
                       disabled={busy}
                       aria-pressed={selectedImage?.mode === "both"}
                     >
-                      <span className={styles.modeIcon} aria-hidden="true">⤢</span>
+                      <span className={styles.modeIcon} aria-hidden="true">ג₪¢</span>
                       <strong>{t("flipImage.both")}</strong>
                       <small>{t("flipImage.horizontalVertical")}</small>
                     </button>
@@ -649,6 +649,13 @@ export default function FlipImageWorkspace() {
         />
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/flip-image-illustration.png"
+            alt="Flip an image horizontally or vertically to create a mirrored or upside-down version"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

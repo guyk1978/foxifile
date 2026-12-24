@@ -455,7 +455,7 @@ return (
 
         <div style={{ display: originalFile ? "none" : undefined }}>
           <GlobalToolUploadArea
-            wrapperClassName="clean-upload-area"
+            wrapperClassName="clean-upload-area ff-global-upload-frame"
             inputRef={originalInputRef}
             accept=".pdf,application/pdf"
             multiple={false}
@@ -498,7 +498,7 @@ return (
                   selectFile(files[0], setOriginalFile);
                   setReplaceTarget(null);
                 }
-              }}
+              }} wrapperClassName="ff-global-upload-frame"
             />
           </div>
         )}
@@ -547,7 +547,7 @@ return (
 
         <div style={{ display: updatedFile ? "none" : undefined }}>
           <GlobalToolUploadArea
-            wrapperClassName="clean-upload-area"
+            wrapperClassName="clean-upload-area ff-global-upload-frame"
             inputRef={updatedInputRef}
             accept=".pdf,application/pdf"
             multiple={false}
@@ -590,7 +590,7 @@ return (
                   selectFile(files[0], setUpdatedFile);
                   setReplaceTarget(null);
                 }
-              }}
+              }} wrapperClassName="ff-global-upload-frame"
             />
           </div>
         )}
@@ -756,7 +756,16 @@ return (
       </div>
     )}
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+  <div className="tool-explanatory-illustration">
+    <img
+      src="/images/explanatory-illustration/compare-pdf-illustration.png"
+      alt="Illustration showing two PDF documents being compared"
+      loading="lazy"
+    />
+  </div>
+)}
+<ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </section>
 );

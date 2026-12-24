@@ -632,9 +632,7 @@ return (
         }
         helperText={t("upload.privacy")}
         instructionText={t("csvToJson.dragDropCsvFiles")}
-        wrapperClassName={
-          files.length === 0 ? styles.uploadEmpty : styles.uploadHidden
-        }
+        wrapperClassName={files.length === 0 ? [styles.uploadEmpty, "ff-global-upload-frame"].filter(Boolean).join(" ") : styles.uploadHidden}
         icon={
           <svg
             width="48"
@@ -770,11 +768,11 @@ return (
                         <small style={{ fontSize: "11px", opacity: 0.7 }}>
                           {formatFileSize(entry.file.size)}
                           {entry.status === "converting" &&
-                            ` · ${t("csvToJson.convertingStatus")}`}
+                            ` ֲ· ${t("csvToJson.convertingStatus")}`}
                           {entry.status === "ready" &&
-                            ` · ${t("csvToJson.doneStatus")}`}
+                            ` ֲ· ${t("csvToJson.doneStatus")}`}
                           {entry.status === "error" &&
-                            ` · ${t("csvToJson.errorStatus")}`}
+                            ` ֲ· ${t("csvToJson.errorStatus")}`}
                         </small>
                       </span>
                     </button>
@@ -829,7 +827,7 @@ return (
                         })}
                         title={t("csvToJson.removeFileTitle")}
                       >
-                        ×
+                        ֳ—
                       </button>
                     </div>
                   </div>
@@ -993,6 +991,13 @@ return (
       )}
     </section>
 
+    <div className="tool-explanatory-illustration">
+      <img
+        src="/images/explanatory-illustration/csv-to-json-illustration.png"
+        alt="CSV table data converted into structured JSON format"
+        loading="lazy"
+      />
+    </div>
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

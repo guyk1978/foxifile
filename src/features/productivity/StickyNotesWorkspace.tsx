@@ -622,7 +622,13 @@ export default function StickyNotesWorkspace() {
           {message}
         </p>
       )}
-      <ToolExplanation content={toolContent} />
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/sticky-notes-illustration.png"
+          alt="Organize digital sticky notes, reminders, ideas and checklists"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

@@ -443,7 +443,7 @@ return (
         <div className="pdf-to-word-empty-state">
           <div className="tool-page-header">{header}</div>
           <GlobalToolUploadArea
-            wrapperClassName="pdf-to-word-upload-area clean-upload-area"
+            wrapperClassName="pdf-to-word-upload-area clean-upload-area ff-global-upload-frame"
             inputRef={inputRef}
             multiple
             accept=".pdf,application/pdf"
@@ -477,7 +477,7 @@ return (
             }}
             onFilesDrop={(files) => {
               void addFiles(files);
-            }}
+            }} wrapperClassName="ff-global-upload-frame"
           />
         </div>
       )}
@@ -879,7 +879,16 @@ return (
     </section>
 
     {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+  <div className="tool-explanatory-illustration">
+    <img
+      src="/images/explanatory-illustration/pdf-to-word-illustration.png"
+      alt="Illustration showing a PDF document being converted into an editable Word document"
+      loading="lazy"
+    />
+  </div>
+)}
+<ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
   </main>
 );

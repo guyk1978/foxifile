@@ -122,7 +122,7 @@ function UnitPicker({ side, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("pressureConverter.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("pressureConverter.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -520,7 +520,7 @@ export default function PressureConverterWorkspace() {
             aria-label={t("pressureConverter.swapUnits")}
             title={t("pressureConverter.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -631,7 +631,7 @@ export default function PressureConverterWorkspace() {
                   title={t("pressureConverter.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getPressureUnit(item.fromUnitId)?.symbol} → {getPressureUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getPressureUnit(item.fromUnitId)?.symbol} ג†’ {getPressureUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("pressureConverter.renameSaved", { name: item.name })}>{t("pressureConverter.rename")}</button>
@@ -667,7 +667,7 @@ export default function PressureConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getPressureUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getPressureUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -679,7 +679,14 @@ export default function PressureConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
-      <ToolExplanation content={toolContent} />
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/pressure-converter-illustration.png"
+          alt="Pressure conversion showing one bar equivalent to one hundred kilopascals and fourteen point five psi"
+          loading="lazy"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

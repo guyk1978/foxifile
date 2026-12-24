@@ -467,7 +467,7 @@ export default function SvgToPngWorkspace() {
           triggerLabel={t("svgToPng.upload")}
           helperText={t("svgToPng.privacy")}
           showTrigger
-          wrapperClassName={styles.uploadArea}
+          wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
         />
       ) : (
         <>
@@ -570,8 +570,8 @@ export default function SvgToPngWorkspace() {
                     <strong title={file.file.name}>{file.file.name}</strong>
                     <span>
                       {preview
-                        ? `${preview.width} × ${preview.height} px`
-                        : `${file.width} × ${file.height} px`}
+                        ? `${preview.width} ֳ— ${preview.height} px`
+                        : `${file.width} ֳ— ${file.height} px`}
                     </span>
                   </div>
 
@@ -611,6 +611,15 @@ export default function SvgToPngWorkspace() {
 
       {error && !files.length && <div className={styles.error}>{error}</div>}
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/svg-to-png-illustration.png"
+            alt="Convert an SVG vector graphic into a PNG image"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
 <RelatedToolsSection items={relatedTools} />
     </div>

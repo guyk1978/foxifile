@@ -564,7 +564,7 @@ export default function WavToMp3Workspace() {
                   strokeLinecap="round"
                 />
               </svg>
-            }
+            } wrapperClassName="ff-global-upload-frame"
           />
         </div>
 
@@ -607,13 +607,13 @@ export default function WavToMp3Workspace() {
                           <small>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · ${t("wavToMp3.convertingProgress", {
+                              ` ֲ· ${t("wavToMp3.convertingProgress", {
                                 progress: entry.progress,
                               })}`}
                             {entry.status === "done" &&
-                              ` · ${t("wavToMp3.done")} ✓`}
+                              ` ֲ· ${t("wavToMp3.done")} ג“`}
                             {entry.status === "error" &&
-                              ` · ${t("wavToMp3.failed")}`}
+                              ` ֲ· ${t("wavToMp3.failed")}`}
                           </small>
                         </span>
                       </button>
@@ -664,7 +664,7 @@ export default function WavToMp3Workspace() {
                           })}
                           title={t("wavToMp3.removeFile")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -782,6 +782,13 @@ export default function WavToMp3Workspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/wav-to-mp3-illustration.png"
+            alt="WAV audio file converted into a smaller MP3 audio file"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

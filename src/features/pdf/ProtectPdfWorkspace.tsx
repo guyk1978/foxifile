@@ -299,7 +299,7 @@ export default function ProtectPdfWorkspace() {
     instructionText="Drag and drop your PDF files here"
     triggerLabel="Upload PDF files"
     helperText="Your files are processed locally in your browser and are not uploaded."
-    wrapperClassName="protect-pdf-upload-area clean-upload-area"
+    wrapperClassName="protect-pdf-upload-area clean-upload-area ff-global-upload-frame"
   />
 )}
 
@@ -313,7 +313,7 @@ export default function ProtectPdfWorkspace() {
   showTrigger={false}
   showHelper={false}
   multiple
-  accept="application/pdf,.pdf"
+  accept="application/pdf,.pdf" wrapperClassName="ff-global-upload-frame"
 />
 
             <div className="protect-pdf-multifile-layout">
@@ -542,7 +542,16 @@ export default function ProtectPdfWorkspace() {
       </section>
 
 
-  <ToolExplanation content={toolContent} />
+  {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/protect-pdf-illustration.png"
+            alt="Protect a PDF document with a password using a secure shield and padlock"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
 
   <RelatedToolsSection items={relatedTools} />
 

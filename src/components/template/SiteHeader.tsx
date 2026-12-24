@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { allTools, getCategoryUrl, getTagUrl } from "@/config/tools";
@@ -53,6 +53,75 @@ export default function SiteHeader() {
   const { language, t } = useLocalization();
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [animatedPlaceholder, setAnimatedPlaceholder] = useState("");
+
+  useEffect(() => {
+    if (
+      searchQuery.trim() ||
+      searchFocused ||
+      !window.matchMedia("(min-width: 761px)").matches
+    ) {
+      setAnimatedPlaceholder("");
+      return;
+    }
+
+    const examplesByLanguage: Record<string, string[]> = {
+      en: ["Find a PDF tool", "Compress a PDF", "Convert images to JPG", "Add page numbers"],
+      he: ["חפש כלי PDF", "דחוס קובץ PDF", "המר תמונה ל־JPG", "הוסף מספרי עמודים"],
+      es: ["Busca una herramienta PDF", "Comprime un PDF", "Convierte imágenes a JPG", "Añade números de página"],
+      fr: ["Trouver un outil PDF", "Compresser un PDF", "Convertir une image en JPG", "Ajouter des numéros de page"],
+      de: ["PDF-Werkzeug finden", "PDF komprimieren", "Bilder in JPG umwandeln", "Seitenzahlen hinzufügen"],
+      it: ["Trova uno strumento PDF", "Comprimi un PDF", "Converti immagini in JPG", "Aggiungi numeri di pagina"],
+      pt: ["Encontre uma ferramenta PDF", "Comprima um PDF", "Converta imagens para JPG", "Adicione números de página"],
+      ru: ["Найти инструмент PDF", "Сжать PDF-файл", "Преобразовать изображения в JPG", "Добавить номера страниц"],
+    };
+
+    const phrases = examplesByLanguage[language] ?? examplesByLanguage.en;
+    let phraseIndex = 0;
+    let visibleChars = 0;
+    let deleting = false;
+    let timeoutId: number;
+
+    const tick = () => {
+      if (!window.matchMedia("(min-width: 761px)").matches) {
+        setAnimatedPlaceholder("");
+        return;
+      }
+
+      const phrase = phrases[phraseIndex];
+
+      if (!deleting) {
+        visibleChars = Math.min(visibleChars + 1, phrase.length);
+        setAnimatedPlaceholder(
+          phrase.slice(0, visibleChars) +
+            (visibleChars < phrase.length ? "▏" : "")
+        );
+
+        if (visibleChars === phrase.length) {
+          deleting = true;
+          timeoutId = window.setTimeout(tick, 1450);
+        } else {
+          timeoutId = window.setTimeout(tick, 85);
+        }
+      } else {
+        visibleChars = Math.max(0, visibleChars - 1);
+        setAnimatedPlaceholder(phrase.slice(0, visibleChars) + "▏");
+
+        if (visibleChars === 0) {
+          deleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          timeoutId = window.setTimeout(tick, 320);
+        } else {
+          timeoutId = window.setTimeout(tick, 38);
+        }
+      }
+    };
+
+    timeoutId = window.setTimeout(tick, 250);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [language, searchQuery, searchFocused]);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
@@ -60,6 +129,55 @@ export default function SiteHeader() {
   const [languageOpen, setLanguageOpen] = useState(false);
   const isToolsMenuOpen = categoriesOpen || tagsOpen;
   const [isScrolled, setIsScrolled] = useState(false);
+  const categoriesButtonRef = useRef<HTMLButtonElement>(null);
+  const tagsButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const isDesktop = () => window.matchMedia("(min-width: 761px)").matches;
+
+    const updateMenuPosition = () => {
+      if (!isDesktop()) return;
+
+      const activeMenu = categoriesOpen
+        ? document.getElementById("ff-site-category-menu")
+        : tagsOpen
+          ? document.getElementById("ff-site-tag-menu")
+          : null;
+
+      const activeButton = categoriesOpen
+        ? categoriesButtonRef.current
+        : tagsOpen
+          ? tagsButtonRef.current
+          : null;
+
+      if (!activeMenu || !activeButton) return;
+
+      const rect = activeButton.getBoundingClientRect();
+      const width = Math.min(390, window.innerWidth - 24);
+      const isRtl = document.documentElement.dir === "rtl";
+
+      let left = isRtl ? rect.right - width : rect.left;
+      left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
+
+      activeMenu.style.position = "fixed";
+      activeMenu.style.top = `${rect.bottom}px`;
+      activeMenu.style.left = `${left}px`;
+      activeMenu.style.right = "auto";
+      activeMenu.style.width = `${width}px`;
+    };
+
+    if (!categoriesOpen && !tagsOpen) return;
+
+    updateMenuPosition();
+
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
+
+    return () => {
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [categoriesOpen, tagsOpen]);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 8);
@@ -247,13 +365,15 @@ export default function SiteHeader() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   setMobileSearchOpen(false);
                   setSearchQuery("");
                 }
               }}
-              placeholder={t("header.searchPlaceholder")}
+              placeholder={animatedPlaceholder || t("header.searchPlaceholder")}
               autoComplete="off"
               aria-expanded={searchQuery.trim().length > 0}
               aria-controls="ff-header-search-results"
@@ -288,10 +408,24 @@ export default function SiteHeader() {
             id="ff-site-navigation"
             className={`ff-site-navigation${mobileMenuOpen ? " is-mobile-open" : ""}${isToolsMenuOpen ? " is-tools-open" : ""}${mobileMenuOpen && !isToolsMenuOpen ? " is-more-open" : ""}`}
             aria-label={t("header.mainNavigation")}
+            onMouseLeave={() => {
+              if (window.matchMedia("(min-width: 761px)").matches) {
+                setCategoriesOpen(false);
+                setTagsOpen(false);
+              }
+            }}
           >
             <button
               type="button"
               className="ff-site-menu-toggle"
+              ref={categoriesButtonRef}
+              onMouseEnter={() => {
+                if (window.matchMedia("(min-width: 761px)").matches) {
+                  setCategoriesOpen(true);
+                  setTagsOpen(false);
+                  setLanguageOpen(false);
+                }
+              }}
               onClick={() => {
                 setCategoriesOpen((open) => !open);
                 setTagsOpen(false);
@@ -326,6 +460,14 @@ export default function SiteHeader() {
             <button
               type="button"
               className="ff-site-menu-toggle"
+              ref={tagsButtonRef}
+              onMouseEnter={() => {
+                if (window.matchMedia("(min-width: 761px)").matches) {
+                  setTagsOpen(true);
+                  setCategoriesOpen(false);
+                  setLanguageOpen(false);
+                }
+              }}
               onClick={() => {
                 setTagsOpen((open) => !open);
                 setCategoriesOpen(false);
@@ -357,7 +499,13 @@ export default function SiteHeader() {
               </div>
             </div>
 
-            <Link href="/favorites" onClick={closeMenus}>
+            <Link
+              href="/favorites"
+              className="ff-desktop-favorites-link"
+              onClick={closeMenus}
+              aria-label={t("header.favorites")}
+              title={t("header.favorites")}
+            >
               {t("header.favorites")}
             </Link>
 
@@ -399,6 +547,17 @@ export default function SiteHeader() {
                 <span>{t("header.themeDark")}</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              className="ff-desktop-theme-toggle"
+              onClick={() => setThemeMode(theme === "light" ? "dark" : "light")}
+              disabled={theme === null}
+              aria-label={theme === "light" ? t("header.themeDark") : t("header.themeLight")}
+              title={theme === "light" ? t("header.themeDark") : t("header.themeLight")}
+            >
+              <span aria-hidden="true">{theme === "light" ? "\u263E" : "\u2600"}</span>
+            </button>
           </nav>
         </div>
       </header>

@@ -596,7 +596,7 @@ export default function SignPdfWorkspace() {
                 ? t("signPdf.loadingPdf")
                 : t("signPdf.uploadPdf")
             }
-            wrapperClassName="sign-pdf-upload-area clean-upload-area"
+            wrapperClassName="sign-pdf-upload-area clean-upload-area ff-global-upload-frame"
             onChange={(event) => void handleFileChange(event)}
             onFilesDrop={(files) => {
               const selected = files[0];
@@ -632,7 +632,7 @@ export default function SignPdfWorkspace() {
             }}
             disabled={isLoading}
             showTrigger={false}
-            showHelper={false}
+            showHelper={false} wrapperClassName="ff-global-upload-frame"
           />
         </div>
       )}
@@ -819,7 +819,7 @@ export default function SignPdfWorkspace() {
                   >
                     {t("signPdf.signatureRotation")}
                   </label>
-                  <span>{selectedSignature?.rotation ?? 0}°</span>
+                  <span>{selectedSignature?.rotation ?? 0}ֲ°</span>
                 </div>
 
                 <input
@@ -1024,7 +1024,16 @@ export default function SignPdfWorkspace() {
       </div>
     )}
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/sign-pdf-illustration.png"
+            alt="Sign a PDF document by adding a handwritten signature"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
      <RelatedToolsSection items={relatedTools} />
   </main>
 );

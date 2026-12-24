@@ -90,7 +90,7 @@ function UnitPicker({ label, searchLabel, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("frequency.selectUnit")}</strong>
           <small>{selected ? localizedUnitName(selected) : t("frequency.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -484,7 +484,7 @@ export default function TorqueConverterWorkspace() {
             aria-label={t("frequency.swapUnits")}
             title={t("frequency.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -600,7 +600,7 @@ export default function TorqueConverterWorkspace() {
                   title={t("frequency.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getTorqueUnit(item.fromUnitId)?.symbol} → {getTorqueUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getTorqueUnit(item.fromUnitId)?.symbol} ג†’ {getTorqueUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={`${t("frequency.renameSaved")} ${item.name}`}>{t("frequency.rename")}</button>
@@ -636,7 +636,7 @@ export default function TorqueConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getTorqueUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getTorqueUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString()}</time>
               </button>
@@ -648,7 +648,9 @@ export default function TorqueConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
-      <ToolExplanation content={toolContent} />
+      <img src="/images/explanatory-illustration/torque-converter-illustration.png" alt="Torque conversion showing equivalent measurements in newton meters, pound-feet, and pound-inches" className="tool-explanatory-illustration" />
+
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

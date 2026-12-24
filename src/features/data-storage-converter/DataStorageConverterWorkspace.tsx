@@ -667,7 +667,14 @@ export default function DataStorageConverterWorkspace() {
       </section>
       </div>
 
-      <ToolExplanation content={toolContent} />
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/data-storage-converter-illustration.png"
+          alt="Digital storage units converted from kilobytes to megabytes, gigabytes, and terabytes"
+          loading="lazy"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
     </div>

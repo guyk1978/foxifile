@@ -109,8 +109,27 @@ export default function PwaInstallButton() {
         onClick={handleInstall}
         aria-expanded={showInstructions}
         aria-controls="ff-pwa-install-instructions"
+        aria-label={t("pwa.installApp")}
       >
-        {t("pwa.installApp")}
+        <svg
+          className="ff-pwa-install-icon"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M12 3v11m0 0 4-4m-4 4-4-4" />
+          <path d="M5 17v3h14v-3" />
+        </svg>
+        <span className="ff-pwa-install-label">
+          {t("pwa.installApp")}
+        </span>
       </button>
 
       {showInstructions && (

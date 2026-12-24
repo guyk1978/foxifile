@@ -117,7 +117,7 @@ function UnitPicker({ label, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("timeConverter.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("timeConverter.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -520,7 +520,7 @@ export default function TimeConverterWorkspace() {
             aria-label={t("timeConverter.swapUnits")}
             title={t("timeConverter.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -631,7 +631,7 @@ export default function TimeConverterWorkspace() {
                   title={t("timeConverter.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getTimeUnit(item.fromUnitId)?.symbol} → {getTimeUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getTimeUnit(item.fromUnitId)?.symbol} ג†’ {getTimeUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("timeConverter.renameSaved", { name: item.name })}>{t("timeConverter.rename")}</button>
@@ -667,7 +667,7 @@ export default function TimeConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getTimeUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getTimeUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -679,7 +679,14 @@ export default function TimeConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
-      <ToolExplanation content={toolContent} />
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/time-converter-illustration.png"
+          alt="Time conversion showing one hour equivalent to sixty minutes and three thousand six hundred seconds"
+          loading="lazy"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

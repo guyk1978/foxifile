@@ -269,7 +269,7 @@ export default function ImagesToPdfWorkspace() {
             instructionText={t("imagesToPdf.instruction")}
             triggerLabel={t("upload.uploadImages")}
             helperText={t("imagesToPdf.helper")}
-            wrapperClassName="images-to-pdf-upload-area clean-upload-area"
+            wrapperClassName="images-to-pdf-upload-area clean-upload-area ff-global-upload-frame"
             onChange={(event) => {
               const selectedFiles = Array.from(event.currentTarget.files ?? []);
               event.currentTarget.value = "";
@@ -298,7 +298,7 @@ export default function ImagesToPdfWorkspace() {
             }}
             onFilesDrop={(files) => {
               void addFiles(Array.from(files));
-            }}
+            }} wrapperClassName="ff-global-upload-frame"
           />
         </div>
       )}
@@ -404,7 +404,7 @@ export default function ImagesToPdfWorkspace() {
                       aria-label={t("imagesToPdf.moveUp") + " " + file.name}
                       style={{ flex: 1, padding: "5px", fontSize: "11px", borderRadius: "4px", background: "var(--button-bg, rgba(125,125,125,0.15))", border: "none", color: "var(--text-primary, inherit)", cursor: "pointer" }}
                     >
-                      {t("imagesToPdf.moveUp")} ←
+                      {t("imagesToPdf.moveUp")} ג†
                     </button>
                     <button
                       type="button"
@@ -413,7 +413,7 @@ export default function ImagesToPdfWorkspace() {
                       aria-label={t("imagesToPdf.moveDown") + " " + file.name}
                       style={{ flex: 1, padding: "5px", fontSize: "11px", borderRadius: "4px", background: "var(--button-bg, rgba(125,125,125,0.15))", border: "none", color: "var(--text-primary, inherit)", cursor: "pointer" }}
                     >
-                      {t("imagesToPdf.moveDown")} →
+                      {t("imagesToPdf.moveDown")} ג†’
                     </button>
                   </div>
 
@@ -487,7 +487,7 @@ export default function ImagesToPdfWorkspace() {
                 aria-label={t("common.close")}
                 style={{ background: "#ff5722", border: "none", color: "#fff", padding: "6px 14px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" }}
               >
-                {t("common.close")} ✕
+                {t("common.close")} ג•
               </button>
             </header>
 
@@ -503,7 +503,7 @@ export default function ImagesToPdfWorkspace() {
                 aria-label={t("imagesToPdf.previous")}
                 style={{ position: "absolute", left: "10px", background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", fontSize: "24px", padding: "10px 16px", borderRadius: "8px", cursor: "pointer" }}
               >
-                ‹
+                ג€¹
               </button>
 
               <img
@@ -526,7 +526,7 @@ export default function ImagesToPdfWorkspace() {
                 aria-label={t("imagesToPdf.next")}
                 style={{ position: "absolute", right: "10px", background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", fontSize: "24px", padding: "10px 16px", borderRadius: "8px", cursor: "pointer" }}
               >
-                ›
+                ג€÷
               </button>
             </div>
           </section>
@@ -534,9 +534,18 @@ export default function ImagesToPdfWorkspace() {
       ), document.body)}
     </section>
 
-    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+    {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
 
-  <ToolExplanation content={toolContent} />
+  {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/images-to-pdf-illustration.png"
+            alt="Combine multiple images into one PDF document"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
   <RelatedToolsSection items={relatedTools} />
 
   </main>

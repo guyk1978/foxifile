@@ -329,7 +329,14 @@ export default function MarkdownEditorWorkspace() {
           </div>
         </section>
       </div>
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+  <img
+    src="/images/explanatory-illustration/markdown-editor-illustration.png"
+    alt="Visual explanation of writing Markdown and viewing its formatted preview"
+    loading="lazy"
+    decoding="async"
+  />
+</div><ToolExplanation content={toolContent} />
     </section>
   );
 }

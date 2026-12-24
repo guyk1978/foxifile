@@ -876,7 +876,7 @@ export default function CropImageWorkspace() {
         downloadBlob(outputFiles[0].blob, outputFiles[0].name);
 
         setMessage(
-          `${formatNumber(Number(targets[0].outputWidth))} × ${formatNumber(Number(targets[0].outputHeight))} px · ${extension.toUpperCase()} · ${(outputFiles[0].blob.size / 1024).toFixed(1)} KB`,
+          `${formatNumber(Number(targets[0].outputWidth))} ֳ— ${formatNumber(Number(targets[0].outputHeight))} px ֲ· ${extension.toUpperCase()} ֲ· ${(outputFiles[0].blob.size / 1024).toFixed(1)} KB`,
         );
       } else {
         const zip = new JSZip();
@@ -949,7 +949,7 @@ export default function CropImageWorkspace() {
               triggerLabel={t("cropImage.uploadTrigger")}
               helperText={t("upload.privacy")}
               showTrigger
-              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             />
           </div>
         )}
@@ -1178,7 +1178,7 @@ export default function CropImageWorkspace() {
                         fontSize: "13px",
                       }}
                     >
-                      ↶ {t("cropImage.rotateLeft")}
+                      ג†¶ {t("cropImage.rotateLeft")}
                     </button>
 
                     <button
@@ -1198,7 +1198,7 @@ export default function CropImageWorkspace() {
                         fontSize: "13px",
                       }}
                     >
-                      ↷ {t("cropImage.rotateRight")}
+                      ג†· {t("cropImage.rotateRight")}
                     </button>
 
                     <button
@@ -1850,7 +1850,7 @@ export default function CropImageWorkspace() {
                       fontSize: "13px",
                     }}
                   >
-                    {formatNumber(cropPixelWidth)} ×{" "}
+                    {formatNumber(cropPixelWidth)} ֳ—{" "}
                     {formatNumber(cropPixelHeight)} px
                   </span>
                 </div>
@@ -1940,6 +1940,13 @@ export default function CropImageWorkspace() {
         showHelper={false}
       />
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/crop-image-illustration.png"
+            alt="Crop an image by selecting the area to keep with a rectangular crop boundary"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

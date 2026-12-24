@@ -1,4 +1,3 @@
-
 "use client";
 
 import { LANGUAGE_OPTIONS } from "./config/languages";
@@ -22,7 +21,27 @@ export default function LanguageSelector({
     LANGUAGE_OPTIONS[0];
 
   return (
-    <div className="ff-language-selector">
+    <div
+      className="ff-language-selector"
+      onMouseEnter={() => {
+        if (
+          typeof window !== "undefined" &&
+          window.matchMedia("(min-width: 761px)").matches &&
+          !open
+        ) {
+          onToggle();
+        }
+      }}
+      onMouseLeave={() => {
+        if (
+          typeof window !== "undefined" &&
+          window.matchMedia("(min-width: 761px)").matches &&
+          open
+        ) {
+          onClose();
+        }
+      }}
+    >
       <button
         type="button"
         className="ff-language-toggle"
@@ -32,7 +51,29 @@ export default function LanguageSelector({
         aria-label={t("language.select")}
       >
         <span>{selectedLanguage.nativeName}</span>
-        <span aria-hidden="true">⌄</span>
+        <span
+          className="ff-language-mobile-indicator"
+          aria-hidden="true"
+        >
+          ג„
+        </span>
+        <svg
+          className="ff-language-globe-icon"
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18" />
+          <path d="M12 3a15 15 0 0 1 0 18" />
+          <path d="M12 3a15 15 0 0 0 0 18" />
+        </svg>
       </button>
 
       <div
@@ -56,7 +97,20 @@ export default function LanguageSelector({
             >
               <span>{option.nativeName}</span>
               {language === option.code && (
-                <span aria-hidden="true">✓</span>
+                <svg
+                  className="ff-language-selected-icon"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 8 3.2 3.2L13 4.5" />
+                </svg>
               )}
             </button>
           ))}

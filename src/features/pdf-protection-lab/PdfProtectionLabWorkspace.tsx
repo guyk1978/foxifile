@@ -1440,7 +1440,7 @@ export default function PdfProtectionLabWorkspace() {
         setSelectedPages(new Set());
         setActivePageNumber(1);
         setPreviewPageNumber(null);
-        setStatus(`PDF loaded successfully — ${document.numPages} pages.`);
+        setStatus(`PDF loaded successfully ג€” ${document.numPages} pages.`);
       } catch (cause) {
         if (!cancelled) {
           setPdfDocument(null);
@@ -2618,7 +2618,7 @@ return (
           instructionText={t("pdfProtectionLab.dropInstruction")}
           triggerLabel={t("pdfProtectionLab.upload")}
           helperText={t("pdfProtectionLab.privacy")}
-          wrapperClassName="pdf-protection-lab-upload-area clean-upload-area"
+          wrapperClassName="pdf-protection-lab-upload-area clean-upload-area ff-global-upload-frame"
           onChange={(event) => {
             const nextFile = event.target.files?.[0] ?? null;
             event.target.value = "";
@@ -3418,7 +3418,7 @@ return (
                   }}
                 >
                   <div aria-hidden="true" style={{ fontSize: 38 }}>
-                    🔒
+                    נ”’
                   </div>
 
                   <strong>{t("pdfProtectionLab.protectedPage")}</strong>
@@ -3517,8 +3517,17 @@ return (
       )}
     </section>
 
-    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
-    <ToolExplanation content={toolContent} />
+    {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/pdf-page-protection-illustration.png"
+            alt="Protect selected pages in a PDF document with page-level protection"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
   </main>
 );

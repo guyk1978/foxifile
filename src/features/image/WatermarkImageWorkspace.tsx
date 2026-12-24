@@ -785,7 +785,7 @@ return (
             triggerLabel={t("watermarkImage.uploadImages")}
             helperText={t("watermarkImage.localProcessingNotice")}
             showTrigger
-            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+            wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
           />
         </div>
       )}
@@ -818,7 +818,7 @@ return (
                           <UploadedFileName value={entry.file.name} focusable={false} />
                         </strong>
                         <small>
-                          {formatNumber(entry.width)} × {formatNumber(entry.height)} px
+                          {formatNumber(entry.width)} ֳ— {formatNumber(entry.height)} px
                         </small>
                       </span>
                     </button>
@@ -832,7 +832,7 @@ return (
                       })}
                       title={t("watermarkImage.downloadWatermarkedTitle")}
                     >
-                      ↓
+                      ג†“
                     </button>
                     <button
                       type="button"
@@ -844,7 +844,7 @@ return (
                       })}
                       title={t("watermarkImage.removeImage")}
                     >
-                      ×
+                      ֳ—
                     </button>
                   </div>
                 ))}
@@ -993,7 +993,7 @@ return (
               <div className="watermark-image-control-group">
                 <div className="watermark-image-control-heading">
                   <label htmlFor="watermark-image-rotation">{t("watermarkImage.rotation")}</label>
-                  <output>{rotation}°</output>
+                  <output>{rotation}ֲ°</output>
                 </div>
                 <input
                   id="watermark-image-rotation"
@@ -1139,7 +1139,7 @@ return (
                 <span>{t("watermarkImage.preview")}</span>
                 {selectedImage && (
                   <span>
-                    {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
+                    {formatNumber(selectedImage.width)} ֳ— {formatNumber(selectedImage.height)} px
                   </span>
                 )}
               </div>
@@ -1226,7 +1226,14 @@ return (
       />
     </section>
 
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/watermark-image-illustration.png"
+            alt="Before and after example showing a text watermark added to an image"
+            loading="lazy"
+          />
+        </div>
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

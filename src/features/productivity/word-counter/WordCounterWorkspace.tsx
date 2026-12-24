@@ -192,6 +192,12 @@ export default function WordCounterWorkspace() {
           </p>
         </section>
       </div>
+      <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/word-counter-illustration.png"
+          alt="Word count, character, sentence and paragraph statistics"
+        />
+      </div>
       <ToolExplanation content={toolContent} />
     </div>
   );

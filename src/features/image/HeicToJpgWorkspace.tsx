@@ -63,7 +63,7 @@ export default function HeicToJpgWorkspace() {
   const [isZipBusy, setIsZipBusy] = useState(false);
   const objectUrlsRef = useRef<Set<string>>(new Set());
 
-  // הגנה על שליפת הכלים כך שתחזיר תמיד מערך תקין ולא תקרס
+  // ׳”׳’׳ ׳” ׳¢׳ ׳©׳׳™׳₪׳× ׳”׳›׳׳™׳ ׳›׳ ׳©׳×׳—׳–׳™׳¨ ׳×׳׳™׳“ ׳׳¢׳¨׳ ׳×׳§׳™׳ ׳•׳׳ ׳×׳§׳¨׳¡
   const relatedTools = getRelatedTools("heic-to-jpg", "image", 12) ?? [];
 
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function HeicToJpgWorkspace() {
       try {
         const previewBlob = await getImageSourceBlob(file);
         const bitmap = await createImageBitmap(previewBlob);
-        const dimensions = `${bitmap.width} × ${bitmap.height}`;
+        const dimensions = `${bitmap.width} ֳ— ${bitmap.height}`;
         bitmap.close();
 
         const newItem: HeicItem = {
@@ -126,7 +126,7 @@ export default function HeicToJpgWorkspace() {
 
         setItems((current) => [...current, newItem]);
       } catch (err) {
-        // התעלמות מקבצים פגומים
+        // ׳”׳×׳¢׳׳׳•׳× ׳׳§׳‘׳¦׳™׳ ׳₪׳’׳•׳׳™׳
       }
     }
   }
@@ -292,7 +292,7 @@ export default function HeicToJpgWorkspace() {
               triggerLabel={t("heicToJpg.uploadTrigger")}
               helperText={t("upload.privacy")}
               showTrigger
-              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             />
           </div>
         )}
@@ -314,7 +314,7 @@ export default function HeicToJpgWorkspace() {
           </p>
         )}
 
-        {/* סרגל ניהול קבוצתי כשמטענים קבצים */}
+        {/* ׳¡׳¨׳’׳ ׳ ׳™׳”׳•׳ ׳§׳‘׳•׳¦׳×׳™ ׳›׳©׳׳˜׳¢׳ ׳™׳ ׳§׳‘׳¦׳™׳ */}
         {items.length > 0 && (
           <div className={styles.batchToolbar}>
             <div className={styles.batchSummary}>
@@ -352,7 +352,7 @@ export default function HeicToJpgWorkspace() {
           </div>
         )}
 
-        {/* רשימת כרטיסי הקבצים */}
+        {/* ׳¨׳©׳™׳׳× ׳›׳¨׳˜׳™׳¡׳™ ׳”׳§׳‘׳¦׳™׳ */}
         <div className={styles.fileList}>
           {items.map((item) => (
             <div key={item.id} className={styles.fileCard}>
@@ -377,7 +377,7 @@ export default function HeicToJpgWorkspace() {
                     </h4>
 
                     <span className={styles.fileDetails}>
-                      {item.dimensions} · {formatBytes(item.file.size)}
+                      {item.dimensions} ֲ· {formatBytes(item.file.size)}
                     </span>
                   </div>
                 </div>
@@ -468,7 +468,14 @@ export default function HeicToJpgWorkspace() {
         </div>
       </section>
 
-      {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+      {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/heic-to-jpg-illustration.png"
+            alt="Convert an HEIC image into a JPG image format"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
 
       <RelatedToolsSection items={relatedTools} />

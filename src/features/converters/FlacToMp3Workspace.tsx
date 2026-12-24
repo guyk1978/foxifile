@@ -525,11 +525,7 @@ export default function FlacToMp3Workspace() {
           }
           helperText={t("upload.privacy")}
           instructionText={t("flacToMp3.uploadHelper")}
-          wrapperClassName={
-            files.length === 0
-              ? styles.uploadEmpty
-              : styles.uploadHidden
-          }
+          wrapperClassName={files.length === 0 ? [styles.uploadEmpty, "ff-global-upload-frame"].filter(Boolean).join(" ") : styles.uploadHidden}
           icon={
             <svg
               width="48"
@@ -645,13 +641,13 @@ export default function FlacToMp3Workspace() {
                           <small className={styles.fileMeta}>
                             {entry.sizeFormatted}
                             {entry.status === "converting" &&
-                              ` · ${t("flacToMp3.statusConverting", {
+                              ` ֲ· ${t("flacToMp3.statusConverting", {
                                 progress: entry.progress,
                               })}`}
                             {entry.status === "done" &&
-                              ` · ${t("flacToMp3.statusDone")}`}
+                              ` ֲ· ${t("flacToMp3.statusDone")}`}
                             {entry.status === "error" &&
-                              ` · ${t("flacToMp3.statusFailed")}`}
+                              ` ֲ· ${t("flacToMp3.statusFailed")}`}
                           </small>
                         </span>
                       </button>
@@ -704,7 +700,7 @@ export default function FlacToMp3Workspace() {
                           })}
                           title={t("flacToMp3.removeFileTitle")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     </div>
@@ -819,6 +815,13 @@ export default function FlacToMp3Workspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/flac-to-mp3-illustration.png"
+            alt="FLAC audio file converted into a smaller MP3 audio file"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

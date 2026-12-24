@@ -314,7 +314,7 @@ export default function WordToPdfWorkspace() {
         skipped ? `${skipped} skipped (password required)` : "",
       ].filter(Boolean);
 
-      setBatchMessage(parts.join(" · "));
+      setBatchMessage(parts.join(" ֲ· "));
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -387,7 +387,7 @@ export default function WordToPdfWorkspace() {
             instructionText={t("wordToPdf.uploadInstruction")}
             triggerLabel={t("wordToPdf.uploadButton")}
             helperText={t("wordToPdf.privacyNotice")}
-            wrapperClassName="word-to-pdf-upload-area clean-upload-area"
+            wrapperClassName="word-to-pdf-upload-area clean-upload-area ff-global-upload-frame"
             onChange={(event) => {
               const selectedFiles = Array.from(event.currentTarget.files ?? []);
               event.currentTarget.value = "";
@@ -416,7 +416,7 @@ export default function WordToPdfWorkspace() {
             }}
             onFilesDrop={(files) => {
               void addFiles(Array.from(files));
-            }}
+            }} wrapperClassName="ff-global-upload-frame"
           />
         </div>
       )}
@@ -453,7 +453,7 @@ export default function WordToPdfWorkspace() {
             </div>
           </div>
 
-          {/* גריד 3 פריטים בשורה עבור כרטיסי הקבצים */}
+          {/* ׳’׳¨׳™׳“ 3 ׳₪׳¨׳™׳˜׳™׳ ׳‘׳©׳•׳¨׳” ׳¢׳‘׳•׳¨ ׳›׳¨׳˜׳™׳¡׳™ ׳”׳§׳‘׳¦׳™׳ */}
           <div
             className="word-to-pdf-multi-list"
             style={{
@@ -633,9 +633,18 @@ export default function WordToPdfWorkspace() {
       )}
     </section>
 
-    {/* אזור כלים נוספים אוטומטי בתחתית העמוד */}
+    {/* ׳׳–׳•׳¨ ׳›׳׳™׳ ׳ ׳•׳¡׳₪׳™׳ ׳׳•׳˜׳•׳׳˜׳™ ׳‘׳×׳—׳×׳™׳× ׳”׳¢׳׳•׳“ */}
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/word-to-pdf-illustration.png"
+            alt="Convert a Word document into a PDF file"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
 
     <RelatedToolsSection items={relatedTools} />
   </main>

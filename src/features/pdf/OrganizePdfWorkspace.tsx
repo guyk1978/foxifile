@@ -341,7 +341,7 @@ return (
 
           <GlobalToolUploadArea
             inputRef={inputRef}
-            wrapperClassName="organize-pdf-upload-area clean-upload-area circle-crop-empty-upload"
+            wrapperClassName="organize-pdf-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             accept=".pdf,application/pdf"
             emptyState
             instructionText={t("organizePdf.dropInstruction")}
@@ -407,7 +407,7 @@ return (
                 if (files.length > 0) {
                   void handleFile(files[0]);
                 }
-              }}
+              }} wrapperClassName="ff-global-upload-frame"
             />
           </div>
 
@@ -522,7 +522,7 @@ return (
                     title={t("organizePdf.rotate90")}
                     style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
-                    ↻
+                    ג†»
                   </button>
                   <button
                     type="button"
@@ -532,7 +532,7 @@ return (
                     title={t("organizePdf.removePageTitle")}
                     style={{ flex: 1, background: "rgba(0,0,0,0.25)", border: "none", color: "#fff", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
-                    ✕
+                    ג•
                   </button>
                   <button
                     type="button"
@@ -543,7 +543,7 @@ return (
                     aria-label={t("organizePdf.movePageLeft", { page: index + 1 })}
                     style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
-                    ←
+                    ג†
                   </button>
                   <button
                     type="button"
@@ -556,7 +556,7 @@ return (
                     aria-label={t("organizePdf.movePageRight", { page: index + 1 })}
                     style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
                   >
-                    →
+                    ג†’
                   </button>
                 </div>
               </article>
@@ -639,7 +639,7 @@ return (
                 aria-label={t("organizePdf.closePreview")}
                 style={{ background: "#ff5722", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "13px" }}
               >
-                {t("organizePdf.closePreview")} ✕
+                {t("organizePdf.closePreview")} ג•
               </button>
             </header>
 
@@ -679,7 +679,16 @@ return (
 
     {/* More tools */}
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/organize-pdf-illustration.png"
+            alt="Organize PDF pages by moving them into a new order"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
 
   </main>

@@ -176,7 +176,7 @@ async function prepareHtml(
   credit.className = "foxifile-print-credit";
   credit.href = "https://foxifile.com";
   credit.rel = "noopener noreferrer";
-  credit.textContent = "Created with FoxiFile · foxifile.com";
+  credit.textContent = "Created with FoxiFile ֲ· foxifile.com";
 
   const creditStyle = doc.createElement("style");
   creditStyle.textContent = `
@@ -422,7 +422,7 @@ async function prepareZipHtml(
     credit.className = "foxifile-print-credit";
     credit.href = "https://foxifile.com";
     credit.rel = "noopener noreferrer";
-    credit.textContent = "Created with FoxiFile · foxifile.com";
+    credit.textContent = "Created with FoxiFile ֲ· foxifile.com";
     doc.body.appendChild(credit);
 
     return {
@@ -786,7 +786,7 @@ export default function HtmlToPdfWorkspace() {
           onFilesDrop={(droppedFiles) => {
             void handleFiles(Array.from(droppedFiles));
           }}
-          wrapperClassName={styles.uploadArea}
+          wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
           onChange={(event: ChangeEvent<HTMLInputElement>) => {
             void handleFiles(Array.from(event.target.files ?? []));
             event.target.value = "";
@@ -922,7 +922,7 @@ export default function HtmlToPdfWorkspace() {
                         </strong>
 
                         <small className={styles.fileMetadata}>
-                          {fileEntry.sizeFormatted} · {t("htmlToPdf.ready")}
+                          {fileEntry.sizeFormatted} ֲ· {t("htmlToPdf.ready")}
                         </small>
                       </span>
                     </button>
@@ -949,7 +949,7 @@ export default function HtmlToPdfWorkspace() {
                         })}
                         title={t("htmlToPdf.removeFileTitle")}
                       >
-                        ×
+                        ֳ—
                       </button>
                     </div>
                   </div>
@@ -1043,7 +1043,16 @@ export default function HtmlToPdfWorkspace() {
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/html-to-pdf-illustration.png"
+            alt="Convert an HTML webpage into a PDF document"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

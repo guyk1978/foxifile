@@ -363,7 +363,7 @@ export default function CropPdfWorkspace() {
           <div className="tool-page-header">{header}</div>
           <GlobalToolUploadArea
             inputRef={inputRef}
-            wrapperClassName={styles.uploadArea}
+            wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
             accept="application/pdf,.pdf"
             emptyState
             instructionText={t("cropPdf.dropFile")}
@@ -536,13 +536,22 @@ export default function CropPdfWorkspace() {
             <div className={styles.error} role="alert">
               <span>{error}</span>
               <button type="button" onClick={() => setError("")}>
-                ×
+                ֳ—
               </button>
             </div>
           )}
         </>
       )}
 
+      {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/crop-pdf-illustration.png"
+            alt="Crop a PDF page by adjusting its boundaries and removing unwanted margins"
+            loading="lazy"
+          />
+        </div>
+      )}
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </div>

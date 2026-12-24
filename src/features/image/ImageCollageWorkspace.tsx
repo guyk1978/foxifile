@@ -1237,7 +1237,7 @@ export default function ImageCollageWorkspace() {
             triggerLabel="Upload images"
             helperText="Your files are processed locally in your browser and are not uploaded."
             showTrigger
-            wrapperClassName="compress-image-upload-area clean-upload-area"
+            wrapperClassName="compress-image-upload-area clean-upload-area ff-global-upload-frame"
           />
         </div>
       ) : (
@@ -1307,7 +1307,7 @@ export default function ImageCollageWorkspace() {
                 onClick={() => changeZoom(zoom - 10)}
                 disabled={zoom <= 0}
               >
-                −
+                גˆ’
               </button>
 
               <span className={styles.rangeValue}>
@@ -1384,7 +1384,7 @@ export default function ImageCollageWorkspace() {
                   aria-label={t("imageCollage.expandPreview")}
                   title={t("imageCollage.expandPreview")}
                 >
-                  ↗
+                  ג†—
                 </button>
                 <div
                   className={styles.canvasWrapper}
@@ -1570,7 +1570,7 @@ export default function ImageCollageWorkspace() {
       }
     />
     <span className={styles.rangeValue}>
-      {selectedImage.imageScale.toFixed(2)}×
+      {selectedImage.imageScale.toFixed(2)}ֳ—
     </span>
   </div>
 
@@ -1663,7 +1663,7 @@ export default function ImageCollageWorkspace() {
         className={styles.button}
         onClick={() => moveImage(selectedImage.id, -10, 0)}
       >
-        ←
+        ג†
       </button>
 
       <button
@@ -1671,7 +1671,7 @@ export default function ImageCollageWorkspace() {
         className={styles.button}
         onClick={() => moveImage(selectedImage.id, 10, 0)}
       >
-        →
+        ג†’
       </button>
 
       <button
@@ -1679,7 +1679,7 @@ export default function ImageCollageWorkspace() {
         className={styles.button}
         onClick={() => moveImage(selectedImage.id, 0, -10)}
       >
-        ↑
+        ג†‘
       </button>
 
       <button
@@ -1687,7 +1687,7 @@ export default function ImageCollageWorkspace() {
         className={styles.button}
         onClick={() => moveImage(selectedImage.id, 0, 10)}
       >
-        ↓
+        ג†“
       </button>
     </div>
   </div>
@@ -2004,6 +2004,13 @@ export default function ImageCollageWorkspace() {
         </div>
       )}
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/image-collage-illustration.png"
+            alt="Several individual photos combined into one organized image collage"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection items={relatedTools} />
     </main>

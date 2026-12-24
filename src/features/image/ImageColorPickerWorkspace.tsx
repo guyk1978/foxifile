@@ -404,7 +404,7 @@ export default function ImageColorPickerWorkspace() {
             triggerLabel={t("imageColorPicker.upload")}
             helperText={t("upload.privacy")}
             showTrigger
-            wrapperClassName={styles.uploadArea}
+            wrapperClassName={["ff-global-upload-frame", (styles.uploadArea)].filter(Boolean).join(" ")}
           />
         </div>
       ) : (
@@ -415,7 +415,7 @@ export default function ImageColorPickerWorkspace() {
                 {image.file.name}
               </span>
               <span className={styles.imageInfo}>
-                {image.width} × {image.height}
+                {image.width} ֳ— {image.height}
               </span>
             </div>
 
@@ -591,6 +591,13 @@ export default function ImageColorPickerWorkspace() {
         </p>
       )}
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/image-color-picker-illustration.png"
+            alt="Pick an exact color from an image using an eyedropper and color palette"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
       <RelatedToolsSection
         items={relatedTools}

@@ -445,7 +445,7 @@ return (
       className={`${styles.workspace} tool-workspace image-to-text-workspace`}
       aria-label={t("imageToText.workspaceAriaLabel")}
     >
-      {/* אזור פתיחה – הכותרת ואזור ההעלאה באותו קונטיינר */}
+      {/* ׳׳–׳•׳¨ ׳₪׳×׳™׳—׳” ג€“ ׳”׳›׳•׳×׳¨׳× ׳•׳׳–׳•׳¨ ׳”׳”׳¢׳׳׳” ׳‘׳׳•׳×׳• ׳§׳•׳ ׳˜׳™׳™׳ ׳¨ */}
       {files.length === 0 && (
         <div className="circle-crop-empty-state">
           <div className="tool-page-header">
@@ -484,12 +484,12 @@ return (
                 <path d="M31 10V54" stroke="#FF5722" strokeWidth="1.5" strokeDasharray="2.5 3" />
               </svg>
             }
-            wrapperClassName="clean-upload-area"
+            wrapperClassName="clean-upload-area ff-global-upload-frame"
           />
         </div>
       )}
 
-      {/* אזור התפעול */}
+      {/* ׳׳–׳•׳¨ ׳”׳×׳₪׳¢׳•׳ */}
       {files.length > 0 && (
         <div className={styles.editor}>
           <div className={styles.sidebar}>
@@ -524,7 +524,7 @@ return (
                           />
                         </strong>
                         <small>
-                          {formatNumber(entry.width)} × {formatNumber(entry.height)} px
+                          {formatNumber(entry.width)} ֳ— {formatNumber(entry.height)} px
                         </small>
                       </span>
                     </button>
@@ -539,7 +539,7 @@ return (
                       })}
                       title={t("imageToText.removeImage")}
                     >
-                      ×
+                      ֳ—
                     </button>
                   </div>
                 ))}
@@ -581,7 +581,7 @@ return (
                 <h2>{t("imageToText.previewAndResult")}</h2>
                 {selectedImage && (
                   <span className={styles.dimensions}>
-                    {formatNumber(selectedImage.width)} × {formatNumber(selectedImage.height)} px
+                    {formatNumber(selectedImage.width)} ֳ— {formatNumber(selectedImage.height)} px
                   </span>
                 )}
               </div>
@@ -717,7 +717,14 @@ return (
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/image-to-text-illustration.png"
+            alt="Illustration showing text extracted from an image using OCR"
+            loading="lazy"
+          />
+        </div>
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

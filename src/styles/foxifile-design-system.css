@@ -4143,10 +4143,21 @@ html[data-theme="dark"] .add-page-numbers-workspace .add-page-numbers-field sele
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
+.pdf-to-images-workspace .pdf-to-images-upload-area.ff-global-upload-frame {
+  border: 2px dashed #b8c9dc !important;
+  border-radius: 22px;
+  background-color: #f8fafc !important;
+}
+
 .pdf-to-images-workspace .pdf-to-images-upload-area.is-dragging-over {
   border: 0 !important;
   background: var(--ff-primary-soft) !important;
   box-shadow: none !important;
+}
+
+.pdf-to-images-workspace .pdf-to-images-upload-area.ff-global-upload-frame.is-dragging-over {
+  border: 2px dashed #2563EB !important;
+  background: rgba(37, 99, 235, 0.05) !important;
 }
 
 .pdf-to-images-workspace .upload-source-cloud,
@@ -4206,10 +4217,21 @@ html[data-theme="dark"] .add-page-numbers-workspace .add-page-numbers-field sele
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
+.edit-pdf-workspace .edit-pdf-upload-area.ff-global-upload-frame {
+  border: 2px dashed #b8c9dc !important;
+  border-radius: 22px;
+  background-color: #f8fafc !important;
+}
+
 .edit-pdf-workspace .edit-pdf-upload-area.is-dragging-over {
   border: 0 !important;
   background: var(--ff-primary-soft) !important;
   box-shadow: none !important;
+}
+
+.edit-pdf-workspace .edit-pdf-upload-area.ff-global-upload-frame.is-dragging-over {
+  border: 2px dashed #2563EB !important;
+  background: rgba(37, 99, 235, 0.05) !important;
 }
 
 .edit-pdf-workspace .upload-source-cloud,
@@ -4443,11 +4465,17 @@ html[data-theme="dark"] .add-page-numbers-workspace .add-page-numbers-field sele
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  border: 1px solid transparent !important;
-  border-radius: 0 !important;
-  background: transparent !important;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none !important;
   transition: background-color 160ms ease;
+}
+
+.sign-pdf-upload-area.ff-global-upload-frame {
+  border: 2px dashed #b8c9dc;
+  border-radius: 22px;
+  background-color: #f8fafc;
 }
 
 .sign-pdf-upload-area.is-dragging-over {
@@ -8403,3 +8431,683 @@ html[data-theme="dark"] .ff-scroll-to-top {
 html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
   border-color: #5278B5;
 }
+
+/* FoxiFile homepage hero */
+.ff-home-intro {
+  width: 100%;
+  min-width: 0;
+  padding: 30px 24px 22px;
+  margin: 0 0 24px;
+  border-bottom: 1px solid var(--ff-border);
+  text-align: center;
+}
+
+.ff-home-hero-title {
+  max-width: 760px;
+  margin: 0 auto;
+  color: var(--ff-text);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+
+.ff-home-hero-description {
+  max-width: 660px;
+  margin: 14px auto 24px;
+  color: var(--ff-text-muted);
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.65;
+}
+
+.ff-home-intro .ff-home-heading {
+  margin: 0;
+  color: var(--ff-text);
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+@media (max-width: 560px) {
+  .ff-home-intro {
+    padding: 22px 4px 18px;
+    margin-bottom: 20px;
+  }
+
+  .ff-home-hero-title {
+    font-size: clamp(27px, 8vw, 34px);
+  }
+
+  .ff-home-hero-description {
+    margin: 11px auto 20px;
+    font-size: 15px;
+  }
+}
+
+/* FOXIFILE DESKTOP HEADER REFINEMENT V1 */
+@media (min-width: 1024px) {
+  .ff-site-header {
+    background: var(--ff-surface);
+    border-bottom: 1px solid var(--ff-border);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035);
+  }
+
+  .ff-site-header.is-scrolled {
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.075);
+  }
+
+  .ff-site-header-inner {
+    width: min(1480px, calc(100% - 64px));
+    min-height: 82px;
+    gap: 28px;
+  }
+
+  .ff-site-brand-logo {
+    width: 198px;
+    height: auto;
+  }
+
+  .ff-header-search {
+    flex: 1 1 420px;
+    min-width: 220px;
+    max-width: 600px;
+  }
+
+  .ff-header-search input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    padding: 0 17px;
+    border: 1px solid var(--ff-border);
+    border-radius: 12px;
+    background: var(--ff-surface-soft);
+    color: var(--ff-text);
+    font-size: 15px;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+
+  .ff-header-search input:focus {
+    border-color: var(--ff-primary);
+    outline: 2px solid color-mix(in srgb, var(--ff-primary) 16%, transparent);
+    outline-offset: 1px;
+    background: var(--ff-surface);
+  }
+
+  .ff-header-search input::placeholder {
+    color: var(--ff-text-muted);
+    opacity: 1;
+  }
+
+  .ff-site-navigation {
+    gap: 17px;
+  }
+
+  .ff-site-navigation > a,
+  .ff-site-navigation > button {
+    font-size: 14px;
+    font-weight: 650;
+    white-space: nowrap;
+    transition: color 160ms ease;
+  }
+
+  .ff-site-navigation > a:hover,
+  .ff-site-navigation > button:hover {
+    color: var(--ff-primary);
+  }
+}
+/* END FOXIFILE DESKTOP HEADER REFINEMENT V1 */
+
+
+/* FOXIFILE DESKTOP COMPACT HEADER DROPDOWNS V1 */
+@media (min-width: 761px) {
+  .ff-site-category-menu,
+  .ff-site-tag-menu {
+    position: fixed !important;
+    inset-inline: auto !important;
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(440px, calc(100vh - 110px));
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 8px;
+    border: 1px solid var(--ff-border);
+    border-radius: 16px;
+    background: var(--ff-surface);
+    box-shadow: var(--ff-shadow-card, 0 14px 36px rgb(15 23 42 / 14%));
+  }
+
+  .ff-site-category-menu-inner,
+  .ff-site-tag-menu-inner {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ff-site-category-menu a,
+  .ff-site-tag-menu a {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--ff-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+      background 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .ff-site-category-menu a:hover,
+  .ff-site-tag-menu a:hover {
+    border-color: var(--ff-border);
+    background: var(--ff-surface-soft);
+    color: var(--ff-primary);
+  }
+
+  .ff-site-category-menu a:focus-visible,
+  .ff-site-tag-menu a:focus-visible {
+    outline: 2px solid var(--ff-primary);
+    outline-offset: 2px;
+  }
+}
+/* END FOXIFILE DESKTOP COMPACT HEADER DROPDOWNS V1 */
+
+/* FOXIFILE DESKTOP LANGUAGE DROPDOWN REFINEMENT V1 */
+@media (min-width: 761px) {
+  .ff-language-selector {
+    position: relative;
+  }
+
+  .ff-language-toggle {
+    gap: 9px;
+    min-height: 38px;
+    padding: 8px 12px;
+    border-radius: 10px;
+  }
+
+  .ff-language-chevron {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    margin-inline-start: 2px;
+    border-right: 1.7px solid currentColor;
+    border-bottom: 1.7px solid currentColor;
+    border-radius: 1px;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform 180ms ease, opacity 180ms ease;
+    opacity: 0.72;
+  }
+
+  .ff-language-toggle[aria-expanded="true"] .ff-language-chevron {
+    transform: rotate(225deg) translate(-1px, -1px);
+    opacity: 1;
+  }
+
+  .ff-site-language-menu {
+    position: absolute !important;
+    top: calc(100% + 10px) !important;
+    inset-inline: auto !important;
+    inset-inline-end: 0 !important;
+    z-index: 80;
+    width: 292px !important;
+    max-width: calc(100vw - 24px);
+    max-height: min(380px, calc(100vh - 110px));
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 8px !important;
+    border: 1px solid var(--ff-border);
+    border-radius: 15px;
+    background: var(--ff-surface);
+    box-shadow: var(--ff-shadow-card, 0 14px 36px rgb(15 23 42 / 14%));
+    transform: translateY(-5px);
+  }
+
+  .ff-site-language-menu.is-open {
+    transform: translateY(0);
+  }
+
+  .ff-site-language-menu-inner {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 5px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ff-language-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ff-text);
+    font-size: 14px;
+    font-weight: 550;
+    text-align: start;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .ff-language-option:hover {
+    border-color: var(--ff-border);
+    background: var(--ff-surface-soft);
+    color: var(--ff-text);
+  }
+
+  .ff-language-option[aria-pressed="true"] {
+    border-color: var(--ff-border);
+    background: var(--ff-surface-soft);
+    color: var(--ff-primary);
+    font-weight: 700;
+  }
+
+  .ff-language-selected-mark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ff-primary);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-language-chevron {
+    transition: none;
+  }
+}
+/* END FOXIFILE DESKTOP LANGUAGE DROPDOWN REFINEMENT V1 */
+
+
+/* FOXIFILE DESKTOP INSTALL FLOATING BUTTON V1 */
+@media (min-width: 761px) {
+  .ff-site-navigation .ff-pwa-install-wrapper {
+    position: fixed;
+    inset-inline-end: 24px;
+    bottom: 82px;
+    z-index: 61;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ff-site-navigation .ff-pwa-install {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    padding: 0;
+    border: 1px solid var(--ff-primary);
+    border-radius: 50%;
+    background: var(--ff-primary);
+    color: #ffffff;
+    box-shadow: var(--ff-shadow-card, 0 8px 22px rgb(15 23 42 / 18%));
+    cursor: pointer;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background 160ms ease;
+  }
+
+  .ff-site-navigation .ff-pwa-install:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 26px rgb(15 23 42 / 22%);
+  }
+
+  .ff-site-navigation .ff-pwa-install:focus-visible {
+    outline: 2px solid var(--ff-text);
+    outline-offset: 3px;
+  }
+
+  .ff-pwa-install-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .ff-pwa-install-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ff-site-navigation .ff-pwa-install-panel {
+    top: auto;
+    bottom: calc(100% + 10px);
+    inset-inline-end: 0;
+  }
+
+  .ff-language-toggle .ff-language-chevron {
+    display: block;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    margin-inline-start: 2px;
+    border: 0;
+    border-radius: 0;
+    transform: rotate(0deg);
+    opacity: 0.78;
+    transition: transform 180ms ease, opacity 180ms ease;
+  }
+
+  .ff-language-toggle .ff-language-chevron path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ff-language-toggle[aria-expanded="true"] .ff-language-chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+
+  .ff-language-selected-mark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ff-language-selected-mark svg {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-site-navigation .ff-pwa-install,
+  .ff-language-toggle .ff-language-chevron {
+    transition: none;
+  }
+}
+/* END FOXIFILE DESKTOP INSTALL FLOATING BUTTON V1 */
+/* FOXIFILE DESKTOP LANGUAGE GLOBE ALIGNMENT V1 */
+@media (min-width: 761px) {
+  .ff-language-mobile-indicator {
+    display: none !important;
+  }
+
+  .ff-language-toggle .ff-language-globe-icon {
+    display: block;
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    opacity: 0.82;
+  }
+
+  .ff-site-navigation .ff-language-selector .ff-site-language-menu {
+    top: 100% !important;
+    inset-inline-start: auto !important;
+    inset-inline-end: 0 !important;
+  }
+}
+/* END FOXIFILE DESKTOP LANGUAGE GLOBE ALIGNMENT V1 */
+/* FOXIFILE DESKTOP ICON CONTROLS */
+@media (min-width: 761px) {
+  .ff-site-navigation > .ff-desktop-favorites-link {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    min-width: 34px;
+    height: 36px;
+    overflow: hidden;
+    font-size: 0 !important;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .ff-site-navigation > .ff-desktop-favorites-link::before {
+    content: "\2605";
+    color: var(--ff-primary);
+    font-size: 23px;
+    line-height: 1;
+    transition: transform 160ms ease, color 160ms ease;
+  }
+
+  .ff-site-navigation > .ff-desktop-favorites-link:hover::before {
+    transform: scale(1.12);
+  }
+
+  .ff-site-navigation .ff-language-selector {
+    order: 2;
+  }
+
+  .ff-site-navigation .ff-theme-choice-group {
+    display: none !important;
+  }
+
+  .ff-site-navigation .ff-desktop-theme-toggle {
+    order: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--ff-border, rgba(128, 145, 165, 0.28));
+    border-radius: 12px;
+    background: var(--ff-surface, transparent);
+    color: var(--ff-text, currentColor);
+    font: inherit;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .ff-site-navigation .ff-desktop-theme-toggle:hover {
+    background: var(--ff-surface-hover, var(--ff-surface, transparent));
+    border-color: var(--ff-primary);
+    color: var(--ff-primary);
+  }
+
+  .ff-site-navigation .ff-desktop-theme-toggle:focus-visible,
+  .ff-site-navigation > .ff-desktop-favorites-link:focus-visible {
+    outline: 2px solid var(--ff-primary);
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ff-site-navigation .ff-desktop-theme-toggle {
+    display: none !important;
+  }
+}
+
+/* FOXIFILE DESKTOP HEADER SPREAD LAYOUT V1 */
+@media (min-width: 1200px) {
+  .ff-site-header-inner {
+    width: min(1600px, calc(100% - 48px));
+    gap: clamp(20px, 2vw, 36px);
+  }
+
+  .ff-site-brand {
+    flex: 0 0 auto;
+  }
+
+  .ff-header-search {
+    flex: 1 1 360px;
+    min-width: 220px;
+    max-width: 440px;
+  }
+
+  .ff-site-navigation {
+    flex: 1 1 650px;
+    min-width: 0;
+    justify-content: flex-start;
+    align-items: center;
+    gap: clamp(12px, 1.15vw, 18px);
+  }
+
+  /* Main navigation items */
+  .ff-site-navigation > :nth-child(1) {
+    order: 1;
+  }
+
+  .ff-site-navigation > :nth-child(3) {
+    order: 2;
+  }
+
+  /* Separate navigation from utility controls */
+  .ff-site-navigation > .ff-desktop-favorites-link {
+    order: 3;
+    margin-inline-start: auto;
+  }
+
+  .ff-site-navigation .ff-language-selector {
+    order: 4;
+  }
+
+  .ff-site-navigation .ff-desktop-theme-toggle {
+    order: 5;
+  }
+}
+/* END FOXIFILE DESKTOP HEADER SPREAD LAYOUT V1 */
+
+
+/* FOXIFILE DESKTOP HEADER BALANCED LAYOUT V2 */
+@media (min-width: 1200px) {
+  .ff-site-header-inner {
+    display: grid;
+    grid-template-columns: auto minmax(260px, 360px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 2vw, 36px);
+  }
+
+  .ff-site-header-inner > .ff-site-brand {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .ff-site-header-inner > .ff-header-search {
+    grid-column: 2;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .ff-site-header-inner > .ff-site-navigation {
+    grid-column: 3;
+    width: 100%;
+    min-width: 0;
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    align-items: center;
+    gap: clamp(10px, 1vw, 16px);
+  }
+
+  .ff-site-navigation > .ff-desktop-favorites-link {
+    margin-inline-start: auto;
+  }
+}
+/* END FOXIFILE DESKTOP HEADER BALANCED LAYOUT V2 */
+
+/* FOXIFILE DESKTOP FOOTER SPREAD LAYOUT V1 */
+@media (min-width: 721px) {
+  .ff-site-footer {
+    margin-top: 28px;
+    border-top: 1px solid var(--ff-border);
+    background: var(--ff-surface);
+  }
+
+  .ff-site-footer-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(28px, 4vw, 64px);
+    row-gap: 20px;
+    width: min(1600px, calc(100% - 48px));
+    padding: 28px 0;
+  }
+
+  .ff-footer-brand {
+    justify-self: start;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .ff-site-footer nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px clamp(12px, 1.35vw, 22px);
+    min-width: 0;
+  }
+
+  .ff-site-footer nav a,
+  .ff-site-footer nav .ff-footer-cookie-settings {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    color: var(--ff-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .ff-site-footer nav a:hover,
+  .ff-site-footer nav .ff-footer-cookie-settings:hover {
+    color: var(--ff-primary);
+    background: var(--ff-surface-soft);
+  }
+
+  .ff-site-footer nav a:focus-visible,
+  .ff-site-footer nav .ff-footer-cookie-settings:focus-visible {
+    outline: 2px solid var(--ff-primary);
+    outline-offset: 3px;
+  }
+
+  .ff-site-footer-inner > span {
+    justify-self: end;
+    color: var(--ff-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+/* END FOXIFILE DESKTOP FOOTER SPREAD LAYOUT V1 */

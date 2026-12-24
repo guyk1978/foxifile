@@ -112,7 +112,7 @@ function UnitPicker({ label, searchLabel, unitId, onChange }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("powerConverter.selectUnit")}</strong>
           <small>{selected ? getUnitName(selected.id) : t("powerConverter.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -535,7 +535,7 @@ export default function PowerConverterWorkspace() {
             aria-label={t("powerConverter.swapUnits")}
             title={t("powerConverter.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -674,7 +674,7 @@ export default function PowerConverterWorkspace() {
                   title={t("powerConverter.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getPowerUnit(item.fromUnitId)?.symbol} → {getPowerUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getPowerUnit(item.fromUnitId)?.symbol} ג†’ {getPowerUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={t("powerConverter.renameSaved", { name: item.name })}>{t("powerConverter.rename")}</button>
@@ -710,7 +710,7 @@ export default function PowerConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getPowerUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getPowerUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -722,7 +722,14 @@ export default function PowerConverterWorkspace() {
 
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
-      <ToolExplanation content={toolContent} />
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/power-converter-illustration.png"
+          alt="Power conversion showing one kilowatt equivalent to one thousand watts and approximately one point three four horsepower"
+          loading="lazy"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

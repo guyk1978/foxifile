@@ -495,7 +495,7 @@ export default function LengthConverterWorkspace() {
             aria-label={t("angle.swapUnits")}
             title={t("angle.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="length-value-card">
@@ -606,7 +606,7 @@ export default function LengthConverterWorkspace() {
                   title={t("angle.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getLengthUnit(item.fromUnitId)?.symbol} → {getLengthUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getLengthUnit(item.fromUnitId)?.symbol} ג†’ {getLengthUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="length-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={`${t("length.rename")} ${item.name}`}>{t("length.rename")}</button>
@@ -642,7 +642,7 @@ export default function LengthConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getLengthUnit(item.fromUnitId)?.symbol}</span>
-                <span className="length-recent-arrow">→</span>
+                <span className="length-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getLengthUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -655,6 +655,13 @@ export default function LengthConverterWorkspace() {
 
       {error && <p className="length-feedback is-error" role="alert">{error}</p>}
       {message && <p className="length-feedback" role="status">{message}</p>}
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/length-converter-illustration.png"
+          alt="Length measurements converted between units such as meters, centimeters, and kilometers"
+          loading="lazy"
+        />
+      </div>
       <ToolExplanation content={toolContent} />
     </div>
   );

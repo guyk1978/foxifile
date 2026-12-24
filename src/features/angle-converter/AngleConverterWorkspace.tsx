@@ -80,7 +80,7 @@ function UnitPicker({ side, unitId, onChange, t }: UnitPickerProps) {
           <strong>{selected?.symbol ?? t("angle.selectUnit")}</strong>
           <small>{selected ? getLocalizedUnitName(selected) : t("angle.chooseUnit")}</small>
         </span>
-        <span className="weight-chevron" aria-hidden="true">⌄</span>
+        <span className="weight-chevron" aria-hidden="true">ג„</span>
       </button>
 
       {open && (
@@ -475,7 +475,7 @@ export default function AngleConverterWorkspace() {
             aria-label={t("angle.swapUnits")}
             title={t("angle.swapUnits")}
           >
-            ⇄
+            ג‡„
           </button>
 
           <div className="weight-value-card">
@@ -586,7 +586,7 @@ export default function AngleConverterWorkspace() {
                   title={t("angle.loadSaved", { name: item.name })}
                 >
                   <strong>{item.name}</strong>
-                  <span>{item.fromValue} {getAngleUnit(item.fromUnitId)?.symbol} → {getAngleUnit(item.toUnitId)?.symbol}</span>
+                  <span>{item.fromValue} {getAngleUnit(item.fromUnitId)?.symbol} ג†’ {getAngleUnit(item.toUnitId)?.symbol}</span>
                 </button>
                 <div className="weight-saved-tools">
                   <button type="button" onClick={() => void renameSaved(item)} disabled={busy} aria-label={`Rename ${item.name}`}>{t("common.rename")}</button>
@@ -622,7 +622,7 @@ export default function AngleConverterWorkspace() {
                 onClick={() => loadRecent(item)}
               >
                 <span>{item.fromValue} {getAngleUnit(item.fromUnitId)?.symbol}</span>
-                <span className="weight-recent-arrow">→</span>
+                <span className="weight-recent-arrow">ג†’</span>
                 <strong>{item.toValue} {getAngleUnit(item.toUnitId)?.symbol}</strong>
                 <time>{new Date(item.createdAt).toLocaleString(language)}</time>
               </button>
@@ -636,7 +636,9 @@ export default function AngleConverterWorkspace() {
       {error && <p className="weight-feedback is-error" role="alert">{error}</p>}
       {message && <p className="weight-feedback" role="status">{message}</p>}
 
-      <ToolExplanation content={toolContent} />
+      <img src="/images/explanatory-illustration/angle-converter-illustration.png" alt="Angle conversion showing a right angle equivalent to ninety degrees, pi over two radians, and one hundred gradians" className="tool-explanatory-illustration" />
+
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

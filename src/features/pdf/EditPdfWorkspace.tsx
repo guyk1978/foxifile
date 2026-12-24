@@ -1074,7 +1074,7 @@ export default function EditPdfWorkspace() {
           <div className="tool-page-header">{header}</div>
           <GlobalToolUploadArea
             inputRef={pdfInputRef}
-            wrapperClassName="edit-pdf-upload-area clean-upload-area"
+            wrapperClassName="edit-pdf-upload-area clean-upload-area ff-global-upload-frame"
             accept="application/pdf,.pdf"
             emptyState
             instructionText={t("editPdf.uploadInstruction")}
@@ -1105,7 +1105,7 @@ export default function EditPdfWorkspace() {
               if (droppedFile) {
                 void loadPdfFile(droppedFile);
               }
-            }}
+            }} wrapperClassName="ff-global-upload-frame"
           />
         </div>
       )}
@@ -1635,7 +1635,16 @@ export default function EditPdfWorkspace() {
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    {toolContent && (
+        <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/edit-pdf-illustration.png"
+            alt="Edit a PDF document by adding text, images and annotations"
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ToolExplanation content={toolContent} />
     <RelatedToolsSection items={relatedTools} />
   </main>
 );

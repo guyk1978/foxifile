@@ -189,7 +189,14 @@ export default function JsonFormatterWorkspace() {
           </button>
         </div>
       </div>
-      <ToolExplanation content={toolContent} />
+      <div className="tool-explanatory-illustration">
+  <img
+    src="/images/explanatory-illustration/json-formatter-illustration.png"
+    alt="Visual explanation of formatting raw JSON into readable, indented JSON"
+    loading="lazy"
+    decoding="async"
+  />
+</div><ToolExplanation content={toolContent} />
     </section>
   );
 }

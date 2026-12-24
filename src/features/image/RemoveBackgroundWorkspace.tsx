@@ -283,7 +283,7 @@ export default function RemoveBackgroundWorkspace() {
           id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
           file,
           name: file.name,
-          dimensions: `${bitmap.width} × ${bitmap.height}`,
+          dimensions: `${bitmap.width} ֳ— ${bitmap.height}`,
           originalUrl,
           resultUrl: "",
           status: "ready",
@@ -538,7 +538,7 @@ export default function RemoveBackgroundWorkspace() {
               triggerLabel={t("removeBackground.uploadTrigger")}
               helperText={t("upload.privacy")}
               showTrigger
-              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload"
+              wrapperClassName="compress-image-upload-area clean-upload-area circle-crop-empty-upload ff-global-upload-frame"
             />
           </div>
         )}
@@ -754,6 +754,13 @@ export default function RemoveBackgroundWorkspace() {
         )}
       </section>
 
+      <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/remove-background-illustration.png"
+            alt="Remove an image background and isolate the subject on transparency"
+            loading="lazy"
+          />
+        </div>
       <ToolExplanation content={toolContent} />
 
       <RelatedToolsSection items={relatedTools} />

@@ -179,7 +179,15 @@ export default function RemoveDuplicateLinesWorkspace() {
       </div>
 
       {status && <p className={styles.status} role="status">{status}</p>}
-      <ToolExplanation content={toolContent} />
+      <div className="tool-explanatory-illustration">
+  <img
+    src="/images/explanatory-illustration/remove-duplicate-lines-illustration.png"
+    alt="Visual explanation of removing duplicate text lines"
+    loading="lazy"
+    decoding="async"
+  />
+</div>
+<ToolExplanation content={toolContent} />
     </div>
   );
 }

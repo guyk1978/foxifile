@@ -832,7 +832,7 @@ export default function BlurRedactImageWorkspace() {
               : t("blurRedactImage.uploadButton")
           }
           helperText={t("upload.privacy")}
-          wrapperClassName="clean-upload-area"
+          wrapperClassName="clean-upload-area ff-global-upload-frame"
           icon={
             <svg
               width="48"
@@ -951,7 +951,7 @@ export default function BlurRedactImageWorkspace() {
                           </strong>
 
                           <small>
-                            {entry.width.toLocaleString()} ×{" "}
+                            {entry.width.toLocaleString()} ֳ—{" "}
                             {entry.height.toLocaleString()} px
                           </small>
 
@@ -975,7 +975,7 @@ export default function BlurRedactImageWorkspace() {
                         aria-label={`${t("blurRedactImage.removeImage")} ${entry.file.name}`}
                         title={t("blurRedactImage.removeImage")}
                       >
-                        ×
+                        ֳ—
                       </button>
                     </div>
                   ))}
@@ -994,19 +994,19 @@ export default function BlurRedactImageWorkspace() {
                         value: "blur",
                         title: t("blurRedactImage.blur"),
                         description: t("blurRedactImage.blurDescription"),
-                        symbol: "◌",
+                        symbol: "ג—",
                       },
                       {
                         value: "pixelate",
                         title: t("blurRedactImage.pixelate"),
                         description: t("blurRedactImage.pixelateDescription"),
-                        symbol: "▦",
+                        symbol: "ג–¦",
                       },
                       {
                         value: "redact",
                         title: t("blurRedactImage.redact"),
                         description: t("blurRedactImage.redactDescription"),
-                        symbol: "■",
+                        symbol: "ג– ",
                       },
                     ] as const
                   ).map((option) => (
@@ -1030,7 +1030,7 @@ export default function BlurRedactImageWorkspace() {
                       </span>
 
                       <span className={styles.effectCheck}>
-                        {effect === option.value ? "✓" : ""}
+                        {effect === option.value ? "ג“" : ""}
                       </span>
                     </button>
                   ))}
@@ -1148,7 +1148,7 @@ export default function BlurRedactImageWorkspace() {
                               )}
                             </strong>
                             <small>
-                              {Math.round(region.width)} ×{" "}
+                              {Math.round(region.width)} ֳ—{" "}
                               {Math.round(region.height)} px
                             </small>
                           </span>
@@ -1178,7 +1178,7 @@ export default function BlurRedactImageWorkspace() {
                           aria-label={`${t("blurRedactImage.deleteArea")} ${index + 1}`}
                           title={t("blurRedactImage.deleteArea")}
                         >
-                          ×
+                          ֳ—
                         </button>
                       </div>
                     ))}
@@ -1217,7 +1217,7 @@ export default function BlurRedactImageWorkspace() {
                   </div>
 
                   <span>
-                    {selectedImage.width.toLocaleString()} ×{" "}
+                    {selectedImage.width.toLocaleString()} ֳ—{" "}
                     {selectedImage.height.toLocaleString()} px
                   </span>
                 </div>
@@ -1234,7 +1234,7 @@ export default function BlurRedactImageWorkspace() {
                     aria-label={t("blurRedactImage.zoomOut")}
                     title={t("blurRedactImage.zoomOut")}
                   >
-                    −
+                    גˆ’
                   </button>
 
                   <strong>{zoom}%</strong>
@@ -1424,7 +1424,14 @@ export default function BlurRedactImageWorkspace() {
       )}
     </section>
 
-    <ToolExplanation content={toolContent} />
+    <div className="tool-explanatory-illustration">
+          <img
+            src="/images/explanatory-illustration/blur-redact-image-illustration.png"
+            alt="Before and after example showing a selected sensitive area blurred or redacted in an image"
+            loading="lazy"
+          />
+        </div>
+      <ToolExplanation content={toolContent} />
         <RelatedToolsSection items={relatedTools} />
   </main>
 );

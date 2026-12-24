@@ -153,7 +153,7 @@ export default function RepairPdfWorkspace() {
           <div className="circle-crop-empty-state">
             <div className="tool-page-header">{header}</div>
             <GlobalToolUploadArea
-              wrapperClassName="clean-upload-area"
+              wrapperClassName="clean-upload-area ff-global-upload-frame"
               inputRef={inputRef}
               accept=".pdf,application/pdf"
               onChange={(event) => {
@@ -232,7 +232,13 @@ export default function RepairPdfWorkspace() {
 
       </section>
 
-      <ToolExplanation content={toolContent} />
+            <div className="tool-explanatory-illustration">
+        <img
+          src="/images/explanatory-illustration/repair-pdf-illustration.png"
+          alt="Repair a damaged PDF document and restore it to a readable file"
+        />
+      </div>
+<ToolExplanation content={toolContent} />
 
       {relatedTools.length > 0 && (
         <RelatedToolsSection items={relatedTools} />
