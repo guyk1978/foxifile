@@ -4,6 +4,10 @@
 import { useEffect, useRef, useState } from "react";
 import useLocalization from "@/features/localization/useLocalization";
 import UploadedFileName from "@/components/UploadedFileName";
+import {
+  openGoogleDrivePicker,
+  prepareGoogleDrivePicker,
+} from "@/lib/google-drive";
 import type {
   ChangeEventHandler,
   ReactNode,
@@ -27,7 +31,7 @@ type UploadSourceMenuProps = {
 };
 
 const futureSources = [
-  { label: "Google Drive", key: "upload.googleDrive" },
+
   { label: "Dropbox", key: "upload.dropbox" },
   { label: "OneDrive", key: "upload.oneDrive" },
   { label: "From URL", key: "upload.fromUrl" },
@@ -103,6 +107,30 @@ export default function UploadSourceMenu({
 
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const localInputRef = useRef<HTMLInputElement>(null);
+  const [googleDriveStatus, setGoogleDriveStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const [googleDriveLoading, setGoogleDriveLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let active = true;
+    setGoogleDriveStatus("loading");
+
+    void prepareGoogleDrivePicker()
+      .then(() => {
+        if (active) setGoogleDriveStatus("ready");
+      })
+      .catch(() => {
+        if (active) setGoogleDriveStatus("error");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -131,9 +159,63 @@ export default function UploadSourceMenu({
     };
   }, [isOpen]);
 
+  const setFileInputRef = (element: HTMLInputElement | null) => {
+    localInputRef.current = element;
+    inputRef.current = element;
+  };
+
+  function retryGoogleDrivePreparation() {
+    setGoogleDriveStatus("loading");
+
+    void prepareGoogleDrivePicker()
+      .then(() => setGoogleDriveStatus("ready"))
+      .catch(() => setGoogleDriveStatus("error"));
+  }
+
+  async function openGoogleDrive() {
+    if (googleDriveStatus !== "ready" || googleDriveLoading) return;
+
+    setGoogleDriveLoading(true);
+
+    try {
+      const files = await openGoogleDrivePicker({ accept, multiple });
+
+      if (files.length === 0) return;
+
+      const input = localInputRef.current;
+      if (!input) {
+        throw new Error("The upload input is unavailable.");
+      }
+
+      const transfer = new DataTransfer();
+      files.forEach((file) => transfer.items.add(file));
+
+      input.value = "";
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+
+      setIsOpen(false);
+    } catch {
+      setGoogleDriveStatus("error");
+    } finally {
+      setGoogleDriveLoading(false);
+    }
+  }
+
+  function handleGoogleDriveClick() {
+    if (googleDriveLoading || googleDriveStatus === "loading") return;
+
+    if (googleDriveStatus !== "ready") {
+      retryGoogleDrivePreparation();
+      return;
+    }
+
+    void openGoogleDrive();
+  }
+
   function openComputerPicker() {
     setIsOpen(false);
-    inputRef.current?.click();
+    localInputRef.current?.click();
   }
 
   return (
@@ -142,7 +224,7 @@ export default function UploadSourceMenu({
       ref={menuRef}
     >
       <input
-        ref={inputRef}
+        ref={setFileInputRef}
         className="upload-source-input"
         type="file"
         accept={accept}
@@ -248,6 +330,37 @@ export default function UploadSourceMenu({
                 </button>
 
                 <div className="upload-source-divider" />
+
+                <button
+                  type="button"
+                  className="upload-source-option"
+                  role="menuitem"
+                  onClick={handleGoogleDriveClick}
+                  disabled={
+                    disabled ||
+                    googleDriveLoading ||
+                    googleDriveStatus === "loading"
+                  }
+                >
+                  <span>
+                    {googleDriveLoading
+                      ? t("upload.googleDriveLoading")
+                      : googleDriveStatus === "loading"
+                        ? t("upload.googleDrivePreparing")
+                        : t("upload.googleDrive")}
+                  </span>
+                  {(googleDriveStatus === "loading" || googleDriveLoading) && (
+                    <span className="upload-source-coming-soon">
+                      {t("upload.googleDrivePreparing")}
+                    </span>
+                  )}
+                </button>
+
+                {googleDriveStatus === "error" && (
+                  <p className="upload-source-helper" role="alert">
+                    {t("upload.googleDriveError")}
+                  </p>
+                )}
 
                 {futureSources.map((source) => (
                   <button

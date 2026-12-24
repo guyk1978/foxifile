@@ -6253,6 +6253,7 @@ html[data-theme="dark"] .ff-scroll-to-top {
 }
 /* Homepage category sections */
 .ff-home-tool-sections {
+  margin-top: 24px;
   display: grid;
   gap: 28px;
   width: 100%;
@@ -6309,6 +6310,7 @@ html[data-theme="dark"] .ff-scroll-to-top {
 
 @media (max-width: 560px) {
   .ff-home-tool-sections {
+  margin-top: 24px;
     gap: 22px;
   }
 
@@ -9111,3 +9113,62 @@ html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
   }
 }
 /* END FOXIFILE DESKTOP FOOTER SPREAD LAYOUT V1 */
+
+
+/* FoxiFile full-width homepage hero artwork */
+.ff-home-intro {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 42px;
+}
+
+.ff-home-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -18px;
+  bottom: -18px;
+  inset-inline: 0;
+  width: 100%;
+  pointer-events: none;
+  background-image: url("/brand/foxifile-hero-image.png");
+  background-repeat: no-repeat;
+  background-position: center 52%;
+  background-size: cover;
+  opacity: 0.46;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+}
+
+:dir(rtl) .ff-home-intro::before {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 560px) {
+  .ff-home-intro {
+    padding-bottom: 30px;
+  }
+
+  .ff-home-intro::before {
+    top: -8px;
+    bottom: -8px;
+    opacity: 0.24;
+  }
+}
+
+/* FoxiFile homepage spacing below hero - final adjustment */
+.ff-home-tool-sections {
+  padding-top: 24px;
+}
