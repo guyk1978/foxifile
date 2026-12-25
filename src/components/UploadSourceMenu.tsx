@@ -8,6 +8,10 @@ import {
   openGoogleDrivePicker,
   prepareGoogleDrivePicker,
 } from "@/lib/google-drive";
+import {
+  openDropboxChooser,
+  prepareDropboxChooser,
+} from "@/lib/dropbox";
 import type {
   ChangeEventHandler,
   ReactNode,
@@ -31,8 +35,6 @@ type UploadSourceMenuProps = {
 };
 
 const futureSources = [
-
-  { label: "Dropbox", key: "upload.dropbox" },
   { label: "OneDrive", key: "upload.oneDrive" },
   { label: "From URL", key: "upload.fromUrl" },
 ] as const;
@@ -112,6 +114,10 @@ export default function UploadSourceMenu({
     "loading" | "ready" | "error"
   >("loading");
   const [googleDriveLoading, setGoogleDriveLoading] = useState(false);
+  const [dropboxStatus, setDropboxStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading");
+  const [dropboxLoading, setDropboxLoading] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -125,6 +131,24 @@ export default function UploadSourceMenu({
       })
       .catch(() => {
         if (active) setGoogleDriveStatus("error");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let active = true;
+    setDropboxStatus("loading");
+
+    void prepareDropboxChooser()
+      .then(() => {
+        if (active) setDropboxStatus("ready");
+      })
+      .catch(() => {
+        if (active) setDropboxStatus("error");
       });
 
     return () => {
@@ -211,6 +235,50 @@ export default function UploadSourceMenu({
     }
 
     void openGoogleDrive();
+  }
+
+  function retryDropboxPreparation() {
+    setDropboxStatus("loading");
+
+    void prepareDropboxChooser()
+      .then(() => setDropboxStatus("ready"))
+      .catch(() => setDropboxStatus("error"));
+  }
+
+  function handleDropboxClick() {
+    if (dropboxLoading || dropboxStatus === "loading") return;
+
+    if (dropboxStatus !== "ready") {
+      retryDropboxPreparation();
+      return;
+    }
+
+    setDropboxLoading(true);
+
+    void openDropboxChooser({ accept, multiple })
+      .then((files) => {
+        if (files.length === 0) return;
+
+        const input = localInputRef.current;
+        if (!input) {
+          throw new Error("The upload input is unavailable.");
+        }
+
+        const transfer = new DataTransfer();
+        files.forEach((file) => transfer.items.add(file));
+
+        input.value = "";
+        input.files = transfer.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+
+        setIsOpen(false);
+      })
+      .catch(() => {
+        setDropboxStatus("error");
+      })
+      .finally(() => {
+        setDropboxLoading(false);
+      });
   }
 
   function openComputerPicker() {
@@ -326,7 +394,25 @@ export default function UploadSourceMenu({
                   onClick={openComputerPicker}
                   disabled={disabled}
                 >
-                  {t("upload.fromComputer")}
+                  <span className="upload-source-option-label">
+                    <svg
+                      className="upload-source-option-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <rect x="3" y="4" width="18" height="13" rx="2"
+                        stroke="#4285F4" strokeWidth="1.8" />
+                      <path d="M8 21h8M12 17v4"
+                        stroke="#64748B" strokeWidth="1.8"
+                        strokeLinecap="round" />
+                      <path d="M7 8h4"
+                        stroke="#34A853" strokeWidth="1.8"
+                        strokeLinecap="round" />
+                    </svg>
+                    <span>{t("upload.fromComputer")}</span>
+                  </span>
                 </button>
 
                 <div className="upload-source-divider" />
@@ -342,12 +428,24 @@ export default function UploadSourceMenu({
                     googleDriveStatus === "loading"
                   }
                 >
-                  <span>
-                    {googleDriveLoading
-                      ? t("upload.googleDriveLoading")
-                      : googleDriveStatus === "loading"
-                        ? t("upload.googleDrivePreparing")
-                        : t("upload.googleDrive")}
+                  <span className="upload-source-option-label">
+                    <svg
+                      className="upload-source-option-icon"
+                      viewBox="0 0 32 30"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M10 3h6l-10 18H0z" fill="#00832D" />
+                      <path d="M16 3h6l10 18h-6z" fill="#FFBA00" />
+                      <path d="M6 21h26l-3.3 6H9.3z" fill="#0066DA" />
+                    </svg>
+                    <span>
+                      {googleDriveLoading
+                        ? t("upload.googleDriveLoading")
+                        : googleDriveStatus === "loading"
+                          ? t("upload.googleDrivePreparing")
+                          : t("upload.googleDrive")}
+                    </span>
                   </span>
                   {(googleDriveStatus === "loading" || googleDriveLoading) && (
                     <span className="upload-source-coming-soon">
@@ -362,6 +460,49 @@ export default function UploadSourceMenu({
                   </p>
                 )}
 
+                <button
+                  type="button"
+                  className="upload-source-option"
+                  role="menuitem"
+                  onClick={handleDropboxClick}
+                  disabled={
+                    disabled ||
+                    dropboxLoading ||
+                    dropboxStatus === "loading"
+                  }
+                >
+                  <span className="upload-source-option-label">
+                    <svg
+                      className="upload-source-option-icon"
+                      viewBox="0 0 32 30"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M10 2 16 8 10 14 4 8z" fill="#0061FF" />
+                      <path d="M22 2 28 8 22 14 16 8z" fill="#0061FF" />
+                      <path d="M10 14 16 20 10 26 4 20z" fill="#0061FF" />
+                      <path d="M22 14 28 20 22 26 16 20z" fill="#0061FF" />
+                    </svg>
+                    <span>
+                      {dropboxLoading
+                        ? t("upload.dropboxLoading")
+                        : dropboxStatus === "loading"
+                          ? t("upload.dropboxPreparing")
+                          : t("upload.dropbox")}
+                    </span>
+                  </span>
+                  {(dropboxStatus === "loading" || dropboxLoading) && (
+                    <span className="upload-source-coming-soon">
+                      {t("upload.dropboxPreparing")}
+                    </span>
+                  )}
+                </button>
+
+                {dropboxStatus === "error" && (
+                  <p className="upload-source-helper" role="alert">
+                    {t("upload.dropboxError")}
+                  </p>
+                )}
                 {futureSources.map((source) => (
                   <button
                     key={source.key}
