@@ -1225,14 +1225,19 @@ textarea {
 .upload-source-dropdown {
   position: absolute;
   top: calc(100% + 5px);
-  inset-inline: 0;
+  inset-inline: auto;
+  inset-inline-start: 0;
   z-index: 80;
-  min-width: 190px;
+  width: max-content;
+  min-width: 250px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
   padding: 5px;
   border: 1px solid #DCE3EC;
   border-radius: 3px;
   background: #FFFFFF;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  overflow-x: hidden;
 }
 
 .upload-source-option {
@@ -1247,6 +1252,7 @@ textarea {
   font-size: 15px;
   font-weight: 700;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -9171,4 +9177,18 @@ html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
 /* FoxiFile homepage spacing below hero - final adjustment */
 .ff-home-tool-sections {
   padding-top: 24px;
+}
+/* Upload source option icons */
+.upload-source-option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.upload-source-option-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
 }
