@@ -9192,3 +9192,85 @@ html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
   height: 20px;
   flex: 0 0 20px;
 }
+/* From URL upload form */
+.upload-source-url-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 10px;
+  border-top: 1px solid var(--ff-border);
+}
+
+.upload-source-url-form label {
+  color: var(--ff-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.upload-source-url-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid var(--ff-border);
+  border-radius: 7px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.upload-source-url-form input:focus {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 1px;
+}
+
+.upload-source-url-hint,
+.upload-source-url-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.upload-source-url-hint {
+  color: var(--ff-text-muted);
+}
+
+.upload-source-url-error {
+  color: #B42318;
+}
+
+.upload-source-url-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.upload-source-url-actions button {
+  padding: 8px 11px;
+  border: 1px solid var(--ff-border);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.upload-source-url-cancel {
+  background: var(--ff-surface);
+  color: var(--ff-text);
+}
+
+.upload-source-url-submit {
+  border-color: var(--ff-primary) !important;
+  background: var(--ff-primary);
+  color: #FFFFFF;
+}
+
+.upload-source-url-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

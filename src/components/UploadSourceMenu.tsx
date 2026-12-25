@@ -14,9 +14,11 @@ import {
 } from "@/lib/dropbox";
 import type {
   ChangeEventHandler,
+  FormEvent,
   ReactNode,
   RefObject,
 } from "react";
+import { downloadFileFromUrl, UrlFileError } from "@/lib/url-file";
 
 type UploadSourceMenuProps = {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -33,11 +35,6 @@ type UploadSourceMenuProps = {
   emptyState?: boolean;
   instructionText?: string;
 };
-
-const futureSources = [
-  { label: "OneDrive", key: "upload.oneDrive" },
-  { label: "From URL", key: "upload.fromUrl" },
-] as const;
 
 const instructionTranslationKeys: Record<string, string> = {
   "Drag and drop your CSV files here": "upload.dropCsvFiles",
@@ -118,6 +115,10 @@ export default function UploadSourceMenu({
     "loading" | "ready" | "error"
   >("loading");
   const [dropboxLoading, setDropboxLoading] = useState(false);
+  const [showUrlForm, setShowUrlForm] = useState(false);
+  const [urlValue, setUrlValue] = useState("");
+  const [urlLoading, setUrlLoading] = useState(false);
+  const [urlError, setUrlError] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
@@ -170,7 +171,12 @@ export default function UploadSourceMenu({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setIsOpen(false);
+        if (showUrlForm) {
+          setShowUrlForm(false);
+          setUrlError("");
+        } else {
+          setIsOpen(false);
+        }
       }
     }
 
@@ -181,7 +187,7 @@ export default function UploadSourceMenu({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, showUrlForm]);
 
   const setFileInputRef = (element: HTMLInputElement | null) => {
     localInputRef.current = element;
@@ -279,6 +285,51 @@ export default function UploadSourceMenu({
       .finally(() => {
         setDropboxLoading(false);
       });
+  }
+
+  async function handleUrlSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (urlLoading || disabled) return;
+
+    setUrlLoading(true);
+    setUrlError("");
+
+    try {
+      const file = await downloadFileFromUrl(urlValue, accept);
+
+      const input = localInputRef.current;
+      if (!input) {
+        throw new Error("The upload input is unavailable.");
+      }
+
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+
+      input.value = "";
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+
+      setUrlValue("");
+      setShowUrlForm(false);
+      setIsOpen(false);
+    } catch (error) {
+      if (error instanceof UrlFileError) {
+        const errorKeys: Record<string, string> = {
+          invalidUrl: "upload.urlInvalid",
+          cors: "upload.urlCors",
+          tooLarge: "upload.urlTooLarge",
+          unsupportedType: "upload.urlUnsupported",
+          failed: "upload.urlFailed",
+        };
+
+        setUrlError(t(errorKeys[error.code] || "upload.urlFailed"));
+      } else {
+        setUrlError(t("upload.urlFailed"));
+      }
+    } finally {
+      setUrlLoading(false);
+    }
   }
 
   function openComputerPicker() {
@@ -503,21 +554,91 @@ export default function UploadSourceMenu({
                     {t("upload.dropboxError")}
                   </p>
                 )}
-                {futureSources.map((source) => (
-                  <button
-                    key={source.key}
-                    type="button"
-                    className="upload-source-option is-unavailable"
-                    role="menuitem"
-                    disabled
-                    aria-disabled="true"
+                <button
+                  type="button"
+                  className="upload-source-option"
+                  role="menuitem"
+                  disabled={disabled || urlLoading}
+                  onClick={() => {
+                    setShowUrlForm((current) => !current);
+                    setUrlError("");
+                  }}
+                  aria-expanded={showUrlForm}
+                >
+                  <span className="upload-source-option-label">
+                    <svg
+                      className="upload-source-option-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.72" />
+                      <path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72" />
+                    </svg>
+                    <span>{t("upload.fromUrl")}</span>
+                  </span>
+                </button>
+
+                {showUrlForm && (
+                  <form
+                    className="upload-source-url-form"
+                    onSubmit={handleUrlSubmit}
+                    role="group"
                   >
-                    <span>{t(source.key)}</span>
-                    <span className="upload-source-coming-soon">
-                      {t("common.comingSoon")}
-                    </span>
-                  </button>
-                ))}
+                    <label htmlFor="upload-source-url">
+                      {t("upload.urlPrompt")}
+                    </label>
+                    <input
+                      id="upload-source-url"
+                      type="url"
+                      value={urlValue}
+                      onChange={(event) => setUrlValue(event.target.value)}
+                      placeholder={t("upload.urlPlaceholder")}
+                      dir="ltr"
+                      autoFocus
+                      autoComplete="url"
+                      required
+                      disabled={urlLoading}
+                    />
+                    <p className="upload-source-url-hint">
+                      {t("upload.urlHint")}
+                    </p>
+
+                    {urlError && (
+                      <p className="upload-source-url-error" role="alert">
+                        {urlError}
+                      </p>
+                    )}
+
+                    <div className="upload-source-url-actions">
+                      <button
+                        type="button"
+                        className="upload-source-url-cancel"
+                        onClick={() => {
+                          setShowUrlForm(false);
+                          setUrlError("");
+                        }}
+                        disabled={urlLoading}
+                      >
+                        {t("common.cancel")}
+                      </button>
+                      <button
+                        type="submit"
+                        className="upload-source-url-submit"
+                        disabled={!urlValue.trim() || urlLoading}
+                      >
+                        {urlLoading
+                          ? t("upload.urlDownloading")
+                          : t("upload.urlDownload")}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             )}
           </div>
