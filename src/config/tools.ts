@@ -613,6 +613,14 @@ export const productivityTools: ToolDefinition[] = [
     description: "Count words, characters, sentences and paragraphs, and estimate reading and speaking time.",
   },
   {
+    slug: "find-replace-text",
+    name: "Find & Replace Text",
+    category: "productivity",
+    categories: ["Productivity Tools"],
+    tags: ["find-and-replace", "find-replace-text", "replace-text", "search-text", "text-editor", "text", "productivity"],
+    description: "Find text in your content and replace all matching occurrences with new text.",
+  },
+  {
     slug: "text-case-converter",
     name: "Text Case Converter",
     category: "productivity",

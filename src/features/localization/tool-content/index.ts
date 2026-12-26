@@ -930,6 +930,14 @@ import textCaseConverterDe from "./text-case-converter-de";
 import textCaseConverterIt from "./text-case-converter-it";
 import textCaseConverterPt from "./text-case-converter-pt";
 import textCaseConverterRu from "./text-case-converter-ru";
+import findReplaceTextEn from "./find-replace-text-en";
+import findReplaceTextHe from "./find-replace-text-he";
+import findReplaceTextEs from "./find-replace-text-es";
+import findReplaceTextFr from "./find-replace-text-fr";
+import findReplaceTextDe from "./find-replace-text-de";
+import findReplaceTextIt from "./find-replace-text-it";
+import findReplaceTextPt from "./find-replace-text-pt";
+import findReplaceTextRu from "./find-replace-text-ru";
 const contentByTool : Record<
   ToolContentId,
   Partial<Record<LanguageCode, ToolContent>>
@@ -1424,6 +1432,16 @@ const contentByTool : Record<
     it: textCaseConverterIt,
     pt: textCaseConverterPt,
     ru: textCaseConverterRu
+  },
+  "find-replace-text": {
+    en: findReplaceTextEn,
+    he: findReplaceTextHe,
+    es: findReplaceTextEs,
+    fr: findReplaceTextFr,
+    de: findReplaceTextDe,
+    it: findReplaceTextIt,
+    pt: findReplaceTextPt,
+    ru: findReplaceTextRu
   },
   "json-formatter": {
     en: jsonFormatterEn,

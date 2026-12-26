@@ -62,6 +62,7 @@ import StickyNotesWorkspace from "@/features/productivity/StickyNotesWorkspace";
 import QrCodeGeneratorWorkspace from "@/features/productivity/qr-code-generator/QrCodeGeneratorWorkspace";
 import WordCounterWorkspace from "@/features/productivity/word-counter/WordCounterWorkspace";
 import TextCaseConverterWorkspace from "@/features/productivity/text-case-converter/TextCaseConverterWorkspace";
+import FindReplaceTextWorkspace from "@/features/productivity/find-replace-text/FindReplaceTextWorkspace";
 import JsonFormatterWorkspace from "@/features/productivity/json-formatter/JsonFormatterWorkspace";
 import MarkdownEditorWorkspace from "@/features/productivity/markdown-editor/MarkdownEditorWorkspace";
 import RemoveDuplicateLinesWorkspace from "@/features/productivity/remove-duplicate-lines/RemoveDuplicateLinesWorkspace";
@@ -452,6 +453,9 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
 
     case "word-counter":
       workspace = <WordCounterWorkspace />;
+      break;
+    case "find-replace-text":
+      workspace = <FindReplaceTextWorkspace />;
       break;
     case "text-case-converter":
       workspace = <TextCaseConverterWorkspace />;

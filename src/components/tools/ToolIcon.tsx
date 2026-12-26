@@ -137,6 +137,7 @@ const toolIcons: Record<string, LucideIcon> = {
   "sticky-notes": StickyNote,
   "qr-code-generator": QrCode,
   "word-counter": ListOrdered,
+  "find-replace-text": ArrowLeftRight,
   "text-case-converter": Type,
   "json-formatter": Braces,
   "remove-duplicate-lines": ListMinus,
