@@ -295,7 +295,7 @@ return (
             showTrigger={false}
             showHelper={false}
             multiple
-            accept="application/pdf,.pdf" wrapperClassName="ff-global-upload-frame"
+            accept="application/pdf,.pdf"
           />
 
           <div className="protect-pdf-multifile-layout">

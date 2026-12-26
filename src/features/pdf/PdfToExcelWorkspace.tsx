@@ -9,6 +9,8 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getToolContent } from "@/features/localization/tool-content";
 import { getRelatedTools } from "@/config/tools";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
+
 type ExtractedPage = {
   pageNumber: number;
   image: string;
@@ -145,11 +147,17 @@ async function renderPageImage(
 export default function PdfToExcelWorkspace() {
   const { t, direction, language } = useLocalization();
   const toolContent = getToolContent(language, "pdf-to-excel");
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const {
+  header,
+  setHasFiles,
+  setOpenFilePicker,
+  setOpenUploadMenu,
+  uploadMenuAnchorRef,
+} = useToolFileState();
   const relatedTools = getRelatedTools("pdf-to-excel", "pdf", 12);
 
   const inputRef = useRef<HTMLInputElement>(null);
-
+  const openMenuRef = useRef<(() => void) | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<ExtractedPage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -166,9 +174,14 @@ export default function PdfToExcelWorkspace() {
   }, [file, setHasFiles]);
 
   useEffect(() => {
-    setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+  setOpenFilePicker(() => () => inputRef.current?.click());
+  setOpenUploadMenu(() => () => openMenuRef.current?.());
+
+  return () => {
+    setOpenFilePicker(null);
+    setOpenUploadMenu(null);
+  };
+}, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     if (previewPage === null) return;
@@ -389,23 +402,26 @@ export default function PdfToExcelWorkspace() {
             <button
               type="button"
               className={styles.secondaryButton}
-              onClick={() => inputRef.current?.click()}
+              onClick={() => openMenuRef.current?.()}
               disabled={loading || exporting}
             >
               {t("upload.replaceFile")}
             </button>
           </div>
 
-          <input
-            ref={inputRef}
-            className={styles.hiddenInput}
-            type="file"
-            accept=".pdf,application/pdf"
-            onChange={(event) => {
-              void handleFile(event.currentTarget.files?.[0] ?? null);
-              event.currentTarget.value = "";
-            }}
-          />
+          <UploadSourceMenu
+  inputRef={inputRef}
+  openMenuRef={openMenuRef}
+  menuAnchorRef={uploadMenuAnchorRef}
+  accept=".pdf,application/pdf"
+  disabled={loading || exporting}
+  onChange={(event) => {
+    void handleFile(event.currentTarget.files?.[0] ?? null);
+    event.currentTarget.value = "";
+  }}
+  showTrigger={false}
+  showHelper={false}
+/>
         </section>
       )}
 

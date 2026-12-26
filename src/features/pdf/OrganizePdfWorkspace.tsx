@@ -335,8 +335,10 @@ return (
       aria-label={t("organizePdf.workspaceLabel")}
       style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
     >
-      {!file && (
-        <div className="circle-crop-empty-state">
+      <div
+        className="circle-crop-empty-state"
+        style={{ display: file ? "none" : undefined }}
+      >
           <div className="tool-page-header">{header}</div>
 
           <GlobalToolUploadArea
@@ -380,8 +382,7 @@ return (
               </div>
             }
           />
-        </div>
-      )}
+      </div>
 
       {loading && (
         <p className="organize-pdf-status" role="status" style={{ textAlign: "center", margin: "20px 0", color: "var(--text-primary, currentColor)" }}>
@@ -407,7 +408,7 @@ return (
                 if (files.length > 0) {
                   void handleFile(files[0]);
                 }
-              }} wrapperClassName="ff-global-upload-frame"
+              }}
             />
           </div>
 

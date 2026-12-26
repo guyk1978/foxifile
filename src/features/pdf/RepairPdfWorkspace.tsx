@@ -40,8 +40,9 @@ function downloadPdf(bytes: Uint8Array, filename: string): void {
 export default function RepairPdfWorkspace() {
   const { t, language } = useLocalization();
   const toolContent = getToolContent(language, "repair-pdf");
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { header, setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -57,8 +58,12 @@ export default function RepairPdfWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   function selectFile(selectedFile?: File) {
     if (!selectedFile) return;
@@ -177,6 +182,8 @@ export default function RepairPdfWorkspace() {
             <div className={styles.replaceInput}>
               <UploadSourceMenu
                 inputRef={inputRef}
+                openMenuRef={openMenuRef}
+                menuAnchorRef={uploadMenuAnchorRef}
                 onChange={(event) => {
                   selectFile(event.currentTarget.files?.[0]);
                   event.currentTarget.value = "";

@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import UploadedFileName from "@/components/UploadedFileName";
 import useLocalization from "@/features/localization/useLocalization";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
@@ -178,11 +179,13 @@ export default function ImageCollageWorkspace() {
   const { t, direction, language } = useLocalization();
   const toolContent = getToolContent(language, "image-collage");
 
-  const { header, setHasFiles, setOpenFilePicker } =
+  const { header, setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef } =
     useToolFileState();
 
   const initialInputRef = useRef<HTMLInputElement>(null);
   const addInputRef = useRef<HTMLInputElement>(null);
+  const menuInputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -534,12 +537,14 @@ export default function ImageCollageWorkspace() {
   }, [loadedImages.length, setHasFiles]);
 
   useEffect(() => {
-    setOpenFilePicker(
-      () => () => addInputRef.current?.click(),
-    );
+    setOpenFilePicker(() => () => addInputRef.current?.click());
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
 
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     return () => {
@@ -1242,6 +1247,17 @@ export default function ImageCollageWorkspace() {
         </div>
       ) : (
         <div className={styles.workspace}>
+          <UploadSourceMenu
+            inputRef={menuInputRef}
+            openMenuRef={openMenuRef}
+            menuAnchorRef={uploadMenuAnchorRef}
+            showTrigger={false}
+            showHelper={false}
+            onChange={handleInputChange}
+            accept="image/*,.heic,.heif"
+            multiple
+            disabled={busy || loadedImages.length >= MAX_IMAGES}
+          />
           <input
             ref={addInputRef}
             type="file"
@@ -1336,7 +1352,7 @@ export default function ImageCollageWorkspace() {
               <button
                 type="button"
                 className={styles.secondaryButton}
-                onClick={() => addInputRef.current?.click()}
+                onClick={() => openMenuRef.current?.()}
                 disabled={busy || loadedImages.length >= MAX_IMAGES}
               >
                 {t("imageCollage.addImages")}

@@ -224,8 +224,9 @@ function uniqueZipName(filename: string, usedNames: Set<string>): string {
 export default function CompressPdfWorkspace() {
   const { language, t } = useLocalization();
   const toolContent = getToolContent(language, "compress-pdf");
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { header, setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const nextId = useRef(1);
   const processingRef = useRef(false);
   const [items, setItems] = useState<CompressionItem[]>([]);
@@ -242,8 +243,12 @@ export default function CompressPdfWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   function addFiles(files: FileList | File[]) {
     const selected = Array.from(files);
@@ -532,6 +537,8 @@ export default function CompressPdfWorkspace() {
         <div className="compress-pdf-replace-input">
           <UploadSourceMenu
             inputRef={inputRef}
+            openMenuRef={openMenuRef}
+            menuAnchorRef={uploadMenuAnchorRef}
             accept=".pdf,application/pdf"
             multiple
             showTrigger={false}

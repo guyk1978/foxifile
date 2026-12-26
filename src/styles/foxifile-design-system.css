@@ -4155,6 +4155,16 @@ html[data-theme="dark"] .add-page-numbers-workspace .add-page-numbers-field sele
   background-color: #f8fafc !important;
 }
 
+html[data-theme="dark"] .pdf-to-images-workspace .pdf-to-images-upload-area.ff-global-upload-frame {
+  border-color: #52677f !important;
+  background-color: #172333 !important;
+  background-image: radial-gradient(
+    circle,
+    rgba(148, 170, 198, 0.09) 1px,
+    transparent 1.5px
+  ) !important;
+}
+
 .pdf-to-images-workspace .pdf-to-images-upload-area.is-dragging-over {
   border: 0 !important;
   background: var(--ff-primary-soft) !important;
@@ -4227,6 +4237,13 @@ html[data-theme="dark"] .add-page-numbers-workspace .add-page-numbers-field sele
   border: 2px dashed #b8c9dc !important;
   border-radius: 22px;
   background-color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .edit-pdf-workspace .edit-pdf-upload-area.ff-global-upload-frame {
+  border-color: #52677f !important;
+  background-color: #172333 !important;
+  background-image: radial-gradient(circle, rgba(148, 170, 198, 0.09) 1px, transparent 1px);
+  background-size: 12px 12px;
 }
 
 .edit-pdf-workspace .edit-pdf-upload-area.is-dragging-over {
@@ -6902,8 +6919,34 @@ html[data-theme="dark"] .ff-scroll-to-top {
   padding: 8px;
 }
 
-/* Uploaded toolbar keeps its existing three-column grid.
-   Only its inner heading and action styles are shared above. */
+/* Keep uploaded toolbar content in stable grid columns. */
+.ff-uploaded-toolbar-title {
+  grid-column: 1;
+}
+
+.ff-uploaded-toolbar-add {
+  grid-column: 2;
+}
+
+.ff-uploaded-toolbar-actions {
+  grid-column: 3;
+}
+
+/* Preserve the existing two-row mobile layout. */
+@media (max-width: 700px) {
+  .ff-uploaded-toolbar-title {
+    grid-column: 1;
+  }
+
+  .ff-uploaded-toolbar-add {
+    grid-column: 1 / -1;
+  }
+
+  .ff-uploaded-toolbar-actions {
+    grid-column: 2;
+  }
+}
+
 .ff-uploaded-toolbar {
   box-sizing: border-box;
 }
@@ -9273,4 +9316,205 @@ html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
 .upload-source-url-actions button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+/* UPLOAD SOURCE MENU VISUAL REDESIGN */
+
+/* Desktop dropdown */
+.upload-source-dropdown {
+  width: 280px;
+  min-width: 280px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px;
+  border: 1px solid var(--ff-border);
+  border-radius: 14px;
+  background: var(--ff-surface);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  overflow-x: hidden;
+  overflow-y: auto;
+  animation: upload-source-menu-enter 150ms ease-out;
+}
+
+.upload-source-dropdown::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  inset-inline-start: 20px;
+  width: 11px;
+  height: 11px;
+  border-top: 1px solid var(--ff-border);
+  border-inline-start: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  transform: rotate(45deg);
+}
+
+.upload-source-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 11px 12px;
+  gap: 10px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ff-text);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: normal;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.upload-source-option:hover:not(:disabled) {
+  background: var(--ff-primary-soft);
+}
+
+.upload-source-option:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: -2px;
+}
+
+.upload-source-option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.upload-source-option-icon {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+}
+
+.upload-source-divider {
+  margin: 5px 7px;
+  background: var(--ff-border);
+}
+
+.upload-source-url-form {
+  padding: 12px 9px 7px;
+  border-top: 1px solid var(--ff-border);
+}
+
+@keyframes upload-source-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile bottom sheet */
+@media (max-width: 680px) {
+  .upload-source-dropdown {
+    position: fixed;
+    inset-inline: 12px;
+    inset-block-start: auto;
+    inset-block-end: max(12px, env(safe-area-inset-bottom));
+    z-index: 1000;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: min(70dvh, 560px);
+    box-sizing: border-box;
+    padding: 18px;
+    border: 1px solid var(--ff-border);
+    border-radius: 20px;
+    background: var(--ff-surface);
+    box-shadow: 0 18px 55px rgba(15, 23, 42, 0.24);
+    overflow-x: hidden;
+    overflow-y: auto;
+    animation: upload-source-sheet-enter 180ms ease-out;
+  }
+
+  .upload-source-dropdown::before {
+    display: none;
+  }
+
+  .upload-source-dropdown > .upload-source-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 96px;
+    padding: 12px 7px;
+    border: 1px solid var(--ff-border);
+    border-radius: 13px;
+    background: var(--ff-surface);
+    text-align: center;
+    white-space: normal;
+    gap: 8px;
+  }
+
+  .upload-source-dropdown > .upload-source-option:hover:not(:disabled) {
+    border-color: var(--ff-primary);
+    background: var(--ff-primary-soft);
+  }
+
+  .upload-source-option-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .upload-source-option-label > span {
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .upload-source-option-icon {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+  }
+
+  .upload-source-divider {
+    display: none;
+  }
+
+  .upload-source-dropdown > .upload-source-helper,
+  .upload-source-dropdown > .upload-source-url-form {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .upload-source-dropdown > .upload-source-helper {
+    margin: 0;
+    padding: 5px 2px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .upload-source-dropdown > .upload-source-url-form {
+    padding: 12px 2px 2px;
+  }
+}
+
+@keyframes upload-source-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-source-dropdown {
+    animation: none;
+    transition: none;
+  }
 }

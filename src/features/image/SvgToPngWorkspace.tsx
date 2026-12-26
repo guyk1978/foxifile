@@ -5,11 +5,13 @@ import JSZip from "jszip";
 import useLocalization from "@/features/localization/useLocalization";
 import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getToolContent } from "@/features/localization/tool-content";
-import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import styles from "./SvgToPngWorkspace.module.css";
+
 
 type SvgEntry = {
   id: string;
@@ -258,9 +260,11 @@ function outputName(filename: string) {
 
 export default function SvgToPngWorkspace() {
   const { t, language } = useLocalization();
-  const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
+  const { setHasFiles, setOpenFilePicker, header, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const menuInputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const [files, setFiles] = useState<SvgEntry[]>([]);
   const [rendered, setRendered] = useState<RenderedEntry[]>([]);
   const [customSize, setCustomSize] = useState(false);
@@ -276,8 +280,13 @@ export default function SvgToPngWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
+
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     setHasFiles(files.length > 0);
@@ -452,6 +461,17 @@ export default function SvgToPngWorkspace() {
 
   return (
     <div className={styles.workspace}>
+      <UploadSourceMenu
+        inputRef={menuInputRef}
+        openMenuRef={openMenuRef}
+        menuAnchorRef={uploadMenuAnchorRef}
+        showTrigger={false}
+        showHelper={false}
+        onChange={handleInputChange}
+        accept={ACCEPT}
+        multiple
+        disabled={busy}
+      />
       {!files.length && <div className="tool-page-header">{header}</div>}
 
       {!files.length ? (
@@ -478,7 +498,7 @@ export default function SvgToPngWorkspace() {
             <button
               type="button"
               className={styles.secondaryButton}
-              onClick={() => inputRef.current?.click()}
+              onClick={() => openMenuRef.current?.()}
               disabled={busy}
             >
               {t("svgToPng.addMore")}

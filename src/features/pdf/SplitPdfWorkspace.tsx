@@ -60,7 +60,7 @@ function createId() {
 
 export default function SplitPdfWorkspace() {
   const { t, language } = useLocalization();
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { header, setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
   const [documents, setDocuments] = useState<SplitDocument[]>([]);
   const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
 
@@ -82,8 +82,12 @@ export default function SplitPdfWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   const selectedDocument =
     documents.find((item) => item.id === selectedDocumentId) ?? null;
@@ -95,6 +99,7 @@ export default function SplitPdfWorkspace() {
 
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const draggedPageRef = useRef<string | null>(null);
 
   const pageCount = groups.reduce((total, group) => total + group.pages.length, 0);
@@ -642,6 +647,8 @@ export default function SplitPdfWorkspace() {
         <div className="split-pdf-replace-input">
           <UploadSourceMenu
             inputRef={inputRef}
+            openMenuRef={openMenuRef}
+            menuAnchorRef={uploadMenuAnchorRef}
             onChange={(event) => {
               void handleFiles(event.currentTarget.files ?? []);
               event.currentTarget.value = "";

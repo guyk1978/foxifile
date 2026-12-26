@@ -17,6 +17,7 @@ import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getToolContent } from "@/features/localization/tool-content";
 import UploadedFileName from "@/components/UploadedFileName";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import { getRelatedTools } from "@/config/tools";
 import styles from "./AnnotatePdfWorkspace.module.css";
 
@@ -209,7 +210,7 @@ function AnnotationShape({
 }
 
 export default function AnnotatePdfWorkspace() {
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { header, setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
   const { t, language } = useLocalization();
   const toolContent = getToolContent(language, "annotate-pdf");
 
@@ -229,6 +230,7 @@ export default function AnnotatePdfWorkspace() {
   const [error, setError] = useState("");
 
   const pdfInputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pageShellRef = useRef<HTMLDivElement>(null);
   const loadingTaskRef = useRef<PDFDocumentLoadingTask | null>(null);
@@ -243,8 +245,12 @@ export default function AnnotatePdfWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => pdfInputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     return () => {
@@ -615,12 +621,15 @@ export default function AnnotatePdfWorkspace() {
                 onClick={() => pdfInputRef.current?.click()}
               >
                 {t("upload.replacePdf")}</button>
-              <input
-                ref={pdfInputRef}
-                type="file"
-                accept="application/pdf,.pdf"
-                hidden
+              <UploadSourceMenu
+                inputRef={pdfInputRef}
+                openMenuRef={openMenuRef}
+                menuAnchorRef={uploadMenuAnchorRef}
                 onChange={handleFileChange}
+                accept="application/pdf,.pdf"
+                disabled={isLoading}
+                showTrigger={false}
+                showHelper={false}
               />
             </div>
             <button

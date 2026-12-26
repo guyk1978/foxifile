@@ -2,12 +2,14 @@
 "use client";
 
 import {
+  useEffect,
   useRef,
   useState,
   type ComponentProps,
   type DragEvent,
 } from "react";
 import UploadSourceMenu from "@/components/UploadSourceMenu";
+import { useOptionalToolFileState } from "@/components/tools/ToolPageShellClient";
 
 type UploadSourceMenuProps = ComponentProps<typeof UploadSourceMenu>;
 
@@ -30,6 +32,17 @@ export default function GlobalToolUploadArea({
   const internalInputRef = useRef<HTMLInputElement>(null);
   const resolvedInputRef = inputRef ?? internalInputRef;
   const [isDragging, setIsDragging] = useState(false);
+  const toolFileState = useOptionalToolFileState();
+  const openMenuRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (!toolFileState) return;
+
+    return toolFileState.registerUploadMenu(
+      resolvedInputRef,
+      () => openMenuRef.current?.()
+    );
+  }, [toolFileState?.registerUploadMenu, resolvedInputRef]);
 
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -71,6 +84,8 @@ export default function GlobalToolUploadArea({
       <UploadSourceMenu
         {...uploadProps}
         inputRef={resolvedInputRef}
+        openMenuRef={openMenuRef}
+        menuAnchorRef={toolFileState?.uploadMenuAnchorRef}
         disabled={disabled}
       />
     </div>

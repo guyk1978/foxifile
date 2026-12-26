@@ -802,7 +802,9 @@ return (
       onDrop={handleDrop}
       style={{ width: "100%", maxWidth: "100%", padding: "1.5rem 1rem", boxSizing: "border-box" }}
     >
-      {items.length === 0 && (
+      <div
+        style={{ display: items.length > 0 ? "none" : undefined }}
+      >
         <div className="circle-crop-empty-state">
           <div className="tool-page-header">{header}</div>
 
@@ -836,7 +838,7 @@ return (
             }
           />
         </div>
-      )}
+      </div>
 
       {items.length > 0 && (
         <div className="ci-workspace-grid">

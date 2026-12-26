@@ -13,12 +13,14 @@ import fontkit from "@pdf-lib/fontkit";
 import { saveBrandedPdf } from "@/lib/branding/pdf-branding";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import ToolGrid from "@/components/home/ToolGrid";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
 import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getToolContent } from "@/features/localization/tool-content";
+
 
 
 type FieldKind = "text" | "checkbox" | "dropdown" | "radio";
@@ -37,8 +39,10 @@ type FormField = {
 
 export default function FillPdfFormsWorkspace() {
   const { t, language } = useLocalization();
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { header, setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
+  const menuInputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
@@ -65,8 +69,13 @@ export default function FillPdfFormsWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
+
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
     
 async function selectFile(selected: File | null) {
@@ -561,6 +570,19 @@ return (
       paddingBottom: "4rem",
     }}
   >
+      <UploadSourceMenu
+        inputRef={menuInputRef}
+        openMenuRef={openMenuRef}
+        menuAnchorRef={uploadMenuAnchorRef}
+        showTrigger={false}
+        showHelper={false}
+        onChange={(event) => {
+          void selectFile(event.currentTarget.files?.[0] ?? null);
+          event.currentTarget.value = "";
+        }}
+        accept={"application/pdf,.pdf"}
+        disabled={isProcessing}
+      />
     <section
       className={`tool-workspace ${styles.workspace}`}
       aria-label={t("fillPdfForms.workspaceLabel")}

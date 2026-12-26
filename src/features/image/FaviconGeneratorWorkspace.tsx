@@ -5,7 +5,8 @@ import JSZip from "jszip";
 import useLocalization from "@/features/localization/useLocalization";
 import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getToolContent } from "@/features/localization/tool-content";
-import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
@@ -200,11 +201,13 @@ function downloadBlob(blob: Blob, filename: string) {
 
 export default function FaviconGeneratorWorkspace() {
   const { t, language } = useLocalization();
-  const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
+  const { setHasFiles, setOpenFilePicker, header, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
   const relatedTools = getRelatedTools("favicon-generator", "image", 12);
   const toolContent = getToolContent(language, "favicon-generator");
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const menuInputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
 
   const [images, setImages] = useState<ImageEntry[]>([]);
   const [activeId, setActiveId] = useState("");
@@ -226,9 +229,13 @@ export default function FaviconGeneratorWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
 
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     setHasFiles(images.length > 0);
@@ -472,6 +479,17 @@ export default function FaviconGeneratorWorkspace() {
 
   return (
     <div className={styles.workspace}>
+      <UploadSourceMenu
+        inputRef={menuInputRef}
+        openMenuRef={openMenuRef}
+        menuAnchorRef={uploadMenuAnchorRef}
+        showTrigger={false}
+        showHelper={false}
+        onChange={handleInputChange}
+        accept={ACCEPT}
+        multiple
+        disabled={isGenerating}
+      />
       <input
         ref={inputRef}
         className={styles.hiddenInput}
@@ -508,7 +526,7 @@ export default function FaviconGeneratorWorkspace() {
               <button
                 type="button"
                 className={styles.secondaryButton}
-                onClick={() => inputRef.current?.click()}
+                onClick={() => openMenuRef.current?.()}
                 disabled={isGenerating}
               >
                 {t("favicon.addImages")}

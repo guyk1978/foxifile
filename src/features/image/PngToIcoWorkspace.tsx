@@ -7,7 +7,8 @@ import JSZip from "jszip";
 import useLocalization from "@/features/localization/useLocalization";
 import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getToolContent } from "@/features/localization/tool-content";
-import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
@@ -148,9 +149,11 @@ async function createIco(file: File): Promise<Blob> {
 
 export default function PngToIcoWorkspace() {
   const { t, language } = useLocalization();
-  const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
+  const { setHasFiles, setOpenFilePicker, header, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const menuInputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const previewUrlsRef = useRef<Set<string>>(new Set());
 
   const [files, setFiles] = useState<PngEntry[]>([]);
@@ -163,9 +166,13 @@ export default function PngToIcoWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
 
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     setHasFiles(files.length > 0);
@@ -347,6 +354,17 @@ export default function PngToIcoWorkspace() {
 
   return (
         <div className={styles.workspace}>
+      <UploadSourceMenu
+        inputRef={menuInputRef}
+        openMenuRef={openMenuRef}
+        menuAnchorRef={uploadMenuAnchorRef}
+        showTrigger={false}
+        showHelper={false}
+        onChange={handleInputChange}
+        accept={ACCEPT}
+        multiple
+        disabled={busy}
+      />
       {!files.length ? (
         <div className={styles.emptyState}>
           <div className="tool-page-header">{header}</div>
@@ -376,7 +394,7 @@ export default function PngToIcoWorkspace() {
             <button
               type="button"
               className={styles.secondaryButton}
-              onClick={() => inputRef.current?.click()}
+              onClick={() => openMenuRef.current?.()}
               disabled={busy}
             >
               {t("pngToIco.addMore")}

@@ -7,6 +7,7 @@ import {
   type ChangeEvent,
 } from "react";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import UploadedFileName from "@/components/UploadedFileName";
 import { getImageSourceBlob } from "./imageFileDecoder";
 import { recognizeImageText } from "./imageOcr";
@@ -118,10 +119,13 @@ export default function ImageToTextWorkspace() {
     header,
     setHasFiles,
     setOpenFilePicker,
+    setOpenUploadMenu,
+    uploadMenuAnchorRef,
   } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const addFilesInputRef = useRef<HTMLInputElement>(null);
+  const menuInputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const nextIdRef = useRef(0);
   const objectUrlsRef = useRef(new Set<string>());
 
@@ -148,11 +152,13 @@ export default function ImageToTextWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
 
     return () => {
       setOpenFilePicker(null);
+      setOpenUploadMenu(null);
     };
-  }, [setOpenFilePicker]);
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     return () => {
@@ -445,6 +451,17 @@ return (
       className={`${styles.workspace} tool-workspace image-to-text-workspace`}
       aria-label={t("imageToText.workspaceAriaLabel")}
     >
+      <UploadSourceMenu
+        inputRef={menuInputRef}
+        openMenuRef={openMenuRef}
+        menuAnchorRef={uploadMenuAnchorRef}
+        showTrigger={false}
+        showHelper={false}
+        onChange={handleInputChange}
+        accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp,.heic,.heif"
+        multiple
+        disabled={busy}
+      />
       {/* ׳׳–׳•׳¨ ׳₪׳×׳™׳—׳” ג€“ ׳”׳›׳•׳×׳¨׳× ׳•׳׳–׳•׳¨ ׳”׳”׳¢׳׳׳” ׳‘׳׳•׳×׳• ׳§׳•׳ ׳˜׳™׳™׳ ׳¨ */}
       {files.length === 0 && (
         <div className="circle-crop-empty-state">

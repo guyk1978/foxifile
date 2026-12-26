@@ -12,6 +12,7 @@ import useLocalization from "@/features/localization/useLocalization";
 import ToolExplanation from "@/components/tools/ToolExplanation";
 import { getToolContent } from "@/features/localization/tool-content";
 import GlobalToolUploadArea from "@/components/tools/GlobalToolUploadArea";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 import RelatedToolsSection from "@/components/tools/RelatedToolsSection";
 import { getRelatedTools } from "@/config/tools";
 import { useToolFileState } from "@/components/tools/ToolPageShellClient";
@@ -79,9 +80,11 @@ function createSample(
 export default function ImageColorPickerWorkspace() {
   const { t, language } = useLocalization();
   const toolContent = getToolContent(language, "image-color-picker");
-  const { setHasFiles, setOpenFilePicker, header } = useToolFileState();
+  const { setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef, header } = useToolFileState();
 
   const inputRef = useRef<HTMLInputElement>(null);
+const menuInputRef = useRef<HTMLInputElement>(null);
+const openMenuRef = useRef<(() => void) | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const sampleIdRef = useRef(0);
@@ -115,11 +118,13 @@ export default function ImageColorPickerWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
 
     return () => {
       setOpenFilePicker(null);
+      setOpenUploadMenu(null);
     };
-  }, [setOpenFilePicker]);
+  }, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     setHasFiles(Boolean(image));
@@ -386,6 +391,16 @@ export default function ImageColorPickerWorkspace() {
   
     return (
     <div className={styles.workspace}>
+      <UploadSourceMenu
+        inputRef={menuInputRef}
+        openMenuRef={openMenuRef}
+        menuAnchorRef={uploadMenuAnchorRef}
+        showTrigger={false}
+        showHelper={false}
+        onChange={handleInputChange}
+        accept={ACCEPT}
+        disabled={busy}
+      />
       {!image ? (
         <div className={styles.emptyState}>
           <div className="tool-page-header">{header}</div>

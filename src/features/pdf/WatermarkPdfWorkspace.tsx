@@ -764,7 +764,7 @@ return (
           accept=".pdf,application/pdf"
           multiple
           showTrigger={false}
-          showHelper={false} wrapperClassName="ff-global-upload-frame"
+          showHelper={false}
         />
 
         <section style={{ ...cardStyle, marginBottom: 16 }}>

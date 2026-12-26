@@ -88,8 +88,9 @@ function parsePageSelection(value: string, pageCount: number, translate: (key: s
 
 export default function ExtractPdfPagesWorkspace() {
   const { t, language } = useLocalization();
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const { header, setHasFiles, setOpenFilePicker, setOpenUploadMenu, uploadMenuAnchorRef } = useToolFileState();
   const inputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
@@ -111,8 +112,12 @@ export default function ExtractPdfPagesWorkspace() {
 
   useEffect(() => {
     setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+    setOpenUploadMenu(() => () => openMenuRef.current?.());
+    return () => {
+      setOpenFilePicker(null);
+      setOpenUploadMenu(null);
+    };
+  }, [setOpenFilePicker, setOpenUploadMenu]);
   const selectedPageList = Array.from(selectedPages).sort((a, b) => a - b);
 
   async function selectFile(nextFile?: File): Promise<void> {
@@ -301,6 +306,8 @@ export default function ExtractPdfPagesWorkspace() {
           <div className="add-page-numbers-replace-input">
             <UploadSourceMenu
               inputRef={inputRef}
+              openMenuRef={openMenuRef}
+              menuAnchorRef={uploadMenuAnchorRef}
               onChange={(event) => {
                 void selectFile(event.currentTarget.files?.[0]);
                 event.currentTarget.value = "";

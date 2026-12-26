@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import useLocalization from "@/features/localization/useLocalization";
 import UploadedFileName from "@/components/UploadedFileName";
 import {
@@ -22,6 +23,8 @@ import { downloadFileFromUrl, UrlFileError } from "@/lib/url-file";
 
 type UploadSourceMenuProps = {
   inputRef: RefObject<HTMLInputElement | null>;
+  openMenuRef?: RefObject<(() => void) | null>;
+  menuAnchorRef?: RefObject<HTMLElement | null>;
   onChange: ChangeEventHandler<HTMLInputElement>;
   disabled?: boolean;
   showTrigger?: boolean;
@@ -54,6 +57,8 @@ const instructionTranslationKeys: Record<string, string> = {
 
 export default function UploadSourceMenu({
   inputRef,
+  openMenuRef,
+  menuAnchorRef,
   onChange,
   disabled = false,
   showTrigger = true,
@@ -105,8 +110,20 @@ export default function UploadSourceMenu({
     : undefined;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isToolbarOpen, setIsToolbarOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const localInputRef = useRef<HTMLInputElement>(null);
+  const [menuPosition, setMenuPosition] = useState<
+    { mobile: true } | { mobile: false; top: number; left: number } | null
+  >(null);
+
+  useImperativeHandle(openMenuRef, () => () => {
+    if (!disabled) {
+      setIsToolbarOpen(true);
+      setIsOpen(true);
+    }
+  }, [disabled]);
   const [googleDriveStatus, setGoogleDriveStatus] = useState<
     "loading" | "ready" | "error"
   >("loading");
@@ -158,12 +175,56 @@ export default function UploadSourceMenu({
   }, [isOpen]);
 
   useEffect(() => {
+    if (!isToolbarOpen || !menuAnchorRef) {
+      setMenuPosition(null);
+      return;
+    }
+
+    function updateMenuPosition() {
+      if (window.innerWidth <= 680) {
+        setMenuPosition({ mobile: true });
+        return;
+      }
+
+      const anchor = menuAnchorRef?.current;
+      if (!anchor) return;
+
+      const rect = anchor.getBoundingClientRect();
+      const width = Math.min(280, window.innerWidth - 24);
+      const direction = window.getComputedStyle(anchor).direction;
+
+      const desiredLeft =
+        direction === "rtl" ? rect.right - width : rect.left;
+
+      const maxLeft = Math.max(12, window.innerWidth - width - 12);
+      const left = Math.max(12, Math.min(desiredLeft, maxLeft));
+
+      setMenuPosition({
+        mobile: false,
+        top: rect.bottom + 7,
+        left,
+      });
+    }
+
+    updateMenuPosition();
+
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
+
+    return () => {
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [isToolbarOpen, menuAnchorRef]);
+  useEffect(() => {
     if (!isOpen) return;
 
     function handlePointerDown(event: PointerEvent) {
       if (
         event.target instanceof Node &&
-        !menuRef.current?.contains(event.target)
+        !menuRef.current?.contains(event.target) &&
+        !dropdownRef.current?.contains(event.target) &&
+        !menuAnchorRef?.current?.contains(event.target)
       ) {
         setIsOpen(false);
       }
@@ -187,7 +248,7 @@ export default function UploadSourceMenu({
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, showUrlForm]);
+  }, [isOpen, showUrlForm, menuAnchorRef]);
 
   const setFileInputRef = (element: HTMLInputElement | null) => {
     localInputRef.current = element;
@@ -402,11 +463,18 @@ export default function UploadSourceMenu({
             </div>
           )}
 
-          <div className="upload-source-control">
-            <button
+        </>
+      )}
+
+      <div className="upload-source-control">
+        {showTrigger && (
+          <button
               type="button"
               className="upload-source-primary"
-              onClick={() => setIsOpen((current) => !current)}
+              onClick={() => {
+    setIsToolbarOpen(false);
+    setIsOpen((current) => !current);
+  }}
               disabled={disabled}
               aria-haspopup="menu"
               aria-expanded={isOpen}
@@ -434,10 +502,28 @@ export default function UploadSourceMenu({
                   <path d="m4 6 4 4 4-4" />
                 </svg>
               </span>
-            </button>
+          </button>
+        )}
 
-            {isOpen && (
-              <div className="upload-source-dropdown" role="menu">
+        {isOpen && (() => {
+          const dropdown = (
+              <div
+                ref={dropdownRef}
+                className="upload-source-dropdown"
+                role="menu"
+                style={
+                  menuAnchorRef && menuPosition && !menuPosition.mobile
+                    ? {
+                        position: "fixed",
+                        top: menuPosition.top,
+                        left: menuPosition.left,
+                        width: 280,
+                        minWidth: 280,
+                        maxWidth: "calc(100vw - 24px)",
+                      }
+                    : undefined
+                }
+              >
                 <button
                   type="button"
                   className="upload-source-option"
@@ -640,10 +726,16 @@ export default function UploadSourceMenu({
                   </form>
                 )}
               </div>
-            )}
-          </div>
-        </>
-      )}
+          );
+
+          if (menuAnchorRef && isToolbarOpen) {
+            if (!menuPosition) return null;
+            return createPortal(dropdown, document.body);
+          }
+
+          return dropdown;
+        })()}
+      </div>
 
       {!instructionText && !emptyState && showHelper && resolvedHelperText && (
         <p className="upload-source-helper">

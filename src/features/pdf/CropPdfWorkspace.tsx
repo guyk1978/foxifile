@@ -19,6 +19,7 @@ import UploadedFileName from "@/components/UploadedFileName";
 import { getRelatedTools } from "@/config/tools";
 import useLocalization from "../localization/useLocalization";
 import styles from "./CropPdfWorkspace.module.css";
+import UploadSourceMenu from "@/components/UploadSourceMenu";
 
 type CropRect = { x: number; y: number; width: number; height: number };
 type Interaction = {
@@ -64,7 +65,13 @@ function parsePageRange(value: string, pageCount: number): number[] | null {
 export default function CropPdfWorkspace() {
   const { t, language } = useLocalization();
   const toolContent = getToolContent(language, "crop-pdf");
-  const { header, setHasFiles, setOpenFilePicker } = useToolFileState();
+  const {
+  header,
+  setHasFiles,
+  setOpenFilePicker,
+  setOpenUploadMenu,
+  uploadMenuAnchorRef,
+} = useToolFileState();
 
   const [file, setFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
@@ -79,6 +86,7 @@ export default function CropPdfWorkspace() {
   const [error, setError] = useState("");
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const openMenuRef = useRef<(() => void) | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const taskRef = useRef<PDFDocumentLoadingTask | null>(null);
@@ -91,9 +99,14 @@ export default function CropPdfWorkspace() {
   }, [file, setHasFiles]);
 
   useEffect(() => {
-    setOpenFilePicker(() => () => inputRef.current?.click());
-    return () => setOpenFilePicker(null);
-  }, [setOpenFilePicker]);
+  setOpenFilePicker(() => () => inputRef.current?.click());
+  setOpenUploadMenu(() => () => openMenuRef.current?.());
+
+  return () => {
+    setOpenFilePicker(null);
+    setOpenUploadMenu(null);
+  };
+}, [setOpenFilePicker, setOpenUploadMenu]);
 
   useEffect(() => {
     return () => {
@@ -386,17 +399,20 @@ export default function CropPdfWorkspace() {
               <button
                 type="button"
                 className={styles.secondaryButton}
-                onClick={() => inputRef.current?.click()}
+                onClick={() => openMenuRef.current?.()}
               >
                 {t("cropPdf.replace")}
               </button>
-              <input
-                ref={inputRef}
-                type="file"
-                accept="application/pdf,.pdf"
-                hidden
-                onChange={handleFileChange}
-              />
+              <UploadSourceMenu
+  inputRef={inputRef}
+  openMenuRef={openMenuRef}
+  menuAnchorRef={uploadMenuAnchorRef}
+  onChange={handleFileChange}
+  accept="application/pdf,.pdf"
+  disabled={isLoading || isExporting}
+  showTrigger={false}
+  showHelper={false}
+/>
             </div>
             <button
               type="button"
