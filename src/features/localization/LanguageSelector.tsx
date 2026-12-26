@@ -55,7 +55,19 @@ export default function LanguageSelector({
           className="ff-language-mobile-indicator"
           aria-hidden="true"
         >
-          ג„
+          <svg
+            viewBox="0 0 12 12"
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m2.5 4.5 3.5 3.5 3.5-3.5" />
+          </svg>
         </span>
         <svg
           className="ff-language-globe-icon"
