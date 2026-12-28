@@ -132,6 +132,14 @@ import pdfToImagesDe from "./pdf-to-images-de";
 import pdfToImagesIt from "./pdf-to-images-it";
 import pdfToImagesPt from "./pdf-to-images-pt";
 import pdfToImagesRu from "./pdf-to-images-ru";
+import extractImagesFromPdfEn from "./extract-images-from-pdf-en";
+import extractImagesFromPdfHe from "./extract-images-from-pdf-he";
+import extractImagesFromPdfEs from "./extract-images-from-pdf-es";
+import extractImagesFromPdfFr from "./extract-images-from-pdf-fr";
+import extractImagesFromPdfDe from "./extract-images-from-pdf-de";
+import extractImagesFromPdfIt from "./extract-images-from-pdf-it";
+import extractImagesFromPdfPt from "./extract-images-from-pdf-pt";
+import extractImagesFromPdfRu from "./extract-images-from-pdf-ru";
 import editPdfEn from "./edit-pdf-en";
 import editPdfHe from "./edit-pdf-he";
 import editPdfEs from "./edit-pdf-es";
@@ -205,6 +213,14 @@ import faviconGeneratorDe from "./favicon-generator-de";
 import faviconGeneratorIt from "./favicon-generator-it";
 import faviconGeneratorPt from "./favicon-generator-pt";
 import faviconGeneratorRu from "./favicon-generator-ru";
+import psdToPngEn from "./psd-to-png-en";
+import psdToPngHe from "./psd-to-png-he";
+import psdToPngEs from "./psd-to-png-es";
+import psdToPngFr from "./psd-to-png-fr";
+import psdToPngDe from "./psd-to-png-de";
+import psdToPngIt from "./psd-to-png-it";
+import psdToPngPt from "./psd-to-png-pt";
+import psdToPngRu from "./psd-to-png-ru";
 import svgToPngEn from "./svg-to-png-en";
 import svgToPngHe from "./svg-to-png-he";
 import svgToPngEs from "./svg-to-png-es";
@@ -659,6 +675,16 @@ const pdfToImagesByLanguage: Partial<Record<LanguageCode, ToolContent>> = {
   pt: pdfToImagesPt,
   ru: pdfToImagesRu
 };
+const extractImagesFromPdfByLanguage: Partial<Record<LanguageCode, ToolContent>> = {
+  en: extractImagesFromPdfEn,
+  he: extractImagesFromPdfHe,
+  es: extractImagesFromPdfEs,
+  fr: extractImagesFromPdfFr,
+  de: extractImagesFromPdfDe,
+  it: extractImagesFromPdfIt,
+  pt: extractImagesFromPdfPt,
+  ru: extractImagesFromPdfRu
+};
 import imageToTextEn from "./image-to-text-en";
 import imageToTextHe from "./image-to-text-he";
 import imageToTextEs from "./image-to-text-es";
@@ -690,6 +716,14 @@ import imageCollageDe from "./image-collage-de";
 import imageCollageIt from "./image-collage-it";
 import imageCollagePt from "./image-collage-pt";
 import imageCollageRu from "./image-collage-ru";
+import photoPrintEn from "./photo-print-en";
+import photoPrintHe from "./photo-print-he";
+import photoPrintEs from "./photo-print-es";
+import photoPrintFr from "./photo-print-fr";
+import photoPrintDe from "./photo-print-de";
+import photoPrintIt from "./photo-print-it";
+import photoPrintPt from "./photo-print-pt";
+import photoPrintRu from "./photo-print-ru";
 import mp4ToMp3En from "./mp4-to-mp3-en";
 import mp4ToMp3He from "./mp4-to-mp3-he";
 import mp4ToMp3Es from "./mp4-to-mp3-es";
@@ -962,6 +996,7 @@ const contentByTool : Record<
   "word-to-pdf": wordToPdfByLanguage,
   "images-to-pdf": imagesToPdfByLanguage,
   "pdf-to-images": pdfToImagesByLanguage,
+  "extract-images-from-pdf": extractImagesFromPdfByLanguage,
   "edit-pdf": editPdfByLanguage,
   "flatten-pdf": flattenPdfByLanguage,
   "remove-blank-pages": removeBlankPagesByLanguage,
@@ -1039,6 +1074,16 @@ const contentByTool : Record<
     it: faviconGeneratorIt,
     pt: faviconGeneratorPt,
     ru: faviconGeneratorRu
+  },
+  "psd-to-png": {
+    en: psdToPngEn,
+    he: psdToPngHe,
+    es: psdToPngEs,
+    fr: psdToPngFr,
+    de: psdToPngDe,
+    it: psdToPngIt,
+    pt: psdToPngPt,
+    ru: psdToPngRu
   },
   "svg-to-png": {
     en: svgToPngEn,
@@ -1177,6 +1222,16 @@ const contentByTool : Record<
     it: imageCollageIt,
     pt: imageCollagePt,
     ru: imageCollageRu
+  },
+  "photo-print": {
+    en: photoPrintEn,
+    he: photoPrintHe,
+    es: photoPrintEs,
+    fr: photoPrintFr,
+    de: photoPrintDe,
+    it: photoPrintIt,
+    pt: photoPrintPt,
+    ru: photoPrintRu
   },
   "mp4-to-mp3": {
     en: mp4ToMp3En,

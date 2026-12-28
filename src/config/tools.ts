@@ -107,6 +107,14 @@ export const tools: ToolDefinition[] = [
     description: "Turn images into a single PDF document."
   },
   {
+    slug: "extract-images-from-pdf",
+    name: "Extract Images from PDF",
+    category: "pdf",
+    categories: ["PDF Tools", "Image Processing"],
+    tags: ["pdf", "images", "extract", "embedded-images", "png"],
+    description: "Extract embedded image objects from PDF files."
+  },
+  {
     slug: "pdf-to-images",
     name: "PDF to Images",
     category: "pdf",
@@ -228,6 +236,13 @@ export const tools: ToolDefinition[] = [
     description: "Create favicon and app icons in multiple sizes."
   },
   {
+    slug: "psd-to-png",
+    name: "PSD to PNG Converter",
+    category: "image",
+    categories: ["Image Tools", "Converters"],
+    tags: ["psd", "psb", "png", "photoshop", "convert", "image"],
+    description: "Convert PSD and PSB files to transparent PNG images."
+  },  {
     slug: "svg-to-png",
     name: "SVG to PNG",
     category: "image",
@@ -372,6 +387,14 @@ export const tools: ToolDefinition[] = [
     categories: ["Image Tools", "Editing & Adjustment"],
     tags: ["image", "collage", "photo-grid", "layout", "editing"],
     description: "Create photo collages with customizable layouts and shapes."
+  },
+{
+    slug: "photo-print",
+    name: "Photo Print",
+    category: "image",
+    categories: ["Image Tools", "Editing & Adjustment"],
+    tags: ["photo", "print", "photos", "pdf", "layout"],
+    description: "Arrange photos on printable pages and export them as a PDF."
   },
 
 ];

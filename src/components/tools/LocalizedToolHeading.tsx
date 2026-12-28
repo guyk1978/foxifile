@@ -4,6 +4,7 @@
 import useLocalization from "@/features/localization/useLocalization";
 import type { ToolCategory } from "@/config/tools";
 import ToolIcon from "@/components/tools/ToolIcon";
+import { getToolContent } from "@/features/localization/tool-content";
 
 type LocalizedToolHeadingProps = {
   category: ToolCategory;
@@ -18,7 +19,7 @@ export default function LocalizedToolHeading({
   description,
   slug,
 }: LocalizedToolHeadingProps) {
-  const { t } = useLocalization();
+  const { t, language } = useLocalization();
 
   const categoryLabel =
     category === "pdf"
@@ -51,9 +52,18 @@ export default function LocalizedToolHeading({
   const translatedTitle = t(nameKey);
   const translatedDescription = t(descriptionKey);
 
-  const localizedTitle = translatedTitle === nameKey ? title : translatedTitle;
+  const extractImagesContent =
+    slug === "extract-images-from-pdf"
+      ? getToolContent(language, "extract-images-from-pdf")
+      : null;
+
+  const localizedTitle =
+    extractImagesContent?.title ??
+    (translatedTitle === nameKey ? title : translatedTitle);
+
   const localizedDescription =
-    translatedDescription === descriptionKey ? description : translatedDescription;
+    extractImagesContent?.intro ??
+    (translatedDescription === descriptionKey ? description : translatedDescription);
 
   return (
     <div className="tool-heading">

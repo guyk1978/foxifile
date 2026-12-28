@@ -517,6 +517,7 @@ export default function UploadSourceMenu({
                         position: "fixed",
                         top: menuPosition.top,
                         left: menuPosition.left,
+                        right: "auto",
                         width: 280,
                         minWidth: 280,
                         maxWidth: "calc(100vw - 24px)",

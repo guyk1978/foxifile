@@ -14,6 +14,7 @@ import CompressImageWorkspace from "@/features/image/CompressImageWorkspace";
 import FaviconGeneratorWorkspace from "@/features/image/FaviconGeneratorWorkspace";
 import SvgToPngWorkspace from "@/features/image/SvgToPngWorkspace";
 import PngToIcoWorkspace from "@/features/image/PngToIcoWorkspace";
+import PsdToPngWorkspace from "@/features/image/PsdToPngWorkspace";
 import ImageColorPickerWorkspace from "@/features/image/ImageColorPickerWorkspace";
 import ResizeImageWorkspace from "@/features/image/ResizeImageWorkspace";
 import ConvertImageWorkspace from "@/features/image/ConvertImageWorkspace";
@@ -29,6 +30,7 @@ import HeicToJpgWorkspace from "@/features/image/HeicToJpgWorkspace";
 import BlurRedactImageWorkspace from "@/features/image/BlurRedactImageWorkspace";
 import AddTextToImageWorkspace from "@/features/image/AddTextToImageWorkspace";
 import ImageCollageWorkspace from "@/features/image/ImageCollageWorkspace";
+import PhotoPrintWorkspace from "@/features/image/PhotoPrintWorkspace";
 import ToolPageShell from "@/components/tools/ToolPageShell";
 import LocalizedToolPlaceholder from "@/components/tools/LocalizedToolPlaceholder";
 import type { ToolDefinition } from "@/config/tools";
@@ -45,6 +47,7 @@ import PdfToExcelWorkspace from "@/features/pdf/PdfToExcelWorkspace";
 import WordToPdfWorkspace from "@/features/pdf/WordToPdfWorkspace";
 import ImagesToPdfWorkspace from "@/features/pdf/ImagesToPdfWorkspace";
 import PdfToImagesWorkspace from "@/features/pdf/PdfToImagesWorkspace";
+import ExtractImagesFromPdfWorkspace from "@/features/pdf/ExtractImagesFromPdfWorkspace";
 import EditPdfWorkspace from "@/features/pdf/EditPdfWorkspace";
 import AnnotatePdfWorkspace from "@/features/pdf/AnnotatePdfWorkspace";
 import CropPdfWorkspace from "@/features/pdf/CropPdfWorkspace";
@@ -146,6 +149,12 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       pageClassName = "pdf-to-images-page";
       workbenchClassName = "pdf-to-images-workbench";
       workspace = <PdfToImagesWorkspace />;
+      break;
+    case "extract-images-from-pdf":
+      headerPlacement = "workspace";
+      pageClassName = "extract-images-from-pdf-page";
+      workbenchClassName = "extract-images-from-pdf-workbench";
+      workspace = <ExtractImagesFromPdfWorkspace />;
       break;
 
     case "sign-pdf":
@@ -301,6 +310,10 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       headerPlacement = "workspace";
       workspace = <ImageCollageWorkspace />;
       break;
+      case "photo-print":
+      headerPlacement = "workspace";
+      workspace = <PhotoPrintWorkspace />;
+      break;
 
     case "circle-crop":
       pageClassName = "circle-crop-page";
@@ -332,6 +345,10 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
     case "svg-to-png":
       headerPlacement = "workspace";
       workspace = <SvgToPngWorkspace />;
+      break;
+    case "psd-to-png":
+      headerPlacement = "workspace";
+      workspace = <PsdToPngWorkspace />;
       break;
     case "png-to-ico":
       headerPlacement = "workspace";

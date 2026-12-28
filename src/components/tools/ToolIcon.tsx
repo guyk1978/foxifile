@@ -31,6 +31,7 @@ import {
   Image,
   ImagePlus,
   Images,
+  Printer,
   KeyRound,
   Layers,
   ListMinus,
@@ -73,6 +74,7 @@ const toolIcons: Record<string, LucideIcon> = {
   "word-to-pdf": FileText,
   "images-to-pdf": Images,
   "pdf-to-images": FileImage,
+  "extract-images-from-pdf": Images,
   "edit-pdf": Pencil,
   "annotate-pdf": Highlighter,
   "sign-pdf": PenLine,
@@ -104,6 +106,7 @@ const toolIcons: Record<string, LucideIcon> = {
   "blur-redact-image": Shield,
   "add-text-to-image": Type,
   "image-collage": Images,
+  "photo-print": Printer,
 
   "mp4-to-mp3": FileAudio,
   "mov-to-mp4": FileVideo,
