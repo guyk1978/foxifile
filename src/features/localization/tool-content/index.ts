@@ -956,6 +956,14 @@ import textDiffCheckerDe from "./text-diff-checker-de";
 import textDiffCheckerIt from "./text-diff-checker-it";
 import textDiffCheckerPt from "./text-diff-checker-pt";
 import textDiffCheckerRu from "./text-diff-checker-ru";
+import compareFoldersEn from "./compare-folders-en";
+import compareFoldersHe from "./compare-folders-he";
+import compareFoldersEs from "./compare-folders-es";
+import compareFoldersFr from "./compare-folders-fr";
+import compareFoldersDe from "./compare-folders-de";
+import compareFoldersIt from "./compare-folders-it";
+import compareFoldersPt from "./compare-folders-pt";
+import compareFoldersRu from "./compare-folders-ru";
 import textCaseConverterEn from "./text-case-converter-en";
 import textCaseConverterHe from "./text-case-converter-he";
 import textCaseConverterEs from "./text-case-converter-es";
@@ -972,6 +980,22 @@ import findReplaceTextDe from "./find-replace-text-de";
 import findReplaceTextIt from "./find-replace-text-it";
 import findReplaceTextPt from "./find-replace-text-pt";
 import findReplaceTextRu from "./find-replace-text-ru";
+import csvSplitterEn from "./csv-splitter-en";
+import csvSplitterHe from "./csv-splitter-he";
+import csvSplitterEs from "./csv-splitter-es";
+import csvSplitterFr from "./csv-splitter-fr";
+import csvSplitterDe from "./csv-splitter-de";
+import csvSplitterIt from "./csv-splitter-it";
+import csvSplitterPt from "./csv-splitter-pt";
+import csvSplitterRu from "./csv-splitter-ru";
+import bulkQrEn from "./bulk-qr-generator-en";
+import bulkQrHe from "./bulk-qr-generator-he";
+import bulkQrEs from "./bulk-qr-generator-es";
+import bulkQrFr from "./bulk-qr-generator-fr";
+import bulkQrDe from "./bulk-qr-generator-de";
+import bulkQrIt from "./bulk-qr-generator-it";
+import bulkQrPt from "./bulk-qr-generator-pt";
+import bulkQrRu from "./bulk-qr-generator-ru";
 const contentByTool : Record<
   ToolContentId,
   Partial<Record<LanguageCode, ToolContent>>
@@ -1538,7 +1562,35 @@ const contentByTool : Record<
     pt: textDiffCheckerPt,
     ru: textDiffCheckerRu
   },
-};
+  "csv-splitter": {
+    en: csvSplitterEn,
+    he: csvSplitterHe,
+    es: csvSplitterEs,
+    fr: csvSplitterFr,
+    de: csvSplitterDe,
+    it: csvSplitterIt,
+    pt: csvSplitterPt,
+    ru: csvSplitterRu
+  },  "compare-folders": {
+    en: compareFoldersEn,
+    he: compareFoldersHe,
+    es: compareFoldersEs,
+    fr: compareFoldersFr,
+    de: compareFoldersDe,
+    it: compareFoldersIt,
+    pt: compareFoldersPt,
+    ru: compareFoldersRu
+  },
+  "bulk-qr-generator": {
+    en: bulkQrEn,
+    he: bulkQrHe,
+    es: bulkQrEs,
+    fr: bulkQrFr,
+    de: bulkQrDe,
+    it: bulkQrIt,
+    pt: bulkQrPt,
+    ru: bulkQrRu
+  },};
 
 export function getToolContent(
   language: LanguageCode,

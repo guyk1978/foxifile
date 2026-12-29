@@ -1618,13 +1618,18 @@ export const dictionaries = {
   "tools.circle-crop.description": "Crop an image into a circle.",
   "tools.compare-pdf.name": "Compare PDF",
   "tools.compare-pdf.description": "Compare two PDF files and identify added or removed text page by page.",
+  "tools.compare-folders.name": "Compare Folders",
+  "tools.compare-folders.description": "Compare two folders recursively and identify added, missing, changed, and identical files.",
   "tools.compress-image.name": "Compress Image",
   "tools.compress-image.description": "Reduce image file size.",
   "tools.convert-image.name": "Convert Image",
   "tools.convert-image.description": "Convert images between popular formats.",
   "tools.crop-image.name": "Crop Image",
   "tools.crop-image.description": "Crop an image to the area you need.",
-  "tools.csv-to-json.name": "CSV to JSON",
+  "tools.csv-splitter.name": "CSV Splitter",
+  "tools.csv-splitter.description": "Split CSV files into smaller parts by row count.",
+  "tools.bulk-qr-generator.name": "Bulk QR Generator",
+  "tools.bulk-qr-generator.description": "Generate multiple QR codes from pasted text, CSV, or Excel files and download them together.",  "tools.csv-to-json.name": "CSV to JSON",
   "tools.csv-to-json.description": "Convert CSV data into JSON format.",
   "tools.data-storage-converter.name": "Data Storage Converter",
   "tools.data-storage-converter.description": "Convert between decimal and binary digital storage units, from bits to petabytes.",
@@ -1959,6 +1964,48 @@ export const dictionaries = {
   "removeDuplicateLines.copyError": "Could not copy the result.",
   "removeDuplicateLines.clearSuccess": "Content cleared.",
   "removeDuplicateLines.downloadSuccess": "Text file downloaded.",
+    "compareFolders.heading": "Compare Folders",
+    "compareFolders.description": "Compare two folders and find files that were added, removed, changed, or left unchanged.",
+    "compareFolders.firstFolder": "First folder",
+    "compareFolders.secondFolder": "Second folder",
+    "compareFolders.fileCount": "{count} files",
+    "compareFolders.firstFolderDescription": "Select the original folder to compare.",
+    "compareFolders.secondFolderDescription": "Select the folder to compare against the original.",
+    "compareFolders.replaceFolder": "Replace folder",
+    "compareFolders.chooseFolder": "Choose folder",
+    "compareFolders.chooseFolderToReplace": "Choose a folder to replace the current selection",
+    "compareFolders.cancel": "Cancel",
+    "compareFolders.privacyNotice": "Your folders are processed locally in your browser. No files are uploaded.",
+    "compareFolders.errorReadingFolder": "Could not read the selected folder.",
+    "compareFolders.errorDuplicatePaths": "Duplicate file paths were found. Please check the folder contents.",
+    "compareFolders.errorCryptoUnavailable": "Secure file comparison is unavailable in this browser.",
+    "compareFolders.errorComparison": "An error occurred while comparing the folders.",
+    "compareFolders.compare": "Compare folders",
+    "compareFolders.comparing": "Comparing...",
+    "compareFolders.removeFolder": "Remove folder",
+    "compareFolders.clear": "Clear",
+    "compareFolders.hashingProgress": "Comparing file contents: {current} of {total}",
+    "compareFolders.results": "Comparison results",
+    "compareFolders.downloadCsv": "Download CSV report",
+    "compareFolders.csvPath": "File path",
+    "compareFolders.csvStatus": "Status",
+    "compareFolders.csvFirstSize": "First folder size",
+    "compareFolders.csvSecondSize": "Second folder size",
+    "compareFolders.csvFirstHash": "First folder SHA-256",
+    "compareFolders.csvSecondHash": "Second folder SHA-256",
+    "compareFolders.filterResults": "Filter results",
+    "compareFolders.allStatuses": "All statuses",
+    "compareFolders.columnPath": "File path",
+    "compareFolders.columnStatus": "Status",
+    "compareFolders.columnFirstSize": "First folder",
+    "compareFolders.columnSecondSize": "Second folder",
+    "compareFolders.noFilteredResults": "No files match this filter.",
+    "compareFolders.showingResults": "Showing {count} results",
+    "compareFolders.noResultsYet": "Select two folders and compare them to see the results.",
+    "compareFolders.status.added": "Added",
+    "compareFolders.status.missing": "Missing",
+    "compareFolders.status.changed": "Changed",
+    "compareFolders.status.identical": "Identical",
     "textDiffChecker.added": "Added",
   "textDiffChecker.caseSensitive": "Case-sensitive matching",
   "textDiffChecker.clear": "Clear",
@@ -3637,6 +3684,77 @@ cancelling: "Cancelling...",
 "resizeImage.resizeFailures": "{count} failed.",
 "resizeImage.zipCreated": "ZIP archive created with {count} resized images.",
 "resizeImage.failedCreateZip": "Failed to create ZIP.",
+"csvSplitter.workspaceAriaLabel": "CSV Splitter workspace",
+  "bulkQr.workspaceAriaLabel": "Bulk QR Generator workspace",
+  "bulkQr.inputTitle": "QR code input",
+  "bulkQr.inputDescription": "Add one QR code per line, or upload a CSV or Excel file.",
+  "bulkQr.pasteTab": "Paste list",
+  "bulkQr.fileTab": "Upload file",
+  "bulkQr.pasteLabel": "Text list",
+  "bulkQr.pasteHint": "Enter one item per line. Each non-empty line becomes a separate QR code.",
+  "bulkQr.pastePlaceholder": "https://example.com\nHello world\nWi-Fi details...",
+  "bulkQr.chooseFile": "Choose a file",
+  "bulkQr.dropFile": "Drag and drop a CSV or Excel file here",
+  "bulkQr.fileTypes": "Supported formats: CSV, XLSX",
+  "bulkQr.removeFile": "Remove file",
+  "bulkQr.columnsTitle": "Choose columns",
+  "bulkQr.columnsDescription": "Select the column containing the QR content and optionally a column for labels.",
+  "bulkQr.sheetLabel": "Worksheet",
+  "bulkQr.contentColumn": "QR content column",
+  "bulkQr.labelColumn": "Label column (optional)",
+  "bulkQr.noLabelColumn": "No label",
+  "bulkQr.settingsTitle": "QR code settings",
+  "bulkQr.settingsDescription": "These settings apply to every QR code in this batch.",
+  "bulkQr.foregroundLabel": "Foreground color",
+  "bulkQr.backgroundLabel": "Background color",
+  "bulkQr.sizeLabel": "Image size",
+  "bulkQr.marginLabel": "Quiet zone",
+  "bulkQr.correctionLabel": "Error correction",
+  "bulkQr.validRows": "{count} QR codes ready",
+  "bulkQr.skippedRows": "{count} empty rows skipped",
+  "bulkQr.generatingPreview": "Generating preview...",
+    "bulkQr.generate": "Generate QR codes",
+    "bulkQr.downloadZip": "Download ZIP",
+  "bulkQr.resultsTitle": "Generated QR codes",
+  "bulkQr.resultsDescription": "Preview and download individual QR codes, or download the entire batch.",
+  "bulkQr.searchPlaceholder": "Search by label or content",
+  "bulkQr.previewCreated": "Preview ready",
+  "bulkQr.previewPending": "Preview not generated",
+  "bulkQr.previewError": "Could not generate this QR preview.",
+  "bulkQr.previewLimit": "Showing the first {count} items in the preview. The ZIP includes all valid items.",
+  "bulkQr.downloadPng": "Download PNG",
+  "bulkQr.print": "Print sheet",
+  "bulkQr.printTitle": "Bulk QR codes",
+  "bulkQr.creatingZip": "Creating ZIP...",
+  "bulkQr.zipProgress": "Creating QR codes: {current} of {total}",
+  "bulkQr.zipCreated": "ZIP archive created successfully.",
+  "bulkQr.error.emptyFile": "The selected file is empty.",
+  "bulkQr.error.noDataRows": "No data rows were found in the selected file.",
+  "bulkQr.error.noValidRows": "No valid QR content was found.",
+  "bulkQr.error.readFile": "Could not read the selected file.",
+  "bulkQr.error.unsupportedFile": "Unsupported file type. Choose a CSV or XLSX file.",
+  "bulkQr.error.singleDownload": "Could not download this QR code.",
+  "bulkQr.error.zip": "Could not create the ZIP archive.",
+  "bulkQr.error.print": "Could not prepare the print sheet.",
+"csvSplitter.uploadCsv": "Upload a CSV file",
+"csvSplitter.dragDropCsv": "Drag and drop your CSV file here",
+"csvSplitter.rowsPerFile": "Maximum data rows per file",
+"csvSplitter.rowsPerFileHint": "The header row is repeated in every part and is not counted.",
+"csvSplitter.splitCsv": "Split CSV file",
+"csvSplitter.splitting": "Splitting...",
+"csvSplitter.outputParts": "Output parts",
+"csvSplitter.dataRows": "{count} data rows",
+"csvSplitter.part": "Part {number}",
+"csvSplitter.download": "Download",
+"csvSplitter.downloadZip": "Download all parts as ZIP",
+"csvSplitter.creatingZip": "Creating ZIP...",
+"csvSplitter.clearFile": "Remove file",
+"csvSplitter.fileTooLarge": "The file is larger than the 100 MB limit.",
+"csvSplitter.invalidCsv": "The CSV file contains invalid quoting or formatting.",
+"csvSplitter.emptyCsv": "The CSV file is empty or could not be read.",
+"csvSplitter.noDataRows": "The CSV file contains a header but no data rows to split.",
+"csvSplitter.invalidRowLimit": "Enter a whole number greater than zero.",
+"csvSplitter.splitSuccess": "Created {count} CSV parts.",
 "csvToJson.workspaceAriaLabel": "CSV to JSON workspace",
 "csvToJson.addMoreCsvFiles": "Add more CSV files",
 "csvToJson.uploadCsvFiles": "Upload CSV files",
@@ -5475,12 +5593,18 @@ cancelling: "Cancelling...",
   "tools.circle-crop.description": "חיתוך תמונה לצורה עגולה.",
   "tools.compare-pdf.name": "השוואת קובצי PDF",
   "tools.compare-pdf.description": "השוואה בין שני קובצי PDF וזיהוי טקסט שנוסף או הוסר בכל עמוד.",
+  "tools.compare-folders.name": "השוואת תיקיות",
+  "tools.compare-folders.description": "השוו בין שתי תיקיות באופן רקורסיבי וזיהו קבצים שנוספו, חסרים, השתנו או נותרו זהים.",
   "tools.compress-image.name": "דחיסת תמונה",
   "tools.compress-image.description": "הקטנת גודל קובצי תמונה.",
   "tools.convert-image.name": "המרת תמונה",
   "tools.convert-image.description": "המרת תמונות בין פורמטים נפוצים.",
   "tools.crop-image.name": "חיתוך תמונה",
   "tools.crop-image.description": "חיתוך תמונה לאזור הרצוי.",
+  "tools.bulk-qr-generator.name": "מחולל קודי QR בכמות גדולה",
+  "tools.bulk-qr-generator.description": "יצירת קודי QR רבים מרשימת טקסט, קובצי CSV או Excel והורדתם יחד.",
+  "tools.csv-splitter.name": "מפצל CSV",
+  "tools.csv-splitter.description": "פיצול קובצי CSV לחלקים קטנים לפי מספר שורות.",
   "tools.csv-to-json.name": "המרת CSV ל־JSON",
   "tools.csv-to-json.description": "המרת נתוני CSV לפורמט JSON.",
   "tools.data-storage-converter.name": "ממיר יחידות אחסון נתונים",
@@ -5815,6 +5939,48 @@ cancelling: "Cancelling...",
   "removeDuplicateLines.copyError": "לא ניתן להעתיק את התוצאה.",
   "removeDuplicateLines.clearSuccess": "התוכן נוקה.",
   "removeDuplicateLines.downloadSuccess": "קובץ הטקסט הורד.",
+    "compareFolders.heading": "השוואת תיקיות",
+    "compareFolders.description": "השווה בין שתי תיקיות וזהה קבצים שנוספו, הוסרו, השתנו או נותרו זהים.",
+    "compareFolders.firstFolder": "תיקייה ראשונה",
+    "compareFolders.secondFolder": "תיקייה שנייה",
+    "compareFolders.fileCount": "{count} קבצים",
+    "compareFolders.firstFolderDescription": "בחר את התיקייה המקורית להשוואה.",
+    "compareFolders.secondFolderDescription": "בחר את התיקייה להשוואה מול התיקייה המקורית.",
+    "compareFolders.replaceFolder": "החלף תיקייה",
+    "compareFolders.chooseFolder": "בחירת תיקייה",
+    "compareFolders.chooseFolderToReplace": "בחר תיקייה להחלפת הבחירה הנוכחית",
+    "compareFolders.cancel": "ביטול",
+    "compareFolders.privacyNotice": "התיקיות מעובדות מקומית בדפדפן. הקבצים אינם מועלים לשרת.",
+    "compareFolders.errorReadingFolder": "לא ניתן לקרוא את התיקייה שנבחרה.",
+    "compareFolders.errorDuplicatePaths": "נמצאו נתיבי קבצים כפולים. בדוק את תוכן התיקיות.",
+    "compareFolders.errorCryptoUnavailable": "השוואת קבצים מאובטחת אינה זמינה בדפדפן זה.",
+    "compareFolders.errorComparison": "אירעה שגיאה במהלך השוואת התיקיות.",
+    "compareFolders.compare": "השווה תיקיות",
+    "compareFolders.comparing": "משווה...",
+    "compareFolders.removeFolder": "הסר תיקייה",
+    "compareFolders.clear": "נקה",
+    "compareFolders.hashingProgress": "משווה תוכן קבצים: {current} מתוך {total}",
+    "compareFolders.results": "תוצאות ההשוואה",
+    "compareFolders.downloadCsv": "הורד דוח CSV",
+    "compareFolders.csvPath": "נתיב הקובץ",
+    "compareFolders.csvStatus": "סטטוס",
+    "compareFolders.csvFirstSize": "גודל בתיקייה הראשונה",
+    "compareFolders.csvSecondSize": "גודל בתיקייה השנייה",
+    "compareFolders.csvFirstHash": "SHA-256 בתיקייה הראשונה",
+    "compareFolders.csvSecondHash": "SHA-256 בתיקייה השנייה",
+    "compareFolders.filterResults": "סינון תוצאות",
+    "compareFolders.allStatuses": "כל המצבים",
+    "compareFolders.columnPath": "נתיב הקובץ",
+    "compareFolders.columnStatus": "סטטוס",
+    "compareFolders.columnFirstSize": "תיקייה ראשונה",
+    "compareFolders.columnSecondSize": "תיקייה שנייה",
+    "compareFolders.noFilteredResults": "אין קבצים התואמים לסינון.",
+    "compareFolders.showingResults": "מוצגות {count} תוצאות",
+    "compareFolders.noResultsYet": "בחר שתי תיקיות והשווה ביניהן כדי לראות תוצאות.",
+    "compareFolders.status.added": "נוסף",
+    "compareFolders.status.missing": "חסר",
+    "compareFolders.status.changed": "השתנה",
+    "compareFolders.status.identical": "זהה",
     "textDiffChecker.added": "נוספו",
   "textDiffChecker.caseSensitive": "התאמה רגישה לאותיות רישיות",
   "textDiffChecker.clear": "נקה",
@@ -7492,6 +7658,79 @@ cancelling: "מבטל...",
 "resizeImage.resizeFailures": "{count} נכשלו.",
 "resizeImage.zipCreated": "נוצר קובץ ZIP עם {count} תמונות ששונה גודלן.",
 "resizeImage.failedCreateZip": "יצירת קובץ ZIP נכשלה.",
+"csvSplitter.workspaceAriaLabel": "סביבת עבודה לפיצול קובצי CSV",
+
+"bulkQr.workspaceAriaLabel": "סביבת עבודה ליצירת קודי QR בכמות גדולה",
+"bulkQr.inputTitle": "הזנת תוכן לקודי QR",
+"bulkQr.inputDescription": "הוסיפו תוכן אחד בכל שורה או העלו קובץ CSV או Excel.",
+"bulkQr.pasteTab": "הדבקת רשימה",
+"bulkQr.fileTab": "העלאת קובץ",
+"bulkQr.pasteLabel": "רשימת טקסט",
+"bulkQr.pasteHint": "הזינו פריט אחד בכל שורה. כל שורה שאינה ריקה תהפוך לקוד QR נפרד.",
+"bulkQr.pastePlaceholder": "https://example.com\nשלום עולם\nפרטי Wi-Fi...",
+"bulkQr.chooseFile": "בחירת קובץ",
+"bulkQr.dropFile": "גררו ושחררו כאן קובץ CSV או Excel",
+"bulkQr.fileTypes": "פורמטים נתמכים: CSV, XLSX",
+"bulkQr.removeFile": "הסרת הקובץ",
+"bulkQr.columnsTitle": "בחירת עמודות",
+"bulkQr.columnsDescription": "בחרו את העמודה שמכילה את תוכן קוד ה-QR, ובאופן אופציונלי עמודה לתוויות.",
+"bulkQr.sheetLabel": "גיליון",
+"bulkQr.contentColumn": "עמודת תוכן QR",
+"bulkQr.labelColumn": "עמודת תווית (אופציונלי)",
+"bulkQr.noLabelColumn": "ללא תווית",
+"bulkQr.settingsTitle": "הגדרות קודי QR",
+"bulkQr.settingsDescription": "ההגדרות האלה יחולו על כל קודי ה-QR באצווה.",
+"bulkQr.foregroundLabel": "צבע קדמי",
+"bulkQr.backgroundLabel": "צבע רקע",
+"bulkQr.sizeLabel": "גודל תמונה",
+"bulkQr.marginLabel": "שוליים שקטים",
+"bulkQr.correctionLabel": "רמת תיקון שגיאות",
+"bulkQr.validRows": "{count} קודי QR מוכנים",
+"bulkQr.skippedRows": "{count} שורות ריקות דולגו",
+"bulkQr.generatingPreview": "יוצר תצוגה מקדימה...",
+    "bulkQr.generate": "יצירת קודי QR",
+    "bulkQr.downloadZip": "הורדת ZIP",
+"bulkQr.resultsTitle": "קודי QR שנוצרו",
+"bulkQr.resultsDescription": "צפו בתצוגה מקדימה והורידו קודים בנפרד, או הורידו את כל האצווה.",
+"bulkQr.searchPlaceholder": "חיפוש לפי תווית או תוכן",
+"bulkQr.previewCreated": "התצוגה המקדימה מוכנה",
+"bulkQr.previewPending": "התצוגה המקדימה טרם נוצרה",
+"bulkQr.previewError": "לא ניתן ליצור תצוגה מקדימה של קוד QR זה.",
+"bulkQr.previewLimit": "מוצגים {count} הפריטים הראשונים בתצוגה המקדימה. קובץ ה-ZIP כולל את כל הפריטים התקינים.",
+"bulkQr.downloadPng": "הורדת PNG",
+"bulkQr.print": "הדפסת גיליון",
+"bulkQr.printTitle": "קודי QR בכמות גדולה",
+"bulkQr.creatingZip": "יוצר קובץ ZIP...",
+"bulkQr.zipProgress": "יוצר קודי QR: {current} מתוך {total}",
+"bulkQr.zipCreated": "קובץ ZIP נוצר בהצלחה.",
+"bulkQr.error.emptyFile": "הקובץ שנבחר ריק.",
+"bulkQr.error.noDataRows": "לא נמצאו שורות נתונים בקובץ שנבחר.",
+"bulkQr.error.noValidRows": "לא נמצא תוכן QR תקין.",
+"bulkQr.error.readFile": "לא ניתן לקרוא את הקובץ שנבחר.",
+"bulkQr.error.unsupportedFile": "סוג קובץ לא נתמך. בחרו קובץ CSV או XLSX.",
+"bulkQr.error.singleDownload": "לא ניתן להוריד את קוד ה-QR הזה.",
+"bulkQr.error.zip": "לא ניתן ליצור את קובץ ה-ZIP.",
+"bulkQr.error.print": "לא ניתן להכין את גיליון ההדפסה.",
+
+"csvSplitter.uploadCsv": "העלאת קובץ CSV",
+"csvSplitter.dragDropCsv": "גרור ושחרר כאן את קובץ ה־CSV",
+"csvSplitter.rowsPerFile": "מספר שורות נתונים מרבי בכל קובץ",
+"csvSplitter.rowsPerFileHint": "שורת הכותרת המקורית תופיע בכל חלק ואינה נספרת.",
+"csvSplitter.splitCsv": "פיצול קובץ CSV",
+"csvSplitter.splitting": "מפצל...",
+"csvSplitter.outputParts": "קובצי הפלט",
+"csvSplitter.dataRows": "{count} שורות נתונים",
+"csvSplitter.part": "חלק {number}",
+"csvSplitter.download": "הורדה",
+"csvSplitter.downloadZip": "הורדת כל החלקים כקובץ ZIP",
+"csvSplitter.creatingZip": "יוצר ZIP...",
+"csvSplitter.clearFile": "הסרת הקובץ",
+"csvSplitter.fileTooLarge": "הקובץ גדול ממגבלת 100 MB.",
+"csvSplitter.invalidCsv": "קובץ ה־CSV מכיל מרכאות או מבנה לא תקינים.",
+"csvSplitter.emptyCsv": "קובץ ה־CSV ריק או שלא ניתן לקרוא אותו.",
+"csvSplitter.noDataRows": "בקובץ יש כותרת אך אין שורות נתונים לפיצול.",
+"csvSplitter.invalidRowLimit": "יש להזין מספר שלם גדול מאפס.",
+"csvSplitter.splitSuccess": "נוצרו {count} חלקי CSV.",
 "csvToJson.workspaceAriaLabel": "סביבת עבודה להמרת CSV ל־JSON",
 "csvToJson.addMoreCsvFiles": "הוספת קובצי CSV נוספים",
 "csvToJson.uploadCsvFiles": "העלאת קובצי CSV",
@@ -9330,12 +9569,18 @@ cancelling: "מבטל...",
   "tools.circle-crop.description": "Recorta una imagen en forma de círculo.",
   "tools.compare-pdf.name": "Comparar PDF",
   "tools.compare-pdf.description": "Compara dos archivos PDF e identifica el texto añadido o eliminado en cada página.",
+  "tools.compare-folders.name": "Comparar carpetas",
+  "tools.compare-folders.description": "Compara dos carpetas de forma recursiva e identifica archivos añadidos, ausentes, modificados e idénticos.",
   "tools.compress-image.name": "Comprimir imagen",
   "tools.compress-image.description": "Reduce el tamaño de los archivos de imagen.",
   "tools.convert-image.name": "Convertir imagen",
   "tools.convert-image.description": "Convierte imágenes entre formatos populares.",
   "tools.crop-image.name": "Recortar imagen",
   "tools.crop-image.description": "Recorta una imagen al área que necesitas.",
+  "tools.bulk-qr-generator.name": "Generador masivo de códigos QR",
+  "tools.bulk-qr-generator.description": "Crea múltiples códigos QR desde texto, archivos CSV o Excel y descárgalos juntos.",
+  "tools.csv-splitter.name": "Divisor de CSV",
+  "tools.csv-splitter.description": "Divide archivos CSV en partes más pequeñas según el número de filas.",
   "tools.csv-to-json.name": "Convertir CSV a JSON",
   "tools.csv-to-json.description": "Convierte datos CSV al formato JSON.",
   "tools.data-storage-converter.name": "Convertidor de almacenamiento de datos",
@@ -9670,6 +9915,48 @@ cancelling: "מבטל...",
   "removeDuplicateLines.copyError": "No se pudo copiar el resultado.",
   "removeDuplicateLines.clearSuccess": "Contenido borrado.",
   "removeDuplicateLines.downloadSuccess": "Archivo de texto descargado.",
+    "compareFolders.heading": "Comparar carpetas",
+    "compareFolders.description": "Compara dos carpetas e identifica los archivos añadidos, eliminados, modificados o sin cambios.",
+    "compareFolders.firstFolder": "Primera carpeta",
+    "compareFolders.secondFolder": "Segunda carpeta",
+    "compareFolders.fileCount": "{count} archivos",
+    "compareFolders.firstFolderDescription": "Selecciona la carpeta original.",
+    "compareFolders.secondFolderDescription": "Selecciona la carpeta que deseas comparar con la original.",
+    "compareFolders.replaceFolder": "Reemplazar carpeta",
+    "compareFolders.chooseFolder": "Elegir carpeta",
+    "compareFolders.chooseFolderToReplace": "Elige una carpeta para reemplazar la selección actual",
+    "compareFolders.cancel": "Cancelar",
+    "compareFolders.privacyNotice": "Las carpetas se procesan localmente en tu navegador. No se suben archivos.",
+    "compareFolders.errorReadingFolder": "No se pudo leer la carpeta seleccionada.",
+    "compareFolders.errorDuplicatePaths": "Se encontraron rutas de archivo duplicadas. Comprueba el contenido de las carpetas.",
+    "compareFolders.errorCryptoUnavailable": "La comparación segura de archivos no está disponible en este navegador.",
+    "compareFolders.errorComparison": "Se produjo un error al comparar las carpetas.",
+    "compareFolders.compare": "Comparar carpetas",
+    "compareFolders.comparing": "Comparando...",
+    "compareFolders.removeFolder": "Quitar carpeta",
+    "compareFolders.clear": "Limpiar",
+    "compareFolders.hashingProgress": "Comparando contenido: {current} de {total}",
+    "compareFolders.results": "Resultados de la comparación",
+    "compareFolders.downloadCsv": "Descargar informe CSV",
+    "compareFolders.csvPath": "Ruta del archivo",
+    "compareFolders.csvStatus": "Estado",
+    "compareFolders.csvFirstSize": "Tamaño en la primera carpeta",
+    "compareFolders.csvSecondSize": "Tamaño en la segunda carpeta",
+    "compareFolders.csvFirstHash": "SHA-256 de la primera carpeta",
+    "compareFolders.csvSecondHash": "SHA-256 de la segunda carpeta",
+    "compareFolders.filterResults": "Filtrar resultados",
+    "compareFolders.allStatuses": "Todos los estados",
+    "compareFolders.columnPath": "Ruta del archivo",
+    "compareFolders.columnStatus": "Estado",
+    "compareFolders.columnFirstSize": "Primera carpeta",
+    "compareFolders.columnSecondSize": "Segunda carpeta",
+    "compareFolders.noFilteredResults": "Ningún archivo coincide con este filtro.",
+    "compareFolders.showingResults": "Mostrando {count} resultados",
+    "compareFolders.noResultsYet": "Selecciona dos carpetas y compáralas para ver los resultados.",
+    "compareFolders.status.added": "Añadido",
+    "compareFolders.status.missing": "Falta",
+    "compareFolders.status.changed": "Modificado",
+    "compareFolders.status.identical": "Idéntico",
     "textDiffChecker.added": "Añadidas",
   "textDiffChecker.caseSensitive": "Comparar mayúsculas y minúsculas",
   "textDiffChecker.clear": "Limpiar",
@@ -11350,6 +11637,177 @@ cancelling: "Cancelando...",
 "resizeImage.failedCreateZip": "No se pudo crear el archivo ZIP.",
 
 
+"csvSplitter.workspaceAriaLabel": "Espacio de trabajo para dividir archivos CSV",
+
+
+
+"bulkQr.workspaceAriaLabel": "Espacio de trabajo para generar códigos QR en lote",
+
+
+"bulkQr.inputTitle": "Contenido de los códigos QR",
+
+
+"bulkQr.inputDescription": "Añade un código QR por línea o sube un archivo CSV o Excel.",
+
+
+"bulkQr.pasteTab": "Pegar lista",
+
+
+"bulkQr.fileTab": "Subir archivo",
+
+
+"bulkQr.pasteLabel": "Lista de texto",
+
+
+"bulkQr.pasteHint": "Introduce un elemento por línea. Cada línea no vacía se convertirá en un código QR independiente.",
+
+
+"bulkQr.pastePlaceholder": "https://example.com\nHola mundo\nDatos de Wi-Fi...",
+
+
+"bulkQr.chooseFile": "Elegir archivo",
+
+
+"bulkQr.dropFile": "Arrastra y suelta aquí un archivo CSV o Excel",
+
+
+"bulkQr.fileTypes": "Formatos compatibles: CSV, XLSX",
+
+
+"bulkQr.removeFile": "Eliminar archivo",
+
+
+"bulkQr.columnsTitle": "Elegir columnas",
+
+
+"bulkQr.columnsDescription": "Selecciona la columna que contiene el contenido QR y, opcionalmente, otra para las etiquetas.",
+
+
+"bulkQr.sheetLabel": "Hoja",
+
+
+"bulkQr.contentColumn": "Columna de contenido QR",
+
+
+"bulkQr.labelColumn": "Columna de etiqueta (opcional)",
+
+
+"bulkQr.noLabelColumn": "Sin etiqueta",
+
+
+"bulkQr.settingsTitle": "Configuración de códigos QR",
+
+
+"bulkQr.settingsDescription": "Esta configuración se aplicará a todos los códigos QR del lote.",
+
+
+"bulkQr.foregroundLabel": "Color de primer plano",
+
+
+"bulkQr.backgroundLabel": "Color de fondo",
+
+
+"bulkQr.sizeLabel": "Tamaño de imagen",
+
+
+"bulkQr.marginLabel": "Margen de seguridad",
+
+
+"bulkQr.correctionLabel": "Corrección de errores",
+
+
+"bulkQr.validRows": "{count} códigos QR listos",
+
+
+"bulkQr.skippedRows": "Se omitieron {count} filas vacías",
+
+
+"bulkQr.generatingPreview": "Generando vista previa...",
+    "bulkQr.generate": "Generar códigos QR",
+    "bulkQr.downloadZip": "Descargar ZIP",
+
+
+"bulkQr.resultsTitle": "Códigos QR generados",
+
+
+"bulkQr.resultsDescription": "Previsualiza y descarga códigos QR individuales o descarga todo el lote.",
+
+
+"bulkQr.searchPlaceholder": "Buscar por etiqueta o contenido",
+
+
+"bulkQr.previewCreated": "Vista previa lista",
+
+
+"bulkQr.previewPending": "Vista previa no generada",
+
+
+"bulkQr.previewError": "No se pudo generar la vista previa de este código QR.",
+
+
+"bulkQr.previewLimit": "Se muestran los primeros {count} elementos de la vista previa. El ZIP incluye todos los elementos válidos.",
+
+
+"bulkQr.downloadPng": "Descargar PNG",
+
+
+"bulkQr.print": "Imprimir hoja",
+
+
+"bulkQr.printTitle": "Códigos QR en lote",
+
+
+"bulkQr.creatingZip": "Creando ZIP...",
+
+
+"bulkQr.zipProgress": "Creando códigos QR: {current} de {total}",
+
+
+"bulkQr.zipCreated": "El archivo ZIP se ha creado correctamente.",
+
+
+"bulkQr.error.emptyFile": "El archivo seleccionado está vacío.",
+
+
+"bulkQr.error.noDataRows": "No se encontraron filas de datos en el archivo seleccionado.",
+
+
+"bulkQr.error.noValidRows": "No se encontró contenido QR válido.",
+
+
+"bulkQr.error.readFile": "No se pudo leer el archivo seleccionado.",
+
+
+"bulkQr.error.unsupportedFile": "Tipo de archivo no compatible. Elige un archivo CSV o XLSX.",
+
+
+"bulkQr.error.singleDownload": "No se pudo descargar este código QR.",
+
+
+"bulkQr.error.zip": "No se pudo crear el archivo ZIP.",
+
+
+"bulkQr.error.print": "No se pudo preparar la hoja de impresión.",
+
+"csvSplitter.uploadCsv": "Subir un archivo CSV",
+"csvSplitter.dragDropCsv": "Arrastra y suelta aquí tu archivo CSV",
+"csvSplitter.rowsPerFile": "Máximo de filas de datos por archivo",
+"csvSplitter.rowsPerFileHint": "La fila de encabezado se repite en cada parte y no se cuenta.",
+"csvSplitter.splitCsv": "Dividir archivo CSV",
+"csvSplitter.splitting": "Dividiendo...",
+"csvSplitter.outputParts": "Partes resultantes",
+"csvSplitter.dataRows": "{count} filas de datos",
+"csvSplitter.part": "Parte {number}",
+"csvSplitter.download": "Descargar",
+"csvSplitter.downloadZip": "Descargar todas las partes como ZIP",
+"csvSplitter.creatingZip": "Creando ZIP...",
+"csvSplitter.clearFile": "Quitar archivo",
+"csvSplitter.fileTooLarge": "El archivo supera el límite de 100 MB.",
+"csvSplitter.invalidCsv": "El archivo CSV contiene comillas o formato no válidos.",
+"csvSplitter.emptyCsv": "El archivo CSV está vacío o no se pudo leer.",
+"csvSplitter.noDataRows": "El archivo contiene un encabezado, pero no hay filas de datos para dividir.",
+"csvSplitter.invalidRowLimit": "Introduce un número entero mayor que cero.",
+"csvSplitter.splitSuccess": "Se crearon {count} partes CSV.",
 "csvToJson.workspaceAriaLabel": "Espacio de trabajo para convertir CSV a JSON",
 "csvToJson.addMoreCsvFiles": "Añadir más archivos CSV",
 "csvToJson.uploadCsvFiles": "Subir archivos CSV",
@@ -13190,12 +13648,18 @@ cancelling: "Cancelando...",
   "tools.circle-crop.description": "Découpe une image en forme de cercle.",
   "tools.compare-pdf.name": "Comparer des PDF",
   "tools.compare-pdf.description": "Compare deux fichiers PDF et identifie le texte ajouté ou supprimé sur chaque page.",
+  "tools.compare-folders.name": "Comparer des dossiers",
+  "tools.compare-folders.description": "Comparez deux dossiers de manière récursive et identifiez les fichiers ajoutés, manquants, modifiés ou identiques.",
   "tools.compress-image.name": "Compresser une image",
   "tools.compress-image.description": "Réduit la taille des fichiers image.",
   "tools.convert-image.name": "Convertir une image",
   "tools.convert-image.description": "Convertit les images entre les formats courants.",
   "tools.crop-image.name": "Rogner une image",
   "tools.crop-image.description": "Rogne une image pour conserver la zone souhaitée.",
+  "tools.bulk-qr-generator.name": "Générateur de codes QR en lot",
+  "tools.bulk-qr-generator.description": "Créez plusieurs codes QR à partir de texte, de fichiers CSV ou Excel et téléchargez-les ensemble.",
+  "tools.csv-splitter.name": "Diviseur de CSV",
+  "tools.csv-splitter.description": "Divisez les fichiers CSV en plusieurs parties selon le nombre de lignes.",
   "tools.csv-to-json.name": "Convertir CSV en JSON",
   "tools.csv-to-json.description": "Convertit les données CSV au format JSON.",
   "tools.data-storage-converter.name": "Convertisseur d’unités de stockage",
@@ -13530,6 +13994,48 @@ cancelling: "Cancelando...",
   "removeDuplicateLines.copyError": "Impossible de copier le résultat.",
   "removeDuplicateLines.clearSuccess": "Contenu effacé.",
   "removeDuplicateLines.downloadSuccess": "Fichier texte téléchargé.",
+    "compareFolders.heading": "Comparer des dossiers",
+    "compareFolders.description": "Comparez deux dossiers et identifiez les fichiers ajoutés, supprimés, modifiés ou identiques.",
+    "compareFolders.firstFolder": "Premier dossier",
+    "compareFolders.secondFolder": "Deuxième dossier",
+    "compareFolders.fileCount": "{count} fichiers",
+    "compareFolders.firstFolderDescription": "Sélectionnez le dossier d’origine.",
+    "compareFolders.secondFolderDescription": "Sélectionnez le dossier à comparer au dossier d’origine.",
+    "compareFolders.replaceFolder": "Remplacer le dossier",
+    "compareFolders.chooseFolder": "Choisir un dossier",
+    "compareFolders.chooseFolderToReplace": "Choisissez un dossier pour remplacer la sélection actuelle",
+    "compareFolders.cancel": "Annuler",
+    "compareFolders.privacyNotice": "Les dossiers sont traités localement dans votre navigateur. Aucun fichier n’est envoyé.",
+    "compareFolders.errorReadingFolder": "Impossible de lire le dossier sélectionné.",
+    "compareFolders.errorDuplicatePaths": "Des chemins de fichiers en double ont été détectés. Vérifiez le contenu des dossiers.",
+    "compareFolders.errorCryptoUnavailable": "La comparaison sécurisée des fichiers n’est pas disponible dans ce navigateur.",
+    "compareFolders.errorComparison": "Une erreur s’est produite lors de la comparaison des dossiers.",
+    "compareFolders.compare": "Comparer les dossiers",
+    "compareFolders.comparing": "Comparaison...",
+    "compareFolders.removeFolder": "Retirer le dossier",
+    "compareFolders.clear": "Effacer",
+    "compareFolders.hashingProgress": "Comparaison du contenu : {current} sur {total}",
+    "compareFolders.results": "Résultats de la comparaison",
+    "compareFolders.downloadCsv": "Télécharger le rapport CSV",
+    "compareFolders.csvPath": "Chemin du fichier",
+    "compareFolders.csvStatus": "Statut",
+    "compareFolders.csvFirstSize": "Taille dans le premier dossier",
+    "compareFolders.csvSecondSize": "Taille dans le deuxième dossier",
+    "compareFolders.csvFirstHash": "SHA-256 du premier dossier",
+    "compareFolders.csvSecondHash": "SHA-256 du deuxième dossier",
+    "compareFolders.filterResults": "Filtrer les résultats",
+    "compareFolders.allStatuses": "Tous les statuts",
+    "compareFolders.columnPath": "Chemin du fichier",
+    "compareFolders.columnStatus": "Statut",
+    "compareFolders.columnFirstSize": "Premier dossier",
+    "compareFolders.columnSecondSize": "Deuxième dossier",
+    "compareFolders.noFilteredResults": "Aucun fichier ne correspond à ce filtre.",
+    "compareFolders.showingResults": "Affichage de {count} résultats",
+    "compareFolders.noResultsYet": "Sélectionnez deux dossiers et comparez-les pour afficher les résultats.",
+    "compareFolders.status.added": "Ajouté",
+    "compareFolders.status.missing": "Manquant",
+    "compareFolders.status.changed": "Modifié",
+    "compareFolders.status.identical": "Identique",
     "textDiffChecker.added": "Ajoutées",
   "textDiffChecker.caseSensitive": "Respecter la casse",
   "textDiffChecker.clear": "Effacer",
@@ -15211,6 +15717,177 @@ cancelling: "Annulation en cours...",
 "resizeImage.failedCreateZip": "Impossible de créer l’archive ZIP.",
 
 
+"csvSplitter.workspaceAriaLabel": "Espace de travail pour diviser les fichiers CSV",
+
+
+
+"bulkQr.workspaceAriaLabel": "Espace de travail pour générer des codes QR en lot",
+
+
+"bulkQr.inputTitle": "Contenu des codes QR",
+
+
+"bulkQr.inputDescription": "Ajoutez un code QR par ligne ou importez un fichier CSV ou Excel.",
+
+
+"bulkQr.pasteTab": "Coller une liste",
+
+
+"bulkQr.fileTab": "Importer un fichier",
+
+
+"bulkQr.pasteLabel": "Liste de texte",
+
+
+"bulkQr.pasteHint": "Saisissez un élément par ligne. Chaque ligne non vide devient un code QR distinct.",
+
+
+"bulkQr.pastePlaceholder": "https://example.com\nBonjour le monde\nInformations Wi-Fi...",
+
+
+"bulkQr.chooseFile": "Choisir un fichier",
+
+
+"bulkQr.dropFile": "Glissez-déposez un fichier CSV ou Excel ici",
+
+
+"bulkQr.fileTypes": "Formats pris en charge : CSV, XLSX",
+
+
+"bulkQr.removeFile": "Supprimer le fichier",
+
+
+"bulkQr.columnsTitle": "Choisir les colonnes",
+
+
+"bulkQr.columnsDescription": "Sélectionnez la colonne contenant le contenu QR et, si vous le souhaitez, une colonne pour les libellés.",
+
+
+"bulkQr.sheetLabel": "Feuille",
+
+
+"bulkQr.contentColumn": "Colonne du contenu QR",
+
+
+"bulkQr.labelColumn": "Colonne du libellé (facultatif)",
+
+
+"bulkQr.noLabelColumn": "Sans libellé",
+
+
+"bulkQr.settingsTitle": "Paramètres des codes QR",
+
+
+"bulkQr.settingsDescription": "Ces paramètres s'appliquent à tous les codes QR de ce lot.",
+
+
+"bulkQr.foregroundLabel": "Couleur de premier plan",
+
+
+"bulkQr.backgroundLabel": "Couleur d'arrière-plan",
+
+
+"bulkQr.sizeLabel": "Taille de l'image",
+
+
+"bulkQr.marginLabel": "Zone de silence",
+
+
+"bulkQr.correctionLabel": "Correction d'erreur",
+
+
+"bulkQr.validRows": "{count} codes QR prêts",
+
+
+"bulkQr.skippedRows": "{count} lignes vides ignorées",
+
+
+"bulkQr.generatingPreview": "Génération de l'aperçu...",
+    "bulkQr.generate": "Générer les codes QR",
+    "bulkQr.downloadZip": "Télécharger le ZIP",
+
+
+"bulkQr.resultsTitle": "Codes QR générés",
+
+
+"bulkQr.resultsDescription": "Prévisualisez et téléchargez chaque code QR séparément, ou téléchargez tout le lot.",
+
+
+"bulkQr.searchPlaceholder": "Rechercher par libellé ou contenu",
+
+
+"bulkQr.previewCreated": "Aperçu prêt",
+
+
+"bulkQr.previewPending": "Aperçu non généré",
+
+
+"bulkQr.previewError": "Impossible de générer l'aperçu de ce code QR.",
+
+
+"bulkQr.previewLimit": "Les {count} premiers éléments sont affichés dans l'aperçu. Le ZIP contient tous les éléments valides.",
+
+
+"bulkQr.downloadPng": "Télécharger le PNG",
+
+
+"bulkQr.print": "Imprimer la feuille",
+
+
+"bulkQr.printTitle": "Codes QR en lot",
+
+
+"bulkQr.creatingZip": "Création du ZIP...",
+
+
+"bulkQr.zipProgress": "Création des codes QR : {current} sur {total}",
+
+
+"bulkQr.zipCreated": "L'archive ZIP a été créée avec succès.",
+
+
+"bulkQr.error.emptyFile": "Le fichier sélectionné est vide.",
+
+
+"bulkQr.error.noDataRows": "Aucune ligne de données n'a été trouvée dans le fichier sélectionné.",
+
+
+"bulkQr.error.noValidRows": "Aucun contenu QR valide n'a été trouvé.",
+
+
+"bulkQr.error.readFile": "Impossible de lire le fichier sélectionné.",
+
+
+"bulkQr.error.unsupportedFile": "Type de fichier non pris en charge. Choisissez un fichier CSV ou XLSX.",
+
+
+"bulkQr.error.singleDownload": "Impossible de télécharger ce code QR.",
+
+
+"bulkQr.error.zip": "Impossible de créer l'archive ZIP.",
+
+
+"bulkQr.error.print": "Impossible de préparer la feuille d'impression.",
+
+"csvSplitter.uploadCsv": "Importer un fichier CSV",
+"csvSplitter.dragDropCsv": "Glissez-déposez votre fichier CSV ici",
+"csvSplitter.rowsPerFile": "Nombre maximal de lignes de données par fichier",
+"csvSplitter.rowsPerFileHint": "La ligne d'en-tête est répétée dans chaque partie et n'est pas comptée.",
+"csvSplitter.splitCsv": "Diviser le fichier CSV",
+"csvSplitter.splitting": "Division en cours...",
+"csvSplitter.outputParts": "Parties générées",
+"csvSplitter.dataRows": "{count} lignes de données",
+"csvSplitter.part": "Partie {number}",
+"csvSplitter.download": "Télécharger",
+"csvSplitter.downloadZip": "Télécharger toutes les parties en ZIP",
+"csvSplitter.creatingZip": "Création du ZIP...",
+"csvSplitter.clearFile": "Supprimer le fichier",
+"csvSplitter.fileTooLarge": "Le fichier dépasse la limite de 100 Mo.",
+"csvSplitter.invalidCsv": "Le fichier CSV contient des guillemets ou un format incorrect.",
+"csvSplitter.emptyCsv": "Le fichier CSV est vide ou n'a pas pu être lu.",
+"csvSplitter.noDataRows": "Le fichier contient un en-tête, mais aucune ligne de données à diviser.",
+"csvSplitter.invalidRowLimit": "Saisissez un nombre entier supérieur à zéro.",
+"csvSplitter.splitSuccess": "{count} parties CSV ont été créées.",
 "csvToJson.workspaceAriaLabel": "Espace de travail de conversion CSV en JSON",
 "csvToJson.addMoreCsvFiles": "Ajouter d'autres fichiers CSV",
 "csvToJson.uploadCsvFiles": "Importer des fichiers CSV",
@@ -17049,12 +17726,18 @@ cancelling: "Annulation en cours...",
   "tools.circle-crop.description": "Schneidet ein Bild kreisförmig zu.",
   "tools.compare-pdf.name": "PDF-Dateien vergleichen",
   "tools.compare-pdf.description": "Vergleicht zwei PDF-Dateien und erkennt seitenweise hinzugefügten oder entfernten Text.",
+  "tools.compare-folders.name": "Ordner vergleichen",
+  "tools.compare-folders.description": "Vergleichen Sie zwei Ordner rekursiv und erkennen Sie hinzugefügte, fehlende, geänderte und identische Dateien.",
   "tools.compress-image.name": "Bild komprimieren",
   "tools.compress-image.description": "Verringert die Dateigröße von Bildern.",
   "tools.convert-image.name": "Bild konvertieren",
   "tools.convert-image.description": "Konvertiert Bilder zwischen gängigen Formaten.",
   "tools.crop-image.name": "Bild zuschneiden",
   "tools.crop-image.description": "Schneidet ein Bild auf den gewünschten Bereich zu.",
+  "tools.bulk-qr-generator.name": "Bulk-QR-Code-Generator",
+  "tools.bulk-qr-generator.description": "Erstellen Sie mehrere QR-Codes aus Textlisten, CSV- oder Excel-Dateien und laden Sie sie gemeinsam herunter.",
+  "tools.csv-splitter.name": "CSV-Datei aufteilen",
+  "tools.csv-splitter.description": "CSV-Dateien anhand der Zeilenanzahl in kleinere Teile aufteilen.",
   "tools.csv-to-json.name": "CSV in JSON umwandeln",
   "tools.csv-to-json.description": "Konvertiert CSV-Daten in das JSON-Format.",
   "tools.data-storage-converter.name": "Datenspeicher-Umrechner",
@@ -17389,6 +18072,48 @@ cancelling: "Annulation en cours...",
   "removeDuplicateLines.copyError": "Das Ergebnis konnte nicht kopiert werden.",
   "removeDuplicateLines.clearSuccess": "Inhalt gelöscht.",
   "removeDuplicateLines.downloadSuccess": "Textdatei heruntergeladen.",
+    "compareFolders.heading": "Ordner vergleichen",
+    "compareFolders.description": "Vergleiche zwei Ordner und finde hinzugefügte, fehlende, geänderte und unveränderte Dateien.",
+    "compareFolders.firstFolder": "Erster Ordner",
+    "compareFolders.secondFolder": "Zweiter Ordner",
+    "compareFolders.fileCount": "{count} Dateien",
+    "compareFolders.firstFolderDescription": "Wähle den ursprünglichen Ordner aus.",
+    "compareFolders.secondFolderDescription": "Wähle den Ordner aus, der mit dem ursprünglichen Ordner verglichen werden soll.",
+    "compareFolders.replaceFolder": "Ordner ersetzen",
+    "compareFolders.chooseFolder": "Ordner auswählen",
+    "compareFolders.chooseFolderToReplace": "Wähle einen Ordner aus, um die aktuelle Auswahl zu ersetzen",
+    "compareFolders.cancel": "Abbrechen",
+    "compareFolders.privacyNotice": "Deine Ordner werden lokal im Browser verarbeitet. Es werden keine Dateien hochgeladen.",
+    "compareFolders.errorReadingFolder": "Der ausgewählte Ordner konnte nicht gelesen werden.",
+    "compareFolders.errorDuplicatePaths": "Doppelte Dateipfade gefunden. Überprüfe den Inhalt der Ordner.",
+    "compareFolders.errorCryptoUnavailable": "Ein sicherer Dateivergleich ist in diesem Browser nicht verfügbar.",
+    "compareFolders.errorComparison": "Beim Vergleichen der Ordner ist ein Fehler aufgetreten.",
+    "compareFolders.compare": "Ordner vergleichen",
+    "compareFolders.comparing": "Vergleiche...",
+    "compareFolders.removeFolder": "Ordner entfernen",
+    "compareFolders.clear": "Leeren",
+    "compareFolders.hashingProgress": "Dateiinhalte werden verglichen: {current} von {total}",
+    "compareFolders.results": "Vergleichsergebnisse",
+    "compareFolders.downloadCsv": "CSV-Bericht herunterladen",
+    "compareFolders.csvPath": "Dateipfad",
+    "compareFolders.csvStatus": "Status",
+    "compareFolders.csvFirstSize": "Größe im ersten Ordner",
+    "compareFolders.csvSecondSize": "Größe im zweiten Ordner",
+    "compareFolders.csvFirstHash": "SHA-256 des ersten Ordners",
+    "compareFolders.csvSecondHash": "SHA-256 des zweiten Ordners",
+    "compareFolders.filterResults": "Ergebnisse filtern",
+    "compareFolders.allStatuses": "Alle Status",
+    "compareFolders.columnPath": "Dateipfad",
+    "compareFolders.columnStatus": "Status",
+    "compareFolders.columnFirstSize": "Erster Ordner",
+    "compareFolders.columnSecondSize": "Zweiter Ordner",
+    "compareFolders.noFilteredResults": "Keine Dateien entsprechen diesem Filter.",
+    "compareFolders.showingResults": "{count} Ergebnisse werden angezeigt",
+    "compareFolders.noResultsYet": "Wähle zwei Ordner aus und vergleiche sie, um Ergebnisse anzuzeigen.",
+    "compareFolders.status.added": "Hinzugefügt",
+    "compareFolders.status.missing": "Fehlt",
+    "compareFolders.status.changed": "Geändert",
+    "compareFolders.status.identical": "Identisch",
     "textDiffChecker.added": "Hinzugefügt",
   "textDiffChecker.caseSensitive": "Groß- und Kleinschreibung beachten",
   "textDiffChecker.clear": "Leeren",
@@ -19069,6 +19794,177 @@ cancelling: "Wird abgebrochen...",
 "resizeImage.failedCreateZip": "Das ZIP-Archiv konnte nicht erstellt werden.",
 
 
+"csvSplitter.workspaceAriaLabel": "Arbeitsbereich zum Aufteilen von CSV-Dateien",
+
+
+
+"bulkQr.workspaceAriaLabel": "Arbeitsbereich zum Erstellen mehrerer QR-Codes",
+
+
+"bulkQr.inputTitle": "Inhalt der QR-Codes",
+
+
+"bulkQr.inputDescription": "Füge pro Zeile einen QR-Code hinzu oder lade eine CSV- oder Excel-Datei hoch.",
+
+
+"bulkQr.pasteTab": "Liste einfügen",
+
+
+"bulkQr.fileTab": "Datei hochladen",
+
+
+"bulkQr.pasteLabel": "Textliste",
+
+
+"bulkQr.pasteHint": "Gib ein Element pro Zeile ein. Jede nicht leere Zeile wird zu einem eigenen QR-Code.",
+
+
+"bulkQr.pastePlaceholder": "https://example.com\nHallo Welt\nWLAN-Daten...",
+
+
+"bulkQr.chooseFile": "Datei auswählen",
+
+
+"bulkQr.dropFile": "Ziehe eine CSV- oder Excel-Datei hierher",
+
+
+"bulkQr.fileTypes": "Unterstützte Formate: CSV, XLSX",
+
+
+"bulkQr.removeFile": "Datei entfernen",
+
+
+"bulkQr.columnsTitle": "Spalten auswählen",
+
+
+"bulkQr.columnsDescription": "Wähle die Spalte mit dem QR-Inhalt und optional eine Spalte für Bezeichnungen aus.",
+
+
+"bulkQr.sheetLabel": "Arbeitsblatt",
+
+
+"bulkQr.contentColumn": "Spalte mit QR-Inhalt",
+
+
+"bulkQr.labelColumn": "Spalte für Bezeichnung (optional)",
+
+
+"bulkQr.noLabelColumn": "Keine Bezeichnung",
+
+
+"bulkQr.settingsTitle": "QR-Code-Einstellungen",
+
+
+"bulkQr.settingsDescription": "Diese Einstellungen gelten für alle QR-Codes in diesem Stapel.",
+
+
+"bulkQr.foregroundLabel": "Vordergrundfarbe",
+
+
+"bulkQr.backgroundLabel": "Hintergrundfarbe",
+
+
+"bulkQr.sizeLabel": "Bildgröße",
+
+
+"bulkQr.marginLabel": "Ruhezone",
+
+
+"bulkQr.correctionLabel": "Fehlerkorrektur",
+
+
+"bulkQr.validRows": "{count} QR-Codes bereit",
+
+
+"bulkQr.skippedRows": "{count} leere Zeilen übersprungen",
+
+
+"bulkQr.generatingPreview": "Vorschau wird erstellt...",
+    "bulkQr.generate": "QR-Codes erstellen",
+    "bulkQr.downloadZip": "ZIP herunterladen",
+
+
+"bulkQr.resultsTitle": "Erstellte QR-Codes",
+
+
+"bulkQr.resultsDescription": "Sieh dir die Vorschau an und lade einzelne QR-Codes oder den gesamten Stapel herunter.",
+
+
+"bulkQr.searchPlaceholder": "Nach Bezeichnung oder Inhalt suchen",
+
+
+"bulkQr.previewCreated": "Vorschau bereit",
+
+
+"bulkQr.previewPending": "Vorschau noch nicht erstellt",
+
+
+"bulkQr.previewError": "Die Vorschau dieses QR-Codes konnte nicht erstellt werden.",
+
+
+"bulkQr.previewLimit": "Die ersten {count} Elemente werden in der Vorschau angezeigt. Das ZIP enthält alle gültigen Elemente.",
+
+
+"bulkQr.downloadPng": "PNG herunterladen",
+
+
+"bulkQr.print": "Übersicht drucken",
+
+
+"bulkQr.printTitle": "QR-Codes im Stapel",
+
+
+"bulkQr.creatingZip": "ZIP wird erstellt...",
+
+
+"bulkQr.zipProgress": "QR-Codes werden erstellt: {current} von {total}",
+
+
+"bulkQr.zipCreated": "Das ZIP-Archiv wurde erfolgreich erstellt.",
+
+
+"bulkQr.error.emptyFile": "Die ausgewählte Datei ist leer.",
+
+
+"bulkQr.error.noDataRows": "In der ausgewählten Datei wurden keine Datenzeilen gefunden.",
+
+
+"bulkQr.error.noValidRows": "Es wurde kein gültiger QR-Inhalt gefunden.",
+
+
+"bulkQr.error.readFile": "Die ausgewählte Datei konnte nicht gelesen werden.",
+
+
+"bulkQr.error.unsupportedFile": "Nicht unterstützter Dateityp. Wähle eine CSV- oder XLSX-Datei.",
+
+
+"bulkQr.error.singleDownload": "Dieser QR-Code konnte nicht heruntergeladen werden.",
+
+
+"bulkQr.error.zip": "Das ZIP-Archiv konnte nicht erstellt werden.",
+
+
+"bulkQr.error.print": "Die Druckübersicht konnte nicht vorbereitet werden.",
+
+"csvSplitter.uploadCsv": "CSV-Datei hochladen",
+"csvSplitter.dragDropCsv": "Ziehe deine CSV-Datei hierher",
+"csvSplitter.rowsPerFile": "Maximale Anzahl an Datenzeilen pro Datei",
+"csvSplitter.rowsPerFileHint": "Die Kopfzeile wird in jedem Teil wiederholt und nicht mitgezählt.",
+"csvSplitter.splitCsv": "CSV-Datei aufteilen",
+"csvSplitter.splitting": "Wird aufgeteilt...",
+"csvSplitter.outputParts": "Ausgabeteile",
+"csvSplitter.dataRows": "{count} Datenzeilen",
+"csvSplitter.part": "Teil {number}",
+"csvSplitter.download": "Herunterladen",
+"csvSplitter.downloadZip": "Alle Teile als ZIP herunterladen",
+"csvSplitter.creatingZip": "ZIP wird erstellt...",
+"csvSplitter.clearFile": "Datei entfernen",
+"csvSplitter.fileTooLarge": "Die Datei überschreitet die Grenze von 100 MB.",
+"csvSplitter.invalidCsv": "Die CSV-Datei enthält ungültige Anführungszeichen oder Formatierungen.",
+"csvSplitter.emptyCsv": "Die CSV-Datei ist leer oder konnte nicht gelesen werden.",
+"csvSplitter.noDataRows": "Die Datei enthält eine Kopfzeile, aber keine aufzuteilenden Datenzeilen.",
+"csvSplitter.invalidRowLimit": "Gib eine ganze Zahl größer als null ein.",
+"csvSplitter.splitSuccess": "{count} CSV-Teile wurden erstellt.",
 "csvToJson.workspaceAriaLabel": "Arbeitsbereich zur Konvertierung von CSV in JSON",
 "csvToJson.addMoreCsvFiles": "Weitere CSV-Dateien hinzufügen",
 "csvToJson.uploadCsvFiles": "CSV-Dateien hochladen",
@@ -20909,12 +21805,18 @@ cancelling: "Wird abgebrochen...",
   "tools.circle-crop.description": "Ritaglia un'immagine in forma circolare.",
   "tools.compare-pdf.name": "Confronta PDF",
   "tools.compare-pdf.description": "Confronta due file PDF e individua il testo aggiunto o rimosso in ogni pagina.",
+  "tools.compare-folders.name": "Confronta cartelle",
+  "tools.compare-folders.description": "Confronta due cartelle in modo ricorsivo e individua i file aggiunti, mancanti, modificati e identici.",
   "tools.compress-image.name": "Comprimi immagine",
   "tools.compress-image.description": "Riduce le dimensioni dei file immagine.",
   "tools.convert-image.name": "Converti immagine",
   "tools.convert-image.description": "Converte le immagini tra i formati più diffusi.",
   "tools.crop-image.name": "Ritaglia immagine",
   "tools.crop-image.description": "Ritaglia un'immagine nell'area desiderata.",
+  "tools.bulk-qr-generator.name": "Generatore massivo di codici QR",
+  "tools.bulk-qr-generator.description": "Crea più codici QR da testo, file CSV o Excel e scaricali insieme.",
+  "tools.csv-splitter.name": "Divisore CSV",
+  "tools.csv-splitter.description": "Dividi i file CSV in parti più piccole in base al numero di righe.",
   "tools.csv-to-json.name": "Converti CSV in JSON",
   "tools.csv-to-json.description": "Converte i dati CSV nel formato JSON.",
   "tools.data-storage-converter.name": "Convertitore di unità di archiviazione",
@@ -21249,6 +22151,48 @@ cancelling: "Wird abgebrochen...",
   "removeDuplicateLines.copyError": "Impossibile copiare il risultato.",
   "removeDuplicateLines.clearSuccess": "Contenuto cancellato.",
   "removeDuplicateLines.downloadSuccess": "File di testo scaricato.",
+    "compareFolders.heading": "Confronta cartelle",
+    "compareFolders.description": "Confronta due cartelle e individua i file aggiunti, mancanti, modificati o identici.",
+    "compareFolders.firstFolder": "Prima cartella",
+    "compareFolders.secondFolder": "Seconda cartella",
+    "compareFolders.fileCount": "{count} file",
+    "compareFolders.firstFolderDescription": "Seleziona la cartella originale.",
+    "compareFolders.secondFolderDescription": "Seleziona la cartella da confrontare con quella originale.",
+    "compareFolders.replaceFolder": "Sostituisci cartella",
+    "compareFolders.chooseFolder": "Scegli cartella",
+    "compareFolders.chooseFolderToReplace": "Scegli una cartella per sostituire la selezione attuale",
+    "compareFolders.cancel": "Annulla",
+    "compareFolders.privacyNotice": "Le cartelle vengono elaborate localmente nel browser. Nessun file viene caricato.",
+    "compareFolders.errorReadingFolder": "Impossibile leggere la cartella selezionata.",
+    "compareFolders.errorDuplicatePaths": "Sono stati trovati percorsi di file duplicati. Controlla il contenuto delle cartelle.",
+    "compareFolders.errorCryptoUnavailable": "Il confronto sicuro dei file non è disponibile in questo browser.",
+    "compareFolders.errorComparison": "Si è verificato un errore durante il confronto delle cartelle.",
+    "compareFolders.compare": "Confronta cartelle",
+    "compareFolders.comparing": "Confronto in corso...",
+    "compareFolders.removeFolder": "Rimuovi cartella",
+    "compareFolders.clear": "Cancella",
+    "compareFolders.hashingProgress": "Confronto del contenuto: {current} di {total}",
+    "compareFolders.results": "Risultati del confronto",
+    "compareFolders.downloadCsv": "Scarica rapporto CSV",
+    "compareFolders.csvPath": "Percorso file",
+    "compareFolders.csvStatus": "Stato",
+    "compareFolders.csvFirstSize": "Dimensione nella prima cartella",
+    "compareFolders.csvSecondSize": "Dimensione nella seconda cartella",
+    "compareFolders.csvFirstHash": "SHA-256 della prima cartella",
+    "compareFolders.csvSecondHash": "SHA-256 della seconda cartella",
+    "compareFolders.filterResults": "Filtra risultati",
+    "compareFolders.allStatuses": "Tutti gli stati",
+    "compareFolders.columnPath": "Percorso file",
+    "compareFolders.columnStatus": "Stato",
+    "compareFolders.columnFirstSize": "Prima cartella",
+    "compareFolders.columnSecondSize": "Seconda cartella",
+    "compareFolders.noFilteredResults": "Nessun file corrisponde a questo filtro.",
+    "compareFolders.showingResults": "Visualizzazione di {count} risultati",
+    "compareFolders.noResultsYet": "Seleziona due cartelle e confrontale per visualizzare i risultati.",
+    "compareFolders.status.added": "Aggiunto",
+    "compareFolders.status.missing": "Mancante",
+    "compareFolders.status.changed": "Modificato",
+    "compareFolders.status.identical": "Identico",
     "textDiffChecker.added": "Aggiunte",
   "textDiffChecker.caseSensitive": "Distingui maiuscole e minuscole",
   "textDiffChecker.clear": "Cancella",
@@ -22929,6 +23873,177 @@ cancelling: "Annullamento in corso...",
 "resizeImage.failedCreateZip": "Impossibile creare l'archivio ZIP.",
 
 
+"csvSplitter.workspaceAriaLabel": "Area di lavoro per dividere file CSV",
+
+
+
+"bulkQr.workspaceAriaLabel": "Area di lavoro per creare codici QR in blocco",
+
+
+"bulkQr.inputTitle": "Contenuto dei codici QR",
+
+
+"bulkQr.inputDescription": "Aggiungi un codice QR per riga oppure carica un file CSV o Excel.",
+
+
+"bulkQr.pasteTab": "Incolla elenco",
+
+
+"bulkQr.fileTab": "Carica file",
+
+
+"bulkQr.pasteLabel": "Elenco di testo",
+
+
+"bulkQr.pasteHint": "Inserisci un elemento per riga. Ogni riga non vuota diventerà un codice QR separato.",
+
+
+"bulkQr.pastePlaceholder": "https://example.com\nCiao mondo\nDati Wi-Fi...",
+
+
+"bulkQr.chooseFile": "Scegli file",
+
+
+"bulkQr.dropFile": "Trascina e rilascia qui un file CSV o Excel",
+
+
+"bulkQr.fileTypes": "Formati supportati: CSV, XLSX",
+
+
+"bulkQr.removeFile": "Rimuovi file",
+
+
+"bulkQr.columnsTitle": "Scegli colonne",
+
+
+"bulkQr.columnsDescription": "Seleziona la colonna che contiene il contenuto QR e, facoltativamente, una colonna per le etichette.",
+
+
+"bulkQr.sheetLabel": "Foglio di lavoro",
+
+
+"bulkQr.contentColumn": "Colonna del contenuto QR",
+
+
+"bulkQr.labelColumn": "Colonna etichetta (facoltativa)",
+
+
+"bulkQr.noLabelColumn": "Nessuna etichetta",
+
+
+"bulkQr.settingsTitle": "Impostazioni dei codici QR",
+
+
+"bulkQr.settingsDescription": "Queste impostazioni si applicano a tutti i codici QR del gruppo.",
+
+
+"bulkQr.foregroundLabel": "Colore in primo piano",
+
+
+"bulkQr.backgroundLabel": "Colore di sfondo",
+
+
+"bulkQr.sizeLabel": "Dimensione immagine",
+
+
+"bulkQr.marginLabel": "Zona di rispetto",
+
+
+"bulkQr.correctionLabel": "Correzione degli errori",
+
+
+"bulkQr.validRows": "{count} codici QR pronti",
+
+
+"bulkQr.skippedRows": "{count} righe vuote ignorate",
+
+
+"bulkQr.generatingPreview": "Generazione anteprima...",
+    "bulkQr.generate": "Genera codici QR",
+    "bulkQr.downloadZip": "Scarica ZIP",
+
+
+"bulkQr.resultsTitle": "Codici QR generati",
+
+
+"bulkQr.resultsDescription": "Visualizza l'anteprima e scarica i singoli codici QR oppure scarica l'intero gruppo.",
+
+
+"bulkQr.searchPlaceholder": "Cerca per etichetta o contenuto",
+
+
+"bulkQr.previewCreated": "Anteprima pronta",
+
+
+"bulkQr.previewPending": "Anteprima non generata",
+
+
+"bulkQr.previewError": "Impossibile generare l'anteprima di questo codice QR.",
+
+
+"bulkQr.previewLimit": "Nell'anteprima vengono mostrati i primi {count} elementi. Il file ZIP include tutti gli elementi validi.",
+
+
+"bulkQr.downloadPng": "Scarica PNG",
+
+
+"bulkQr.print": "Stampa foglio",
+
+
+"bulkQr.printTitle": "Codici QR in blocco",
+
+
+"bulkQr.creatingZip": "Creazione ZIP...",
+
+
+"bulkQr.zipProgress": "Creazione codici QR: {current} di {total}",
+
+
+"bulkQr.zipCreated": "Archivio ZIP creato correttamente.",
+
+
+"bulkQr.error.emptyFile": "Il file selezionato è vuoto.",
+
+
+"bulkQr.error.noDataRows": "Nel file selezionato non sono state trovate righe di dati.",
+
+
+"bulkQr.error.noValidRows": "Non è stato trovato alcun contenuto QR valido.",
+
+
+"bulkQr.error.readFile": "Impossibile leggere il file selezionato.",
+
+
+"bulkQr.error.unsupportedFile": "Tipo di file non supportato. Scegli un file CSV o XLSX.",
+
+
+"bulkQr.error.singleDownload": "Impossibile scaricare questo codice QR.",
+
+
+"bulkQr.error.zip": "Impossibile creare l'archivio ZIP.",
+
+
+"bulkQr.error.print": "Impossibile preparare il foglio di stampa.",
+
+"csvSplitter.uploadCsv": "Carica un file CSV",
+"csvSplitter.dragDropCsv": "Trascina e rilascia qui il file CSV",
+"csvSplitter.rowsPerFile": "Numero massimo di righe di dati per file",
+"csvSplitter.rowsPerFileHint": "La riga di intestazione viene ripetuta in ogni parte e non viene conteggiata.",
+"csvSplitter.splitCsv": "Dividi file CSV",
+"csvSplitter.splitting": "Divisione in corso...",
+"csvSplitter.outputParts": "Parti generate",
+"csvSplitter.dataRows": "{count} righe di dati",
+"csvSplitter.part": "Parte {number}",
+"csvSplitter.download": "Scarica",
+"csvSplitter.downloadZip": "Scarica tutte le parti come ZIP",
+"csvSplitter.creatingZip": "Creazione ZIP...",
+"csvSplitter.clearFile": "Rimuovi file",
+"csvSplitter.fileTooLarge": "Il file supera il limite di 100 MB.",
+"csvSplitter.invalidCsv": "Il file CSV contiene virgolette o formattazione non valide.",
+"csvSplitter.emptyCsv": "Il file CSV è vuoto o non è stato possibile leggerlo.",
+"csvSplitter.noDataRows": "Il file contiene un'intestazione ma nessuna riga di dati da dividere.",
+"csvSplitter.invalidRowLimit": "Inserisci un numero intero maggiore di zero.",
+"csvSplitter.splitSuccess": "Create {count} parti CSV.",
 "csvToJson.workspaceAriaLabel": "Area di lavoro per convertire CSV in JSON",
 "csvToJson.addMoreCsvFiles": "Aggiungi altri file CSV",
 "csvToJson.uploadCsvFiles": "Carica file CSV",
@@ -24769,12 +25884,18 @@ cancelling: "Annullamento in corso...",
   "tools.circle-crop.description": "Recorta uma imagem em formato circular.",
   "tools.compare-pdf.name": "Comparar PDFs",
   "tools.compare-pdf.description": "Compara dois arquivos PDF e identifica o texto adicionado ou removido em cada página.",
+  "tools.compare-folders.name": "Comparar pastas",
+  "tools.compare-folders.description": "Compare duas pastas recursivamente e identifique arquivos adicionados, ausentes, alterados e idênticos.",
   "tools.compress-image.name": "Comprimir imagem",
   "tools.compress-image.description": "Reduz o tamanho dos arquivos de imagem.",
   "tools.convert-image.name": "Converter imagem",
   "tools.convert-image.description": "Converte imagens entre formatos populares.",
   "tools.crop-image.name": "Cortar imagem",
   "tools.crop-image.description": "Recorta uma imagem para manter a área desejada.",
+  "tools.bulk-qr-generator.name": "Gerador em lote de códigos QR",
+  "tools.bulk-qr-generator.description": "Crie vários códigos QR a partir de texto, ficheiros CSV ou Excel e descarregue-os em conjunto.",
+  "tools.csv-splitter.name": "Divisor de CSV",
+  "tools.csv-splitter.description": "Divida ficheiros CSV em partes menores com base no número de linhas.",
   "tools.csv-to-json.name": "Converter CSV para JSON",
   "tools.csv-to-json.description": "Converte dados CSV para o formato JSON.",
   "tools.data-storage-converter.name": "Conversor de armazenamento de dados",
@@ -25109,6 +26230,48 @@ cancelling: "Annullamento in corso...",
   "removeDuplicateLines.copyError": "Não foi possível copiar o resultado.",
   "removeDuplicateLines.clearSuccess": "Conteúdo limpo.",
   "removeDuplicateLines.downloadSuccess": "Arquivo de texto baixado.",
+    "compareFolders.heading": "Comparar pastas",
+    "compareFolders.description": "Compare duas pastas e identifique arquivos adicionados, ausentes, alterados ou idênticos.",
+    "compareFolders.firstFolder": "Primeira pasta",
+    "compareFolders.secondFolder": "Segunda pasta",
+    "compareFolders.fileCount": "{count} arquivos",
+    "compareFolders.firstFolderDescription": "Selecione a pasta original.",
+    "compareFolders.secondFolderDescription": "Selecione a pasta que será comparada com a original.",
+    "compareFolders.replaceFolder": "Substituir pasta",
+    "compareFolders.chooseFolder": "Escolher pasta",
+    "compareFolders.chooseFolderToReplace": "Escolha uma pasta para substituir a seleção atual",
+    "compareFolders.cancel": "Cancelar",
+    "compareFolders.privacyNotice": "As pastas são processadas localmente no navegador. Nenhum arquivo é enviado.",
+    "compareFolders.errorReadingFolder": "Não foi possível ler a pasta selecionada.",
+    "compareFolders.errorDuplicatePaths": "Foram encontrados caminhos de arquivo duplicados. Verifique o conteúdo das pastas.",
+    "compareFolders.errorCryptoUnavailable": "A comparação segura de arquivos não está disponível neste navegador.",
+    "compareFolders.errorComparison": "Ocorreu um erro ao comparar as pastas.",
+    "compareFolders.compare": "Comparar pastas",
+    "compareFolders.comparing": "Comparando...",
+    "compareFolders.removeFolder": "Remover pasta",
+    "compareFolders.clear": "Limpar",
+    "compareFolders.hashingProgress": "Comparando conteúdo: {current} de {total}",
+    "compareFolders.results": "Resultados da comparação",
+    "compareFolders.downloadCsv": "Baixar relatório CSV",
+    "compareFolders.csvPath": "Caminho do arquivo",
+    "compareFolders.csvStatus": "Status",
+    "compareFolders.csvFirstSize": "Tamanho na primeira pasta",
+    "compareFolders.csvSecondSize": "Tamanho na segunda pasta",
+    "compareFolders.csvFirstHash": "SHA-256 da primeira pasta",
+    "compareFolders.csvSecondHash": "SHA-256 da segunda pasta",
+    "compareFolders.filterResults": "Filtrar resultados",
+    "compareFolders.allStatuses": "Todos os status",
+    "compareFolders.columnPath": "Caminho do arquivo",
+    "compareFolders.columnStatus": "Status",
+    "compareFolders.columnFirstSize": "Primeira pasta",
+    "compareFolders.columnSecondSize": "Segunda pasta",
+    "compareFolders.noFilteredResults": "Nenhum arquivo corresponde a este filtro.",
+    "compareFolders.showingResults": "Exibindo {count} resultados",
+    "compareFolders.noResultsYet": "Selecione duas pastas e compare-as para ver os resultados.",
+    "compareFolders.status.added": "Adicionado",
+    "compareFolders.status.missing": "Ausente",
+    "compareFolders.status.changed": "Alterado",
+    "compareFolders.status.identical": "Idêntico",
     "textDiffChecker.added": "Adicionadas",
   "textDiffChecker.caseSensitive": "Diferenciar maiúsculas e minúsculas",
   "textDiffChecker.clear": "Limpar",
@@ -26790,6 +27953,177 @@ cancelling: "A cancelar...",
 "resizeImage.failedCreateZip": "Não foi possível criar o arquivo ZIP.",
 
 
+"csvSplitter.workspaceAriaLabel": "Área de trabalho para dividir ficheiros CSV",
+
+
+
+"bulkQr.workspaceAriaLabel": "Área de trabalho para criar códigos QR em lote",
+
+
+"bulkQr.inputTitle": "Conteúdo dos códigos QR",
+
+
+"bulkQr.inputDescription": "Adicione um código QR por linha ou carregue um ficheiro CSV ou Excel.",
+
+
+"bulkQr.pasteTab": "Colar lista",
+
+
+"bulkQr.fileTab": "Carregar ficheiro",
+
+
+"bulkQr.pasteLabel": "Lista de texto",
+
+
+"bulkQr.pasteHint": "Introduza um elemento por linha. Cada linha não vazia torna-se num código QR separado.",
+
+
+"bulkQr.pastePlaceholder": "https://example.com\nOlá mundo\nDados de Wi-Fi...",
+
+
+"bulkQr.chooseFile": "Escolher ficheiro",
+
+
+"bulkQr.dropFile": "Arraste e largue aqui um ficheiro CSV ou Excel",
+
+
+"bulkQr.fileTypes": "Formatos suportados: CSV, XLSX",
+
+
+"bulkQr.removeFile": "Remover ficheiro",
+
+
+"bulkQr.columnsTitle": "Escolher colunas",
+
+
+"bulkQr.columnsDescription": "Selecione a coluna que contém o conteúdo QR e, opcionalmente, uma coluna para etiquetas.",
+
+
+"bulkQr.sheetLabel": "Folha de cálculo",
+
+
+"bulkQr.contentColumn": "Coluna do conteúdo QR",
+
+
+"bulkQr.labelColumn": "Coluna da etiqueta (opcional)",
+
+
+"bulkQr.noLabelColumn": "Sem etiqueta",
+
+
+"bulkQr.settingsTitle": "Definições dos códigos QR",
+
+
+"bulkQr.settingsDescription": "Estas definições aplicam-se a todos os códigos QR deste lote.",
+
+
+"bulkQr.foregroundLabel": "Cor do primeiro plano",
+
+
+"bulkQr.backgroundLabel": "Cor de fundo",
+
+
+"bulkQr.sizeLabel": "Tamanho da imagem",
+
+
+"bulkQr.marginLabel": "Zona de proteção",
+
+
+"bulkQr.correctionLabel": "Correção de erros",
+
+
+"bulkQr.validRows": "{count} códigos QR prontos",
+
+
+"bulkQr.skippedRows": "{count} linhas vazias ignoradas",
+
+
+"bulkQr.generatingPreview": "A gerar pré-visualização...",
+    "bulkQr.generate": "Gerar códigos QR",
+    "bulkQr.downloadZip": "Baixar ZIP",
+
+
+"bulkQr.resultsTitle": "Códigos QR gerados",
+
+
+"bulkQr.resultsDescription": "Pré-visualize e transfira códigos QR individuais ou transfira todo o lote.",
+
+
+"bulkQr.searchPlaceholder": "Pesquisar por etiqueta ou conteúdo",
+
+
+"bulkQr.previewCreated": "Pré-visualização pronta",
+
+
+"bulkQr.previewPending": "Pré-visualização não gerada",
+
+
+"bulkQr.previewError": "Não foi possível gerar a pré-visualização deste código QR.",
+
+
+"bulkQr.previewLimit": "São apresentados os primeiros {count} elementos na pré-visualização. O ZIP inclui todos os elementos válidos.",
+
+
+"bulkQr.downloadPng": "Transferir PNG",
+
+
+"bulkQr.print": "Imprimir folha",
+
+
+"bulkQr.printTitle": "Códigos QR em lote",
+
+
+"bulkQr.creatingZip": "A criar ZIP...",
+
+
+"bulkQr.zipProgress": "A criar códigos QR: {current} de {total}",
+
+
+"bulkQr.zipCreated": "O arquivo ZIP foi criado com sucesso.",
+
+
+"bulkQr.error.emptyFile": "O ficheiro selecionado está vazio.",
+
+
+"bulkQr.error.noDataRows": "Não foram encontradas linhas de dados no ficheiro selecionado.",
+
+
+"bulkQr.error.noValidRows": "Não foi encontrado conteúdo QR válido.",
+
+
+"bulkQr.error.readFile": "Não foi possível ler o ficheiro selecionado.",
+
+
+"bulkQr.error.unsupportedFile": "Tipo de ficheiro não suportado. Escolha um ficheiro CSV ou XLSX.",
+
+
+"bulkQr.error.singleDownload": "Não foi possível transferir este código QR.",
+
+
+"bulkQr.error.zip": "Não foi possível criar o arquivo ZIP.",
+
+
+"bulkQr.error.print": "Não foi possível preparar a folha de impressão.",
+
+"csvSplitter.uploadCsv": "Carregar um ficheiro CSV",
+"csvSplitter.dragDropCsv": "Arraste e largue o ficheiro CSV aqui",
+"csvSplitter.rowsPerFile": "Número máximo de linhas de dados por ficheiro",
+"csvSplitter.rowsPerFileHint": "A linha de cabeçalho é repetida em cada parte e não é contabilizada.",
+"csvSplitter.splitCsv": "Dividir ficheiro CSV",
+"csvSplitter.splitting": "A dividir...",
+"csvSplitter.outputParts": "Partes resultantes",
+"csvSplitter.dataRows": "{count} linhas de dados",
+"csvSplitter.part": "Parte {number}",
+"csvSplitter.download": "Transferir",
+"csvSplitter.downloadZip": "Transferir todas as partes como ZIP",
+"csvSplitter.creatingZip": "A criar ZIP...",
+"csvSplitter.clearFile": "Remover ficheiro",
+"csvSplitter.fileTooLarge": "O ficheiro excede o limite de 100 MB.",
+"csvSplitter.invalidCsv": "O ficheiro CSV contém aspas ou formatação inválidas.",
+"csvSplitter.emptyCsv": "O ficheiro CSV está vazio ou não foi possível lê-lo.",
+"csvSplitter.noDataRows": "O ficheiro contém um cabeçalho, mas não tem linhas de dados para dividir.",
+"csvSplitter.invalidRowLimit": "Introduza um número inteiro superior a zero.",
+"csvSplitter.splitSuccess": "Foram criadas {count} partes CSV.",
 "csvToJson.workspaceAriaLabel": "Área de trabalho para converter CSV em JSON",
 "csvToJson.addMoreCsvFiles": "Adicionar mais ficheiros CSV",
 "csvToJson.uploadCsvFiles": "Carregar ficheiros CSV",
@@ -28631,12 +29965,18 @@ cancelling: "A cancelar...",
   "tools.circle-crop.description": "Обрезает изображение в форме круга.",
   "tools.compare-pdf.name": "Сравнить PDF",
   "tools.compare-pdf.description": "Сравнивает два PDF-файла и определяет добавленный или удалённый текст на каждой странице.",
+  "tools.compare-folders.name": "Сравнение папок",
+  "tools.compare-folders.description": "Рекурсивно сравнивает две папки и определяет добавленные, отсутствующие, изменённые и идентичные файлы.",
   "tools.compress-image.name": "Сжать изображение",
   "tools.compress-image.description": "Уменьшает размер файлов изображений.",
   "tools.convert-image.name": "Конвертировать изображение",
   "tools.convert-image.description": "Преобразует изображения между популярными форматами.",
   "tools.crop-image.name": "Обрезать изображение",
   "tools.crop-image.description": "Обрезает изображение до нужной области.",
+  "tools.bulk-qr-generator.name": "Массовый генератор QR-кодов",
+  "tools.bulk-qr-generator.description": "Создавайте несколько QR-кодов из текста, файлов CSV или Excel и скачивайте их вместе.",
+  "tools.csv-splitter.name": "Разделитель CSV",
+  "tools.csv-splitter.description": "Разделяйте CSV-файлы на части по количеству строк.",
   "tools.csv-to-json.name": "Конвертер CSV в JSON",
   "tools.csv-to-json.description": "Преобразует данные CSV в формат JSON.",
   "tools.data-storage-converter.name": "Конвертер единиц хранения данных",
@@ -28971,6 +30311,48 @@ cancelling: "A cancelar...",
   "removeDuplicateLines.copyError": "Не удалось скопировать результат.",
   "removeDuplicateLines.clearSuccess": "Содержимое очищено.",
   "removeDuplicateLines.downloadSuccess": "Текстовый файл скачан.",
+    "compareFolders.heading": "Сравнение папок",
+    "compareFolders.description": "Сравните две папки и найдите добавленные, отсутствующие, изменённые и неизменённые файлы.",
+    "compareFolders.firstFolder": "Первая папка",
+    "compareFolders.secondFolder": "Вторая папка",
+    "compareFolders.fileCount": "Файлов: {count}",
+    "compareFolders.firstFolderDescription": "Выберите исходную папку.",
+    "compareFolders.secondFolderDescription": "Выберите папку для сравнения с исходной.",
+    "compareFolders.replaceFolder": "Заменить папку",
+    "compareFolders.chooseFolder": "Выбрать папку",
+    "compareFolders.chooseFolderToReplace": "Выберите папку, чтобы заменить текущий выбор",
+    "compareFolders.cancel": "Отмена",
+    "compareFolders.privacyNotice": "Папки обрабатываются локально в браузере. Файлы не загружаются на сервер.",
+    "compareFolders.errorReadingFolder": "Не удалось прочитать выбранную папку.",
+    "compareFolders.errorDuplicatePaths": "Обнаружены повторяющиеся пути файлов. Проверьте содержимое папок.",
+    "compareFolders.errorCryptoUnavailable": "Безопасное сравнение файлов недоступно в этом браузере.",
+    "compareFolders.errorComparison": "При сравнении папок произошла ошибка.",
+    "compareFolders.compare": "Сравнить папки",
+    "compareFolders.comparing": "Сравнение...",
+    "compareFolders.removeFolder": "Удалить папку",
+    "compareFolders.clear": "Очистить",
+    "compareFolders.hashingProgress": "Сравнение содержимого файлов: {current} из {total}",
+    "compareFolders.results": "Результаты сравнения",
+    "compareFolders.downloadCsv": "Скачать отчёт CSV",
+    "compareFolders.csvPath": "Путь к файлу",
+    "compareFolders.csvStatus": "Статус",
+    "compareFolders.csvFirstSize": "Размер в первой папке",
+    "compareFolders.csvSecondSize": "Размер во второй папке",
+    "compareFolders.csvFirstHash": "SHA-256 первой папки",
+    "compareFolders.csvSecondHash": "SHA-256 второй папки",
+    "compareFolders.filterResults": "Фильтр результатов",
+    "compareFolders.allStatuses": "Все статусы",
+    "compareFolders.columnPath": "Путь к файлу",
+    "compareFolders.columnStatus": "Статус",
+    "compareFolders.columnFirstSize": "Первая папка",
+    "compareFolders.columnSecondSize": "Вторая папка",
+    "compareFolders.noFilteredResults": "Нет файлов, соответствующих фильтру.",
+    "compareFolders.showingResults": "Показано результатов: {count}",
+    "compareFolders.noResultsYet": "Выберите две папки и сравните их, чтобы увидеть результаты.",
+    "compareFolders.status.added": "Добавлен",
+    "compareFolders.status.missing": "Отсутствует",
+    "compareFolders.status.changed": "Изменён",
+    "compareFolders.status.identical": "Идентичен",
     "textDiffChecker.added": "Добавлено",
   "textDiffChecker.caseSensitive": "Учитывать регистр",
   "textDiffChecker.clear": "Очистить",
@@ -30655,6 +32037,177 @@ cancelling: "Отмена...",
 "resizeImage.failedCreateZip": "Не удалось создать ZIP-архив.",
 
 
+"csvSplitter.workspaceAriaLabel": "Рабочая область для разделения CSV-файлов",
+
+
+
+"bulkQr.workspaceAriaLabel": "Рабочая область для массового создания QR-кодов",
+
+
+"bulkQr.inputTitle": "Содержимое QR-кодов",
+
+
+"bulkQr.inputDescription": "Добавьте содержимое для одного QR-кода в каждой строке или загрузите файл CSV или Excel.",
+
+
+"bulkQr.pasteTab": "Вставить список",
+
+
+"bulkQr.fileTab": "Загрузить файл",
+
+
+"bulkQr.pasteLabel": "Текстовый список",
+
+
+"bulkQr.pasteHint": "Введите один элемент в каждой строке. Каждая непустая строка станет отдельным QR-кодом.",
+
+
+"bulkQr.pastePlaceholder": "https://example.com\nПривет, мир\nДанные Wi-Fi...",
+
+
+"bulkQr.chooseFile": "Выбрать файл",
+
+
+"bulkQr.dropFile": "Перетащите сюда файл CSV или Excel",
+
+
+"bulkQr.fileTypes": "Поддерживаемые форматы: CSV, XLSX",
+
+
+"bulkQr.removeFile": "Удалить файл",
+
+
+"bulkQr.columnsTitle": "Выбор столбцов",
+
+
+"bulkQr.columnsDescription": "Выберите столбец с содержимым QR-кода и при необходимости столбец с названиями.",
+
+
+"bulkQr.sheetLabel": "Лист",
+
+
+"bulkQr.contentColumn": "Столбец с содержимым QR",
+
+
+"bulkQr.labelColumn": "Столбец с названием (необязательно)",
+
+
+"bulkQr.noLabelColumn": "Без названия",
+
+
+"bulkQr.settingsTitle": "Настройки QR-кодов",
+
+
+"bulkQr.settingsDescription": "Эти настройки применяются ко всем QR-кодам в наборе.",
+
+
+"bulkQr.foregroundLabel": "Цвет переднего плана",
+
+
+"bulkQr.backgroundLabel": "Цвет фона",
+
+
+"bulkQr.sizeLabel": "Размер изображения",
+
+
+"bulkQr.marginLabel": "Защитное поле",
+
+
+"bulkQr.correctionLabel": "Коррекция ошибок",
+
+
+"bulkQr.validRows": "Готово QR-кодов: {count}",
+
+
+"bulkQr.skippedRows": "Пропущено пустых строк: {count}",
+
+
+"bulkQr.generatingPreview": "Создание предварительного просмотра...",
+    "bulkQr.generate": "Создать QR-коды",
+    "bulkQr.downloadZip": "Скачать ZIP",
+
+
+"bulkQr.resultsTitle": "Созданные QR-коды",
+
+
+"bulkQr.resultsDescription": "Просматривайте и скачивайте отдельные QR-коды или скачайте весь набор.",
+
+
+"bulkQr.searchPlaceholder": "Поиск по названию или содержимому",
+
+
+"bulkQr.previewCreated": "Предварительный просмотр готов",
+
+
+"bulkQr.previewPending": "Предварительный просмотр не создан",
+
+
+"bulkQr.previewError": "Не удалось создать предварительный просмотр этого QR-кода.",
+
+
+"bulkQr.previewLimit": "В предварительном просмотре показаны первые {count} элементов. ZIP-файл содержит все корректные элементы.",
+
+
+"bulkQr.downloadPng": "Скачать PNG",
+
+
+"bulkQr.print": "Печать листа",
+
+
+"bulkQr.printTitle": "Массовое создание QR-кодов",
+
+
+"bulkQr.creatingZip": "Создание ZIP...",
+
+
+"bulkQr.zipProgress": "Создание QR-кодов: {current} из {total}",
+
+
+"bulkQr.zipCreated": "ZIP-архив успешно создан.",
+
+
+"bulkQr.error.emptyFile": "Выбранный файл пуст.",
+
+
+"bulkQr.error.noDataRows": "В выбранном файле не найдены строки с данными.",
+
+
+"bulkQr.error.noValidRows": "Не найдено допустимое содержимое QR-кода.",
+
+
+"bulkQr.error.readFile": "Не удалось прочитать выбранный файл.",
+
+
+"bulkQr.error.unsupportedFile": "Неподдерживаемый тип файла. Выберите файл CSV или XLSX.",
+
+
+"bulkQr.error.singleDownload": "Не удалось скачать этот QR-код.",
+
+
+"bulkQr.error.zip": "Не удалось создать ZIP-архив.",
+
+
+"bulkQr.error.print": "Не удалось подготовить лист для печати.",
+
+"csvSplitter.uploadCsv": "Загрузить CSV-файл",
+"csvSplitter.dragDropCsv": "Перетащите CSV-файл сюда",
+"csvSplitter.rowsPerFile": "Максимальное количество строк данных в файле",
+"csvSplitter.rowsPerFileHint": "Строка заголовка повторяется в каждой части и не учитывается.",
+"csvSplitter.splitCsv": "Разделить CSV-файл",
+"csvSplitter.splitting": "Разделение...",
+"csvSplitter.outputParts": "Созданные части",
+"csvSplitter.dataRows": "{count} строк данных",
+"csvSplitter.part": "Часть {number}",
+"csvSplitter.download": "Скачать",
+"csvSplitter.downloadZip": "Скачать все части в ZIP",
+"csvSplitter.creatingZip": "Создание ZIP...",
+"csvSplitter.clearFile": "Удалить файл",
+"csvSplitter.fileTooLarge": "Размер файла превышает ограничение 100 МБ.",
+"csvSplitter.invalidCsv": "CSV-файл содержит неправильные кавычки или форматирование.",
+"csvSplitter.emptyCsv": "CSV-файл пуст или не удалось его прочитать.",
+"csvSplitter.noDataRows": "В файле есть заголовок, но нет строк данных для разделения.",
+"csvSplitter.invalidRowLimit": "Введите целое число больше нуля.",
+"csvSplitter.splitSuccess": "Создано частей CSV: {count}.",
 "csvToJson.workspaceAriaLabel": "Рабочая область для преобразования CSV в JSON",
 "csvToJson.addMoreCsvFiles": "Добавить ещё CSV-файлы",
 "csvToJson.uploadCsvFiles": "Загрузить CSV-файлы",

@@ -465,6 +465,14 @@ export const converterTools: ToolDefinition[] = [
     description: "Convert Excel spreadsheets into PDF files."
   },
   {
+    slug: "csv-splitter",
+    name: "CSV Splitter",
+    category: "converter",
+    categories: ["Converters", "Spreadsheets & Data", "Batch Processing"],
+    tags: ["csv", "split", "splitter", "spreadsheet", "rows", "converter", "batch", "data"],
+    description: "Split large CSV files into smaller parts by row count."
+  },
+  {
     slug: "csv-to-json",
     name: "CSV to JSON",
     category: "converter",
@@ -612,6 +620,14 @@ description: "Convert between watts, kilowatts, megawatts, horsepower, BTU/h, an
 
 export const productivityTools: ToolDefinition[] = [
   {
+    slug: "compare-folders",
+    name: "Compare Folders",
+    category: "productivity",
+    categories: ["Productivity Tools", "File Management"],
+    tags: ["compare-folders", "folder-comparison", "directory-comparison", "file-diff", "compare-files", "folder-sync", "productivity"],
+    description: "Compare two folders recursively, identify added, missing, changed and identical files, and download a CSV comparison report.",
+  },
+  {
     slug: "sticky-notes",
     name: "Sticky Notes",
     category: "productivity",
@@ -626,6 +642,14 @@ export const productivityTools: ToolDefinition[] = [
     categories: ["Productivity Tools"],
     tags: ["qr-code", "qr-generator", "barcode", "url", "wifi", "contact", "productivity"],
     description: "Create QR codes for websites, text, Wi-Fi networks and contact details.",
+  },
+  {
+    slug: "bulk-qr-generator",
+    name: "Bulk QR Generator",
+    category: "productivity",
+    categories: ["Productivity Tools", "Batch Processing"],
+    tags: ["bulk-qr", "bulk-qr-generator", "qr-code", "qr-generator", "batch", "csv", "excel", "productivity"],
+    description: "Generate multiple QR codes from pasted text, CSV, or Excel files and download them individually or as a ZIP archive.",
   },
   {
     slug: "word-counter",

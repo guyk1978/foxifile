@@ -7,6 +7,7 @@ import FlacToMp3Workspace from "@/features/converters/FlacToMp3Workspace";
 import ExcelToCsvWorkspace from "@/features/converters/ExcelToCsvWorkspace";
 import ExcelToPdfWorkspace from "@/features/converters/ExcelToPdfWorkspace";
 import CsvToJsonWorkspace from "@/features/converters/CsvToJsonWorkspace";
+import CsvSplitterWorkspace from "@/features/converters/CsvSplitterWorkspace";
 import EpubToPdfWorkspace from "@/features/converters/EpubToPdfWorkspace";
 import HtmlToPdfWorkspace from "@/features/converters/HtmlToPdfWorkspace";
 import MovToMp4Workspace from "@/features/converters/MovToMp4Workspace";
@@ -63,6 +64,7 @@ import FillPdfFormsWorkspace from "@/features/pdf/FillPdfFormsWorkspace";
 import type { ReactNode } from "react";
 import StickyNotesWorkspace from "@/features/productivity/StickyNotesWorkspace";
 import QrCodeGeneratorWorkspace from "@/features/productivity/qr-code-generator/QrCodeGeneratorWorkspace";
+import BulkQrGeneratorWorkspace from "@/features/productivity/bulk-qr-generator/BulkQrGeneratorWorkspace";
 import WordCounterWorkspace from "@/features/productivity/word-counter/WordCounterWorkspace";
 import TextCaseConverterWorkspace from "@/features/productivity/text-case-converter/TextCaseConverterWorkspace";
 import FindReplaceTextWorkspace from "@/features/productivity/find-replace-text/FindReplaceTextWorkspace";
@@ -70,6 +72,7 @@ import JsonFormatterWorkspace from "@/features/productivity/json-formatter/JsonF
 import MarkdownEditorWorkspace from "@/features/productivity/markdown-editor/MarkdownEditorWorkspace";
 import RemoveDuplicateLinesWorkspace from "@/features/productivity/remove-duplicate-lines/RemoveDuplicateLinesWorkspace";
 import TextDiffCheckerWorkspace from "@/features/productivity/text-diff-checker/TextDiffCheckerWorkspace";
+import CompareFoldersWorkspace from "@/features/productivity/compare-folders/CompareFoldersWorkspace";
 import PasswordGeneratorWorkspace from "@/features/productivity/password-generator/PasswordGeneratorWorkspace";
 import WeightConverterWorkspace from "@/features/weight-converter/WeightConverterWorkspace";
 import LengthConverterWorkspace from "@/features/length-converter/LengthConverterWorkspace";
@@ -406,6 +409,10 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
       headerPlacement = "workspace";
       workspace = <ExcelToPdfWorkspace />;
       break;
+    case "csv-splitter":
+      headerPlacement = "workspace";
+      workspace = <CsvSplitterWorkspace />;
+      break;
     case "csv-to-json":
       headerPlacement = "workspace";
       workspace = <CsvToJsonWorkspace />;
@@ -468,6 +475,9 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
 
       break;
 
+    case "bulk-qr-generator":
+      workspace = <BulkQrGeneratorWorkspace />;
+      break;
     case "word-counter":
       workspace = <WordCounterWorkspace />;
       break;
@@ -484,7 +494,14 @@ export default function ToolPage({ tool }: { tool: ToolDefinition }) {
     case "markdown-editor":
 
       workspace = <MarkdownEditorWorkspace />;
-      break;    case "text-diff-checker":
+      break;
+
+    case "compare-folders":
+      headerPlacement = "workspace";
+      pageClassName = "compare-folders-page";
+      workspace = <CompareFoldersWorkspace />;
+      break;
+    case "text-diff-checker":
 
       workspace = <TextDiffCheckerWorkspace />;
       break;
