@@ -5,22 +5,22 @@ import useLocalization from "@/features/localization/useLocalization";
 
 const trustItems = [
   {
-    icon: "01",
+    icon: "1",
     title: "trust.local.title",
     description: "trust.local.description",
   },
   {
-    icon: "02",
+    icon: "2",
     title: "trust.upload.title",
     description: "trust.upload.description",
   },
   {
-    icon: "03",
+    icon: "3",
     title: "trust.controls.title",
     description: "trust.controls.description",
   },
   {
-    icon: "04",
+    icon: "4",
     title: "trust.policy.title",
     description: "trust.policy.description",
   },
@@ -50,11 +50,7 @@ export default function SiteTrustSignals() {
         </div>
 
         <div className="ff-trust-links">
-          <Link href="/privacy" className="ff-trust-link">
-            {t("trust.privacyLink")}
-          </Link>
-
-          <a
+<a
             className="ff-trust-link"
             href="https://transparencyreport.google.com/safe-browsing/search?url=foxifile.com"
             target="_blank"

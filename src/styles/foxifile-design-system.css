@@ -8327,75 +8327,77 @@ html[data-theme="dark"] .ff-scroll-to-top {
 
 /* =========================================================
    FoxiFile Tool Explanation
-   Scoped styles for localized tool content sections.
+   Shared localized explanation section - readable typography.
    ========================================================= */
 
 .ff-tool-explanation {
   width: 100%;
-  margin: 36px auto 32px;
+  margin: 44px auto 40px;
   padding: 0;
-  color: var(--ff-text);
+  color: #111111;
 }
 
 .ff-tool-explanation__inner {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 32px;
+  padding: 38px;
   background: var(--ff-surface-soft);
   border: 1px solid var(--ff-border);
-  border-radius: 18px;
+  border-radius: 20px;
 }
 
 .ff-tool-explanation__header {
-  max-width: 760px;
-  margin: 0 auto 30px;
+  max-width: 820px;
+  margin: 0 auto 34px;
   text-align: center;
 }
 
 .ff-tool-explanation__header h2 {
-  margin: 0 0 12px;
-  color: var(--ff-text);
-  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
-  font-weight: 700;
+  margin: 0 0 16px;
+  color: #111111;
+  font-size: clamp(1.8rem, 3vw, 2.25rem);
+  font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.025em;
 }
 
 .ff-tool-explanation__header p {
   margin: 0;
-  color: var(--ff-text-muted);
-  font-size: 1rem;
-  line-height: 1.8;
+  color: #111111;
+  font-size: clamp(1.08rem, 1.5vw, 1.18rem);
+  font-weight: 450;
+  line-height: 1.9;
 }
 
 .ff-tool-explanation__sections {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .ff-tool-explanation__section {
   min-width: 0;
-  padding: 22px;
+  padding: 26px;
   background: var(--ff-surface);
   border: 1px solid var(--ff-border);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .ff-tool-explanation__section h3 {
-  margin: 0 0 12px;
-  color: var(--ff-text);
-  font-size: 1.05rem;
-  font-weight: 650;
-  line-height: 1.45;
+  margin: 0 0 16px;
+  color: #111111;
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.5;
 }
 
 .ff-tool-explanation__section p {
-  margin: 0 0 10px;
-  color: var(--ff-text-muted);
-  font-size: 0.94rem;
-  line-height: 1.75;
+  margin: 0 0 14px;
+  color: #111111;
+  font-size: 1.06rem;
+  font-weight: 450;
+  line-height: 1.9;
 }
 
 .ff-tool-explanation__section p:last-child {
@@ -8404,73 +8406,122 @@ html[data-theme="dark"] .ff-scroll-to-top {
 
 .ff-tool-explanation__section ul {
   display: grid;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding-inline-start: 20px;
-  color: var(--ff-text-muted);
-  font-size: 0.94rem;
-  line-height: 1.7;
+  gap: 11px;
+  margin: 16px 0 0;
+  padding-inline-start: 24px;
+  color: #111111;
+  font-size: 1.06rem;
+  font-weight: 450;
+  line-height: 1.85;
 }
 
 .ff-tool-explanation__section li {
-  padding-inline-start: 3px;
+  padding-inline-start: 4px;
 }
 
 .ff-tool-explanation__footer {
   display: flex;
   justify-content: center;
-  margin-top: 26px;
+  margin-top: 30px;
 }
 
 .ff-tool-explanation__footer a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 9px 17px;
+  min-height: 48px;
+  padding: 11px 22px;
   border: 1px solid var(--ff-border);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--ff-surface);
-  color: var(--ff-text);
-  font-size: 0.92rem;
-  font-weight: 600;
-  line-height: 1.4;
+  color: #111111;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
   text-decoration: none;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .ff-tool-explanation__footer a:hover {
   background: var(--ff-surface-soft);
-  border-color: #AFC2D8;
+  border-color: #8EA9C9;
 }
 
 .ff-tool-explanation__footer a:focus-visible {
-  outline: 2px solid var(--ff-text);
+  outline: 2px solid #2563EB;
   outline-offset: 4px;
+}
+
+/* Dark theme: all explanation text remains clearly white. */
+html[data-theme="dark"] .ff-tool-explanation {
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .ff-tool-explanation__header h2,
+html[data-theme="dark"] .ff-tool-explanation__header p,
+html[data-theme="dark"] .ff-tool-explanation__section h3,
+html[data-theme="dark"] .ff-tool-explanation__section p,
+html[data-theme="dark"] .ff-tool-explanation__section ul,
+html[data-theme="dark"] .ff-tool-explanation__section li,
+html[data-theme="dark"] .ff-tool-explanation__footer a {
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
+  border-color: #789BCB;
+}
+
+/* Light theme: explicit black text, including paragraphs and lists. */
+html[data-theme="light"] .ff-tool-explanation,
+html[data-theme="light"] .ff-tool-explanation__header h2,
+html[data-theme="light"] .ff-tool-explanation__header p,
+html[data-theme="light"] .ff-tool-explanation__section h3,
+html[data-theme="light"] .ff-tool-explanation__section p,
+html[data-theme="light"] .ff-tool-explanation__section ul,
+html[data-theme="light"] .ff-tool-explanation__section li,
+html[data-theme="light"] .ff-tool-explanation__footer a {
+  color: #111111;
 }
 
 @media (max-width: 700px) {
   .ff-tool-explanation {
-    margin-top: 28px;
+    margin: 30px auto 28px;
   }
 
   .ff-tool-explanation__inner {
-    padding: 22px 16px;
-    border-radius: 14px;
+    padding: 26px 18px;
+    border-radius: 16px;
   }
 
   .ff-tool-explanation__header {
-    margin-bottom: 22px;
+    margin-bottom: 26px;
     text-align: start;
+  }
+
+  .ff-tool-explanation__header h2 {
+    font-size: 1.65rem;
+  }
+
+  .ff-tool-explanation__header p {
+    font-size: 1.06rem;
   }
 
   .ff-tool-explanation__sections {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 14px;
   }
 
   .ff-tool-explanation__section {
-    padding: 18px;
+    padding: 21px 18px;
+  }
+
+  .ff-tool-explanation__section h3 {
+    font-size: 1.14rem;
+  }
+
+  .ff-tool-explanation__section p,
+  .ff-tool-explanation__section ul {
+    font-size: 1.02rem;
   }
 
   .ff-tool-explanation__footer {
@@ -8478,11 +8529,11 @@ html[data-theme="dark"] .ff-scroll-to-top {
   }
 }
 
-/* Tool explanation - dark theme interaction */
-html[data-theme="dark"] .ff-tool-explanation__footer a:hover {
-  border-color: #5278B5;
+@media (prefers-reduced-motion: reduce) {
+  .ff-tool-explanation__footer a {
+    transition: none;
+  }
 }
-
 /* FoxiFile homepage hero */
 .ff-home-intro {
   width: 100%;
@@ -11664,3 +11715,1401 @@ html[data-theme="dark"] section[role="dialog"][aria-labelledby="ff-global-upload
 }
 
 /* END FF GLOBAL UPLOAD CONFIRMATION DIALOG DESIGN */
+/* Global How it works cards */
+.ff-global-panel.ff-global-how-it-works {
+  padding: 56px 0 64px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ff-global-how-it-works h2 {
+  margin: 0 0 24px;
+  color: var(--ff-text);
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.ff-global-how-it-works .ff-process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.ff-global-how-it-works .ff-process-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 14px 16px;
+  gap: 9px;
+  border: none;
+  border-radius: 36px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+  text-align: center;
+}
+
+.ff-global-how-it-works .ff-process-step-number {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--ff-text);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ff-global-how-it-works .ff-process-step-image {
+  display: block;
+  width: 100%;
+  max-width: 165px;
+  height: 145px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.ff-global-how-it-works .ff-process-step strong {
+  display: block;
+  width: 100%;
+  color: var(--ff-text);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ff-global-how-it-works .ff-process-step p {
+  width: 100%;
+  max-width: 290px;
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+@media (max-width: 720px) {
+  .ff-global-panel.ff-global-how-it-works {
+    padding: 36px 0 44px;
+  }
+
+  .ff-global-how-it-works h2 {
+    margin-bottom: 18px;
+    font-size: 40px;
+    line-height: 1.15;
+  }
+
+  .ff-global-how-it-works .ff-process-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .ff-global-how-it-works .ff-process-step {
+    padding: 14px 14px 16px;
+    border-radius: 32px;
+  }
+
+  .ff-global-how-it-works .ff-process-step-image {
+    max-width: 150px;
+    height: 130px;
+  }
+
+  .ff-global-how-it-works .ff-process-step strong {
+    font-size: 19px;
+  }
+}
+
+/* ==========================================================
+   GLOBAL_FAQ_TOOLS_REDESIGN_20261230
+   Global FAQ and Choose a tool sections
+   ========================================================== */
+
+/* FAQ section */
+
+.ff-global-panel.ff-global-faq {
+  width: 100%;
+  min-width: 0;
+  padding: 42px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--ff-surface-soft);
+  color: var(--ff-text);
+}
+
+.ff-global-panel.ff-global-faq > h2 {
+  margin: 0 0 28px;
+  color: var(--ff-text);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ff-global-faq .ff-faq-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.ff-global-faq .ff-faq-item {
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid var(--ff-border);
+  border-radius: 22px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+}
+
+.ff-global-faq .ff-faq-item h3 {
+  margin: 0 0 13px;
+  color: var(--ff-text);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.ff-global-faq .ff-faq-item p {
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+/* Choose a tool section */
+
+.ff-global-panel.ff-global-tool-selection {
+  width: 100%;
+  min-width: 0;
+  padding: 42px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--ff-primary-soft);
+  color: var(--ff-text);
+}
+
+.ff-global-tool-selection > h2 {
+  margin: 0 0 30px;
+  color: var(--ff-text);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ff-global-tool-selection .ff-home-tool-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ff-global-tool-selection .ff-home-category {
+  min-width: 0;
+  padding: 26px;
+  border: 1px solid var(--ff-border);
+  border-radius: 24px;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+}
+
+.ff-global-tool-selection .ff-home-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.ff-global-tool-selection .ff-home-category-title {
+  margin: 0;
+  color: var(--ff-text);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ff-global-tool-selection .ff-home-category-link {
+  color: var(--ff-primary);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ff-global-tool-selection .ff-home-category-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+  .ff-global-faq .ff-faq-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .ff-global-panel.ff-global-faq,
+  .ff-global-panel.ff-global-tool-selection {
+    padding: 24px 18px;
+    border-radius: 24px;
+  }
+
+  .ff-global-panel.ff-global-faq > h2,
+  .ff-global-tool-selection > h2 {
+    margin-bottom: 22px;
+    font-size: 27px;
+  }
+
+  .ff-global-faq .ff-faq-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .ff-global-faq .ff-faq-item {
+    padding: 21px;
+    border-radius: 19px;
+  }
+
+  .ff-global-faq .ff-faq-item h3 {
+    font-size: 19px;
+  }
+
+  .ff-global-faq .ff-faq-item p {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .ff-global-tool-selection .ff-home-tool-sections {
+    gap: 16px;
+  }
+
+  .ff-global-tool-selection .ff-home-category {
+    padding: 19px;
+    border-radius: 20px;
+  }
+
+  .ff-global-tool-selection .ff-home-category-title {
+    font-size: 20px;
+  }
+
+  .ff-global-tool-selection .ff-home-category-header {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+}
+/* ==========================================================
+   GLOBAL_PINK_SECTIONS_20261230
+   Full-width soft pink backgrounds for global sections
+   ========================================================== */
+
+.ff-global-panel.ff-global-faq,
+.ff-global-panel.ff-global-tool-selection {
+  width: 100%;
+  max-width: none;
+  padding: 76px 32px;
+  border: 0;
+  border-radius: 0;
+  background: #FCEEF3;
+  color: var(--ff-text);
+}
+
+.ff-global-panel.ff-global-faq > h2,
+.ff-global-tool-selection > h2 {
+  color: var(--ff-text);
+}
+
+html[data-theme="dark"] .ff-global-panel.ff-global-faq,
+html[data-theme="dark"] .ff-global-panel.ff-global-tool-selection,
+[data-theme="dark"] .ff-global-panel.ff-global-faq,
+[data-theme="dark"] .ff-global-panel.ff-global-tool-selection {
+  background: #30232A;
+}
+
+@media (max-width: 720px) {
+  .ff-global-panel.ff-global-faq,
+  .ff-global-panel.ff-global-tool-selection {
+    padding: 52px 18px;
+    border-radius: 0;
+  }
+}
+
+/* GLOBAL_TRANSPARENT_SECTIONS_20261230 */
+
+.ff-global-sections .ff-global-panel.ff-global-faq,
+.ff-global-sections .ff-global-panel.ff-global-tool-selection {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  opacity: 1;
+  border: 0;
+  border-radius: 0;
+  padding-top: 76px;
+  padding-bottom: 76px;
+}
+
+@media (max-width: 720px) {
+  .ff-global-sections .ff-global-panel.ff-global-faq,
+  .ff-global-sections .ff-global-panel.ff-global-tool-selection {
+    padding: 52px 18px;
+  }
+}
+/* TOOL_EXPLANATION_FULL_WIDTH_TRANSPARENT_20261230 */
+
+.ff-tool-explanation {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.ff-tool-explanation .ff-tool-explanation__inner {
+  width: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+/* CENTERED_LARGE_CHOOSE_TOOL_TITLE_20261230 */
+
+.ff-global-tool-selection > h2 {
+  width: 100%;
+  margin: 0 0 42px;
+  text-align: center;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+@media (max-width: 720px) {
+  .ff-global-tool-selection > h2 {
+    margin-bottom: 30px;
+    font-size: 40px;
+  }
+}
+/* TOOL_CATEGORY_CLEAN_LARGE_CARDS_20261230 */
+
+.ff-global-tool-selection .ff-home-category {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 28px 0 !important;
+}
+
+.ff-global-tool-selection .ff-home-category-title {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ff-global-tool-selection .ff-tool-card {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ff-global-tool-selection .ff-tool-card svg,
+.ff-global-tool-selection .ff-tool-card img {
+  width: 36px;
+  height: 36px;
+}
+
+@media (max-width: 720px) {
+  .ff-global-tool-selection .ff-home-category {
+    padding: 22px 0 !important;
+  }
+
+  .ff-global-tool-selection .ff-home-category-title {
+    font-size: 23px;
+  }
+
+  .ff-global-tool-selection .ff-tool-card {
+    font-size: 17px;
+  }
+
+  .ff-global-tool-selection .ff-tool-card svg,
+  .ff-global-tool-selection .ff-tool-card img {
+    width: 32px;
+    height: 32px;
+  }
+}
+/* LOAD_MORE_TOOLS_7_PER_CLICK_20261230 */
+
+.ff-global-tool-selection .ff-tool-card {
+  min-height: 100px;
+  gap: 16px;
+}
+
+.ff-global-tool-selection .ff-tool-card-name {
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.ff-global-tool-selection .ff-tool-card-icon {
+  width: 36px !important;
+  height: 36px !important;
+  flex-shrink: 0;
+}
+
+.ff-global-tool-selection .ff-tool-card-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.ff-global-tool-selection .ff-home-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 46px;
+  margin: 24px auto 0;
+  padding: 10px 24px;
+  border: 1px solid var(--ff-border);
+  border-radius: 12px;
+  background: var(--ff-surface);
+  color: var(--ff-primary);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ff-global-tool-selection .ff-home-load-more:hover {
+  background: var(--ff-primary-soft);
+  border-color: var(--ff-primary);
+}
+
+.ff-global-tool-selection .ff-home-load-more:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .ff-global-tool-selection .ff-tool-card {
+    min-height: 86px;
+    gap: 12px;
+  }
+
+  .ff-global-tool-selection .ff-tool-card-name {
+    font-size: 19px;
+  }
+
+  .ff-global-tool-selection .ff-tool-card-icon,
+  .ff-global-tool-selection .ff-tool-card-icon svg {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .ff-global-tool-selection .ff-home-load-more {
+    min-height: 44px;
+    margin-top: 18px;
+    font-size: 16px;
+  }
+}
+
+/* FOXIFILE_GLOBAL_TOOL_CARD_SIZING_20261230 */
+
+/* Shared tool cards across the entire site.
+   Carousels intentionally retain their existing design. */
+.ff-tool-grid:not(.ff-tool-grid--carousel) {
+  gap: 16px;
+}
+
+.ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card {
+  min-height: 100px;
+  padding: 20px 22px;
+  gap: 16px;
+}
+
+.ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-name {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-icon {
+  display: block;
+  flex: 0 0 36px;
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-icon svg {
+  width: 36px !important;
+  height: 36px !important;
+}
+
+@media (max-width: 720px) {
+  .ff-tool-grid:not(.ff-tool-grid--carousel) {
+    gap: 12px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card {
+    min-height: 86px;
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-name {
+    font-size: 19px;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-icon {
+    flex: 0 0 32px;
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .ff-tool-grid:not(.ff-tool-grid--carousel) .ff-tool-card-icon svg {
+    width: 32px !important;
+    height: 32px !important;
+  }
+}
+
+/* END FOXIFILE_GLOBAL_TOOL_CARD_SIZING_20261230 */
+
+/* FOXIFILE_SHARED_PAGE_WIDTH_AND_TRANSPARENT_GROUPS_20261230 */
+
+/* Shared page width: match the tool pages */
+.ff-site-main,
+.ff-home-page {
+  width: min(1440px, calc(100% - 40px));
+  max-width: 1440px;
+  min-width: 0;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.ff-site-main {
+  padding-inline: 0;
+}
+
+/* Mobile page gutters */
+@media (max-width: 720px) {
+  .ff-site-main,
+  .ff-home-page {
+    width: calc(100% - 20px);
+  }
+}
+
+/* Transparent category group wrappers.
+   Individual tool cards remain unchanged. */
+.ff-global-tool-selection .ff-home-category {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Match the primary action button appearance */
+.ff-global-tool-selection .ff-home-load-more {
+  min-height: 46px;
+  padding: 10px 24px;
+  border: 1px solid var(--ff-primary);
+  border-radius: 12px;
+  background: var(--ff-primary);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ff-global-tool-selection .ff-home-load-more:hover {
+  border-color: var(--ff-primary-hover);
+  background: var(--ff-primary-hover);
+  color: #FFFFFF;
+}
+
+.ff-global-tool-selection .ff-home-load-more:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .ff-global-tool-selection .ff-home-load-more {
+    min-height: 44px;
+    margin-top: 18px;
+    font-size: 16px;
+  }
+}
+
+/* END FOXIFILE_SHARED_PAGE_WIDTH_AND_TRANSPARENT_GROUPS_20261230 */
+/* HOME_PANEL_TOOL_GROUPS_AND_LOAD_MORE_FIX_20261230 */
+
+/* Transparent category wrappers; keep individual tool cards unchanged. */
+.ff-home-panel .ff-home-category {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Show all tools: centered primary action button. */
+.ff-home-panel .ff-home-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  min-width: 190px;
+  min-height: 46px;
+  margin: 24px auto 0;
+  padding: 10px 24px;
+  border: 1px solid var(--ff-primary);
+  border-radius: 12px;
+  background: var(--ff-primary);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ff-home-panel .ff-home-load-more:hover {
+  border-color: var(--ff-primary-hover);
+  background: var(--ff-primary-hover);
+  color: #FFFFFF;
+}
+
+.ff-home-panel .ff-home-load-more:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .ff-home-panel .ff-home-load-more {
+    min-width: 170px;
+    min-height: 44px;
+    margin-top: 18px;
+    font-size: 16px;
+  }
+}
+
+/* END HOME_PANEL_TOOL_GROUPS_AND_LOAD_MORE_FIX_20261230 */
+
+/* HOME_PANEL_FULL_TRANSPARENCY_20261230 */
+/* Remove the outer panel background behind the homepage and category tools. */
+.ff-home-panel {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* END HOME_PANEL_FULL_TRANSPARENCY_20261230 */
+/* HOMEPAGE_FULL_WIDTH_HERO_BANNER_20261230 */
+.ff-home-hero-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: clamp(440px, 38vw, 540px);
+  margin: 0;
+  padding: 64px 24px;
+  overflow: hidden;
+  text-align: center;
+  background-image: url("/brand/foxifile-hero-image.png");
+  background-repeat: no-repeat;
+  background-position: center 52%;
+  background-size: cover;
+}
+
+.ff-home-hero-banner .ff-home-hero-title {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  color: var(--ff-text);
+  font-size: clamp(36px, 4.5vw, 58px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+
+.ff-home-hero-banner .ff-home-hero-description {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 20px auto 0;
+  color: var(--ff-text);
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.65;
+}
+
+.ff-home-tools-heading {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+
+.ff-home-tools-heading .ff-home-heading {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .ff-home-hero-banner {
+    height: 360px;
+    padding: 44px 20px;
+    background-position: center;
+  }
+
+  .ff-home-hero-banner .ff-home-hero-title {
+    font-size: clamp(30px, 8vw, 40px);
+  }
+
+  .ff-home-hero-banner .ff-home-hero-description {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ff-home-hero-banner {
+    height: 320px;
+    padding-inline: 14px;
+  }
+}
+/* =========================================================
+   FOXIFILE_FOOTER_PRIVACY_WAVE_REDESIGN
+   Integrated privacy section and footer
+   ========================================================= */
+
+.ff-site-footer--integrated {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin-top: 92px;
+  padding: 0;
+  border: 0;
+  background: var(--ff-surface);
+  color: var(--ff-text);
+}
+
+.ff-site-footer--integrated .ff-footer-wave {
+  position: absolute;
+  z-index: -1;
+  top: -78px;
+  inset-inline: 0;
+  display: block;
+  width: 100%;
+  height: 80px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ff-site-footer--integrated .ff-trust-section {
+  width: 100%;
+  margin: 0;
+  padding: 34px 24px 38px;
+  border: 0;
+  background: transparent;
+  color: var(--ff-text);
+}
+
+.ff-site-footer--integrated .ff-trust-inner {
+  width: min(1440px, 100%);
+  margin-inline: auto;
+}
+
+.ff-site-footer--integrated .ff-trust-heading {
+  margin: 0 0 38px;
+  text-align: center;
+}
+
+.ff-site-footer--integrated .ff-trust-heading h2 {
+  margin: 0 0 12px;
+  color: var(--ff-text);
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.ff-site-footer--integrated .ff-trust-heading p {
+  max-width: 680px;
+  margin: 0 auto;
+  color: var(--ff-text-muted);
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.75;
+}
+
+.ff-site-footer--integrated .ff-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 46px);
+  width: 100%;
+}
+
+.ff-site-footer--integrated .ff-trust-card {
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 12px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+  transition: none;
+}
+
+.ff-site-footer--integrated .ff-trust-card:hover {
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ff-site-footer--integrated .ff-trust-icon {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 17px;
+  border: 1px solid var(--ff-border);
+  border-radius: 12px;
+  background: var(--ff-surface-soft);
+  color: var(--ff-primary);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+}
+
+.ff-site-footer--integrated .ff-trust-card h3 {
+  margin: 0 0 10px;
+  color: var(--ff-text);
+  font-size: clamp(16px, 1.35vw, 19px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ff-site-footer--integrated .ff-trust-card p {
+  max-width: 300px;
+  margin: 0;
+  color: var(--ff-text-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.ff-site-footer--integrated .ff-trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 30px;
+  margin: 38px 0 0;
+  padding-top: 25px;
+  border-top: 1px solid var(--ff-border);
+}
+
+.ff-site-footer--integrated .ff-trust-link,
+.ff-site-footer--integrated .ff-trust-cookie-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ff-text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.6;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.ff-site-footer--integrated .ff-trust-link:hover {
+  color: var(--ff-primary);
+  text-decoration: underline;
+}
+
+.ff-site-footer--integrated .ff-trust-link:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+
+.ff-site-footer--integrated .ff-site-footer-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  width: min(1440px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 25px 0 30px;
+  border-top: 1px solid var(--ff-border);
+  color: var(--ff-text);
+}
+
+.ff-site-footer--integrated .ff-footer-brand {
+  color: var(--ff-text);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ff-site-footer--integrated .ff-site-footer-inner nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  min-width: 0;
+}
+
+.ff-site-footer--integrated .ff-site-footer-inner nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 0;
+  color: var(--ff-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.ff-site-footer--integrated .ff-site-footer-inner nav a:hover {
+  color: var(--ff-primary);
+}
+
+.ff-site-footer--integrated .ff-site-footer-inner > span {
+  color: var(--ff-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .ff-site-footer--integrated {
+    margin-top: 76px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 24px;
+  }
+
+  .ff-site-footer--integrated .ff-site-footer-inner {
+    grid-template-columns: 1fr auto;
+    row-gap: 16px;
+  }
+
+  .ff-site-footer--integrated .ff-site-footer-inner nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .ff-site-footer--integrated {
+    margin-top: 62px;
+  }
+
+  .ff-site-footer--integrated .ff-footer-wave {
+    top: -52px;
+    height: 54px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-section {
+    padding: 24px 20px 28px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-heading {
+    margin-bottom: 28px;
+    text-align: start;
+  }
+
+  .ff-site-footer--integrated .ff-trust-heading h2 {
+    font-size: 27px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-heading p {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-card {
+    padding: 4px 0;
+  }
+
+  .ff-site-footer--integrated .ff-trust-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 11px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-card h3 {
+    font-size: 17px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-card p {
+    max-width: none;
+    font-size: 14px;
+  }
+
+  .ff-site-footer--integrated .ff-trust-links {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 26px;
+    padding-top: 18px;
+  }
+
+  .ff-site-footer--integrated .ff-site-footer-inner {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+    width: calc(100% - 40px);
+    padding: 22px 0 26px;
+  }
+
+  .ff-site-footer--integrated .ff-site-footer-inner nav {
+    justify-content: flex-start;
+    gap: 6px 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-site-footer--integrated .ff-trust-link,
+  .ff-site-footer--integrated .ff-site-footer-inner nav a {
+    transition: none;
+  }
+}
+
+/* END FOXIFILE_FOOTER_PRIVACY_WAVE_REDESIGN */
+/* FOXIFILE_FOOTER_WAVE_HEIGHT_REFINEMENT */
+
+/* Keep the privacy heading area completely clean */
+.ff-site-footer--integrated .ff-trust-heading {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Taller, more pronounced footer wave without an outline */
+.ff-site-footer--integrated .ff-footer-wave {
+  top: -126px;
+  height: 128px;
+}
+
+.ff-site-footer--integrated .ff-footer-wave path {
+  stroke: none;
+}
+
+@media (max-width: 900px) {
+  .ff-site-footer--integrated .ff-footer-wave {
+    top: -108px;
+    height: 110px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ff-site-footer--integrated .ff-footer-wave {
+    top: -82px;
+    height: 84px;
+  }
+}
+
+/* END FOXIFILE_FOOTER_WAVE_HEIGHT_REFINEMENT */
+/* FOXIFILE_FOOTER_SOLID_THEME_COLORS */
+
+/* LIGHT THEME — clean blue footer */
+html[data-theme="light"] .ff-site-footer--integrated {
+  background: #2457C5 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] .ff-site-footer--integrated .ff-trust-section,
+html[data-theme="light"] .ff-site-footer--integrated .ff-site-footer-inner {
+  background: transparent !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] .ff-site-footer--integrated .ff-footer-wave path {
+  fill: #2457C5 !important;
+  stroke: none !important;
+}
+
+/* DARK THEME — pure black footer */
+html[data-theme="dark"] .ff-site-footer--integrated {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .ff-site-footer--integrated .ff-trust-section,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-site-footer-inner {
+  background: transparent !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .ff-site-footer--integrated .ff-footer-wave path {
+  fill: #000000 !important;
+  stroke: none !important;
+}
+
+/* Strong white typography in both themes */
+html[data-theme="light"] .ff-site-footer--integrated *,
+html[data-theme="dark"] .ff-site-footer--integrated * {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] .ff-site-footer--integrated .ff-trust-card,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-trust-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .ff-site-footer--integrated .ff-trust-heading,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-trust-heading {
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .ff-site-footer--integrated a:hover,
+html[data-theme="dark"] .ff-site-footer--integrated a:hover,
+html[data-theme="light"] .ff-site-footer--integrated button:hover,
+html[data-theme="dark"] .ff-site-footer--integrated button:hover {
+  opacity: 0.82;
+}
+
+/* Keep footer icons white */
+html[data-theme="light"] .ff-site-footer--integrated .ff-trust-icon,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-trust-icon {
+  color: #FFFFFF !important;
+}
+
+/* END FOXIFILE_FOOTER_SOLID_THEME_COLORS */
+/* FOXIFILE_FOOTER_CLEANUP_AND_NUMBERS */
+
+/* Remove separator lines from the integrated footer */
+.ff-site-footer--integrated .ff-trust-links,
+.ff-site-footer--integrated .ff-site-footer-inner {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+
+.ff-site-footer--integrated .ff-trust-links::before,
+.ff-site-footer--integrated .ff-trust-links::after,
+.ff-site-footer--integrated .ff-site-footer-inner::before,
+.ff-site-footer--integrated .ff-site-footer-inner::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Visible, strong numbered markers in both themes */
+html[data-theme="light"] .ff-site-footer--integrated .ff-trust-icon,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-trust-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-shadow: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* END FOXIFILE_FOOTER_CLEANUP_AND_NUMBERS */
+/* FOXIFILE_FOOTER_LINK_HOVER_FIX */
+
+/* Keep every footer navigation state readable */
+html[data-theme="light"] .ff-site-footer--integrated .ff-site-footer-inner nav a,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-site-footer-inner nav a,
+html[data-theme="light"] .ff-site-footer--integrated .ff-site-footer-inner nav a:visited,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-site-footer-inner nav a:visited,
+html[data-theme="light"] .ff-site-footer--integrated .ff-site-footer-inner nav a:hover,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-site-footer-inner nav a:hover,
+html[data-theme="light"] .ff-site-footer--integrated .ff-site-footer-inner nav a:focus,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-site-footer-inner nav a:focus,
+html[data-theme="light"] .ff-site-footer--integrated .ff-site-footer-inner nav a:active,
+html[data-theme="dark"] .ff-site-footer--integrated .ff-site-footer-inner nav a:active {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  opacity: 1 !important;
+  text-decoration-color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: none !important;
+}
+
+/* END FOXIFILE_FOOTER_LINK_HOVER_FIX */
+/* FOXIFILE_CATEGORY_SORT_PINK_BUTTON */
+
+/* Distinctive pink action button — category pages only */
+.ff-category-sort-button,
+.ff-category-sort-button:visited {
+  background: #E91E63 !important;
+  background-color: #E91E63 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid #E91E63 !important;
+  border-radius: 10px;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.ff-category-sort-button:hover {
+  background: #C2185B !important;
+  background-color: #C2185B !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #C2185B !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+.ff-category-sort-button:focus-visible {
+  outline: 3px solid rgba(233, 30, 99, 0.35) !important;
+  outline-offset: 3px;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+.ff-category-sort-button:active,
+.ff-category-sort-button[aria-pressed="true"] {
+  background: #AD1457 !important;
+  background-color: #AD1457 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-color: #AD1457 !important;
+}
+
+/* END FOXIFILE_CATEGORY_SORT_PINK_BUTTON */
+
+/* FOXIFILE_CATEGORY_SORT_CARD_SOFT_PINK */
+.ff-category-tools-header .ff-category-sort-button {
+  min-width: 240px !important;
+  min-height: 76px !important;
+  padding: 20px 32px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+  line-height: 1.35 !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: #D98BA5 !important;
+  background-color: #D98BA5 !important;
+  border: 1px solid #D98BA5 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.ff-category-tools-header .ff-category-sort-button:hover {
+  background: #CC7895 !important;
+  background-color: #CC7895 !important;
+  border-color: #CC7895 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+.ff-category-tools-header .ff-category-sort-button:focus-visible {
+  outline: 3px solid rgba(217, 139, 165, 0.35) !important;
+  outline-offset: 4px;
+}
+
+.ff-category-tools-header .ff-category-sort-button:active,
+.ff-category-tools-header .ff-category-sort-button[aria-pressed="true"] {
+  background: #BD6987 !important;
+  background-color: #BD6987 !important;
+  border-color: #BD6987 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+@media (max-width: 640px) {
+  .ff-category-tools-header .ff-category-sort-button {
+    min-width: 0 !important;
+    min-height: 68px !important;
+    padding: 16px 22px !important;
+    font-size: 18px !important;
+  }
+}
+/* END FOXIFILE_CATEGORY_SORT_CARD_SOFT_PINK */
+
+
+/* FOXIFILE_CATEGORY_SORT_BLACK_TEXT */
+.ff-category-tools-header .ff-category-sort-button,
+.ff-category-tools-header .ff-category-sort-button:visited,
+.ff-category-tools-header .ff-category-sort-button:hover,
+.ff-category-tools-header .ff-category-sort-button:focus-visible,
+.ff-category-tools-header .ff-category-sort-button:active,
+.ff-category-tools-header .ff-category-sort-button[aria-pressed="true"] {
+  color: #17191D !important;
+  -webkit-text-fill-color: #17191D !important;
+}
+/* END FOXIFILE_CATEGORY_SORT_BLACK_TEXT */

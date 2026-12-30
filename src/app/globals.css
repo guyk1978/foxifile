@@ -339,18 +339,19 @@ html[data-theme="dark"] .pdf-protection-lab-page-tile:not([data-selected="true"]
 .tool-explanatory-illustration {
   display: block;
   width: 100%;
-  max-width: 100%;
+  max-width: 680px;
   min-width: 0;
-  margin: 2rem auto;
+  margin: 2.5rem auto;
   overflow: hidden;
   box-sizing: border-box;
 }
 
 .tool-explanatory-illustration img {
   display: block;
-  width: 100%;
+  width: auto;
   max-width: 100%;
   height: auto;
+  max-height: none;
   object-fit: contain;
   margin: 0 auto;
 }

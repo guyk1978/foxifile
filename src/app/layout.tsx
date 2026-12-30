@@ -1,4 +1,3 @@
-import SiteTrustSignals from "@/components/template/SiteTrustSignals";
 import type { Metadata } from "next";
 import SiteHeader from "@/components/template/SiteHeader";
 import ScrollToTop from "@/components/template/ScrollToTop";
@@ -87,7 +86,6 @@ export default function RootLayout({
             <SiteHeader />
             <ScrollToTop />
             {children}
-            <SiteTrustSignals />
             <SiteFooter />
             <CookieConsent />
           </GlobalToolUploadProvider>

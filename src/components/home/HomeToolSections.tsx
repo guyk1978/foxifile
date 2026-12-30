@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import ToolGrid from "@/components/home/ToolGrid";
 import { allTools, getCategoryUrl } from "@/config/tools";
 import useLocalization from "@/features/localization/useLocalization";
@@ -30,6 +31,7 @@ const sections = [
 
 export default function HomeToolSections() {
   const { t } = useLocalization();
+  const [visibleCounts, setVisibleCounts] = useState<Record<string, number>>({});
 
   return (
     <div className="ff-home-tool-sections">
@@ -41,6 +43,9 @@ export default function HomeToolSections() {
         if (items.length === 0) {
           return null;
         }
+
+        const visibleCount = visibleCounts[section.category] ?? 9;
+        const hasMoreTools = visibleCount < items.length;
 
         const headingId = `home-${section.category}-tools-title`;
 
@@ -63,7 +68,26 @@ export default function HomeToolSections() {
               </Link>
             </div>
 
-            <ToolGrid items={items} maxItems={9} />
+                        <ToolGrid items={items} maxItems={visibleCount} />
+
+            {hasMoreTools && (
+              <button
+                type="button"
+                className="ff-home-load-more"
+                onClick={() => {
+                  setVisibleCounts((current) => ({
+                    ...current,
+                    [section.category]: Math.min(
+                      items.length,
+                      (current[section.category] ?? 9) + 7
+                    ),
+                  }));
+                }}
+              >
+                {t("home.showAllTools")}
+                <span aria-hidden="true"> (+7)</span>
+              </button>
+            )}
           </section>
         );
       })}

@@ -50,7 +50,7 @@ export default function ToolGrid({ items, showIcons = true, carousel = false, ma
               }
             }}
           >
-            {showIcons && <ToolIcon slug={tool.slug} size={20} className="ff-tool-card-icon" />}
+            {showIcons && <ToolIcon slug={tool.slug} size={36} className="ff-tool-card-icon" />}
             <span className="ff-tool-card-name">
               {displayName}
             </span>
