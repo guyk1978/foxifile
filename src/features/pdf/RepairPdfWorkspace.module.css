@@ -20,106 +20,239 @@
 .fileCard {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
   width: 100%;
-  max-width: 900px;
+  max-width: 960px;
+  min-width: 0;
   margin: 1.5rem auto;
-  padding: 1.25rem;
+  padding: 1.5rem;
   box-sizing: border-box;
-  border: 1px solid var(--border-color, #e1e5eb);
-  border-radius: 8px;
-  background: var(--card-bg, var(--surface, #fff));
+  border: 1px solid var(--border-color, #dce3ed);
+  border-radius: 18px;
+  background: var(--card-bg, #ffffff);
+  box-shadow: 0 8px 28px rgba(25, 45, 75, 0.06);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.fileIcon {
+  display: flex;
+  flex: 0 0 68px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 68px;
+  height: 76px;
+  box-sizing: border-box;
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  border-radius: 15px;
+  background: #edf3ff;
+  color: #2563eb;
+}
+
+.fileIcon svg {
+  display: block;
+  width: 37px;
+  height: 37px;
+}
+
+.fileIconLabel {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1;
 }
 
 .fileInfo {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
   min-width: 0;
 }
 
 .fileLabel {
-  color: var(--text-secondary, #666);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.fileName {
+  min-width: 0;
+  color: var(--text-primary, #172033);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .fileMeta {
-  color: var(--text-secondary, #666);
+  color: var(--text-secondary, #64748b);
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .repairButton {
+  display: inline-flex;
   flex: 0 0 auto;
-  min-height: 42px;
-  padding: 0.7rem 1.25rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 160px;
+  min-height: 48px;
+  padding: 0.8rem 1.5rem;
+  box-sizing: border-box;
   border: 1px solid #2563eb;
-  border-radius: 6px;
+  border-radius: 12px;
   background: #2563eb;
-  color: #fff;
+  color: #ffffff;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.3;
   cursor: pointer;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.16);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .repairButton:hover:not(:disabled) {
-  background: #1d4ed8;
   border-color: #1d4ed8;
+  background: #1d4ed8;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.22);
+  transform: translateY(-1px);
+}
+
+.repairButton:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.16);
+}
+
+.repairButton:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.35);
+  outline-offset: 3px;
 }
 
 .repairButton:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.62;
+  box-shadow: none;
+  transform: none;
 }
 
 .status,
 .error {
+  width: fit-content;
+  max-width: min(760px, 100%);
   margin: 1rem auto;
+  padding: 0.75rem 1rem;
+  box-sizing: border-box;
+  border-radius: 12px;
   text-align: center;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .status {
-  color: var(--text-secondary, #666);
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  background: rgba(37, 99, 235, 0.06);
+  color: var(--text-primary, #334155);
 }
 
 .error {
-  color: #111111;
-}
-
-:global([data-theme="dark"]) .error {
-  color: #FFFFFF;
+  border: 1px solid rgba(220, 38, 38, 0.18);
+  background: rgba(220, 38, 38, 0.06);
+  color: #b42318;
 }
 
 .note {
   max-width: 760px;
   margin: 1.25rem auto 0;
-  color: #666666;
+  color: var(--text-secondary, #64748b);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.7;
   text-align: center;
 }
 
-:global([data-theme="dark"]) .note {
-  color: #C4CBD5;
+:global(html[data-theme="dark"]) .fileCard {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: #20242b;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
 }
 
-.related {
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 3rem 1rem 1.5rem;
-  box-sizing: border-box;
+:global(html[data-theme="dark"]) .fileIcon {
+  border-color: rgba(96, 165, 250, 0.2);
+  background: rgba(37, 99, 235, 0.16);
+  color: #8bb8ff;
+}
+
+:global(html[data-theme="dark"]) .fileName {
+  color: #f1f5f9;
+}
+
+:global(html[data-theme="dark"]) .fileLabel,
+:global(html[data-theme="dark"]) .fileMeta,
+:global(html[data-theme="dark"]) .note {
+  color: #aeb9c9;
+}
+
+:global(html[data-theme="dark"]) .status {
+  border-color: rgba(96, 165, 250, 0.2);
+  background: rgba(37, 99, 235, 0.12);
+  color: #dbeafe;
+}
+
+:global(html[data-theme="dark"]) .error {
+  border-color: rgba(248, 113, 113, 0.22);
+  background: rgba(220, 38, 38, 0.12);
+  color: #fca5a5;
 }
 
 @media (max-width: 600px) {
+  .workspace {
+    padding: 1rem 0.75rem;
+  }
+
   .fileCard {
     align-items: stretch;
     flex-direction: column;
+    gap: 1rem;
+    margin: 1rem auto;
+    padding: 1.125rem;
+    border-radius: 16px;
+  }
+
+  .fileIcon {
+    flex-basis: 64px;
+    width: 64px;
+    height: 70px;
+  }
+
+  .fileInfo {
+    width: 100%;
   }
 
   .repairButton {
     width: 100%;
+    min-width: 0;
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fileCard,
+  .repairButton {
+    transition: none;
+  }
+
+  .repairButton:hover:not(:disabled),
+  .repairButton:active:not(:disabled) {
+    transform: none;
   }
 }

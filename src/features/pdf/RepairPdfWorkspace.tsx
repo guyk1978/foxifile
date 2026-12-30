@@ -196,9 +196,35 @@ export default function RepairPdfWorkspace() {
             </div>
 
             <div className={styles.fileCard}>
+              <div className={styles.fileIcon} aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path
+                    d="M13 5.5H27L37 15.5V40C37 41.4 35.9 42.5 34.5 42.5H13C11.6 42.5 10.5 41.4 10.5 40V8C10.5 6.6 11.6 5.5 13 5.5Z"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M27 5.5V15.5H37"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M17 25H30M17 31H30"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span className={styles.fileIconLabel}>PDF</span>
+              </div>
+
               <div className={styles.fileInfo}>
                 <span className={styles.fileLabel}>{t("repairPdf.selectedFile")}</span>
-                <UploadedFileName value={file.name} focusable={false} />
+                <div className={styles.fileName}>
+                  <UploadedFileName value={file.name} focusable={false} />
+                </div>
                 <span className={styles.fileMeta}>
                   {pageCount !== null
                     ? t("repairPdf.pageCount").replace("{count}", String(pageCount))

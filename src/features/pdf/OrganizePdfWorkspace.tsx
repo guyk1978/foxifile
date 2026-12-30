@@ -46,6 +46,7 @@ export default function OrganizePdfWorkspace() {
   const toolContent = getToolContent(language, "organize-pdf");
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState<OrganizedPage[]>([]);
+  const [positionDrafts, setPositionDrafts] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +54,7 @@ export default function OrganizePdfWorkspace() {
   const [outputBlob, setOutputBlob] = useState<Blob | null>(null);
   const [outputName, setOutputName] = useState("");
   const [isDraggingOver, setIsDraggingOver] = useState(false);
-  
+
   const [previewPage, setPreviewPage] = useState<OrganizedPage | null>(null);
   const [largePreviewSrc, setLargePreviewSrc] = useState("");
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -137,9 +138,9 @@ export default function OrganizePdfWorkspace() {
     try {
       const pdf = await task.promise;
       const page = await pdf.getPage(sourceIndex + 1);
-      
+
       const viewport = page.getViewport({ scale: 4.55 });
-      
+
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
 
@@ -180,6 +181,7 @@ export default function OrganizePdfWorkspace() {
     setMessage("");
     setFile(null);
     setPages([]);
+    setPositionDrafts({});
     invalidateResult();
 
     try {
@@ -218,10 +220,46 @@ export default function OrganizePdfWorkspace() {
       return next;
     });
 
+    setPositionDrafts({});
     invalidateResult();
   }
 
-  function rotatePage(id: string) {
+
+  function movePageToPosition(sourceId: string, requestedPosition: number) {
+    const sourceIndex = pages.findIndex((page) => page.id === sourceId);
+
+    if (
+      sourceIndex < 0 ||
+      !Number.isInteger(requestedPosition) ||
+      requestedPosition < 1 ||
+      requestedPosition > pages.length ||
+      sourceIndex === requestedPosition - 1
+    ) {
+      return;
+    }
+
+    setPages((current) => {
+      const currentSourceIndex = current.findIndex((page) => page.id === sourceId);
+
+      if (
+        currentSourceIndex < 0 ||
+        requestedPosition < 1 ||
+        requestedPosition > current.length
+      ) {
+        return current;
+      }
+
+      const next = [...current];
+      const [moved] = next.splice(currentSourceIndex, 1);
+      next.splice(requestedPosition - 1, 0, moved);
+
+      return next;
+    });
+
+    setPositionDrafts({});
+    invalidateResult();
+  }
+function rotatePage(id: string) {
     setPages((current) =>
       current.map((page) =>
         page.id === id
@@ -326,7 +364,7 @@ export default function OrganizePdfWorkspace() {
     }
   }
 
-  
+
 
 return (
   <main style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", paddingBottom: "4rem" }}>
@@ -439,7 +477,7 @@ return (
             className="foxifile-10-col-grid"
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(10, minmax(0, 1fr))",
+              gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
               gap: "6px",
               width: "100%",
               maxWidth: "100%",
@@ -514,53 +552,92 @@ return (
                   </button>
                 </div>
 
-                <div style={{ display: "flex", gap: "1px", alignItems: "center", justifyContent: "stretch", background: "#ff5722", padding: "2px 1px", boxSizing: "border-box", width: "100%" }}>
-                  <button
-                    type="button"
-                    onClick={() => rotatePage(page.id)}
-                    disabled={busy}
-                    aria-label={t("organizePdf.rotatePage", { page: index + 1 })}
-                    title={t("organizePdf.rotate90")}
-                    style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
-                  >
-                    ג†»
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removePage(page.id)}
-                    disabled={busy}
-                    aria-label={t("organizePdf.removePage", { page: index + 1 })}
-                    title={t("organizePdf.removePageTitle")}
-                    style={{ flex: 1, background: "rgba(0,0,0,0.25)", border: "none", color: "#fff", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
-                  >
-                    ג•
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (index > 0) movePage(page.id, pages[index - 1].id);
-                    }}
-                    disabled={busy || index === 0}
-                    aria-label={t("organizePdf.movePageLeft", { page: index + 1 })}
-                    style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
-                  >
-                    ג†
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (index < pages.length - 1) {
-                        movePage(page.id, pages[index + 1].id);
-                      }
-                    }}
-                    disabled={busy || index === pages.length - 1}
-                    aria-label={t("organizePdf.movePageRight", { page: index + 1 })}
-                    style={{ flex: 1, background: "#fff", border: "none", color: "#000", fontSize: "8px", fontWeight: "bold", padding: "2px 0", borderRadius: "2px", cursor: "pointer" }}
-                  >
-                    ג†’
-                  </button>
-                </div>
-              </article>
+                <div className="organize-pdf-page-actions">
+  <button
+    type="button"
+    className="organize-pdf-action-button organize-pdf-rotate-button"
+    onClick={() => rotatePage(page.id)}
+    disabled={busy}
+    aria-label={t("organizePdf.rotatePage", { page: index + 1 })}
+    title={t("organizePdf.rotate90")}
+  >
+    ↻
+  </button>
+
+  <button
+    type="button"
+    className="organize-pdf-action-button organize-pdf-remove-button"
+    onClick={() => removePage(page.id)}
+    disabled={busy}
+    aria-label={t("organizePdf.removePage", { page: index + 1 })}
+    title={t("organizePdf.removePageTitle")}
+  >
+    ×
+  </button>
+
+  <input
+    className="organize-pdf-position-input"
+    type="number"
+    min={1}
+    max={pages.length}
+    step={1}
+    value={positionDrafts[page.id] ?? String(index + 1)}
+    disabled={busy}
+    aria-label={t("organizePdf.positionLabel")}
+    title={t("organizePdf.positionLabel")}
+    onChange={(event) =>
+      setPositionDrafts((current) => ({
+        ...current,
+        [page.id]: event.target.value,
+      }))
+    }
+    onKeyDown={(event) => {
+      if (event.key === "Enter") {
+        const raw = positionDrafts[page.id] ?? String(index + 1);
+        const position = Number(raw);
+
+        if (
+          raw.trim() !== "" &&
+          Number.isInteger(position) &&
+          position >= 1 &&
+          position <= pages.length
+        ) {
+          movePageToPosition(page.id, position);
+        }
+      }
+    }}
+  />
+
+  <button
+    type="button"
+    className="organize-pdf-position-apply"
+    onClick={() => {
+      const raw = positionDrafts[page.id] ?? String(index + 1);
+      const position = Number(raw);
+
+      if (
+        raw.trim() !== "" &&
+        Number.isInteger(position) &&
+        position >= 1 &&
+        position <= pages.length
+      ) {
+        movePageToPosition(page.id, position);
+      }
+    }}
+    disabled={
+      busy ||
+      (positionDrafts[page.id] ?? String(index + 1)).trim() === "" ||
+      !Number.isInteger(Number(positionDrafts[page.id] ?? String(index + 1))) ||
+      Number(positionDrafts[page.id] ?? String(index + 1)) < 1 ||
+      Number(positionDrafts[page.id] ?? String(index + 1)) > pages.length ||
+      Number(positionDrafts[page.id] ?? String(index + 1)) === index + 1
+    }
+    aria-label={t("organizePdf.applyPosition")}
+    title={t("organizePdf.applyPosition")}
+  >
+    ✓
+  </button>
+</div></article>
             ))}
           </div>
 
@@ -640,7 +717,7 @@ return (
                 aria-label={t("organizePdf.closePreview")}
                 style={{ background: "#ff5722", border: "none", color: "#fff", padding: "8px 16px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold", fontSize: "13px" }}
               >
-                {t("organizePdf.closePreview")} ג•
+                {t("organizePdf.closePreview")} ×
               </button>
             </header>
 

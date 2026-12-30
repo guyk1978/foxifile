@@ -1196,7 +1196,7 @@ export default function PdfToImagesWorkspace() {
                             fontWeight: "bold",
                           }}
                         >
-                          {isSelected ? "ג“" : ""}
+                          {isSelected ? "\u2713" : ""}
                         </span>
 
                         <div
@@ -1266,7 +1266,7 @@ export default function PdfToImagesWorkspace() {
                           fontWeight: "500",
                         }}
                       >
-                        נ” {t("pdfToImages.hdPreview")}
+                        &#128269; {t("pdfToImages.hdPreview")}
                       </button>
                     </div>
                   );
@@ -1556,7 +1556,7 @@ export default function PdfToImagesWorkspace() {
                       }}
                       aria-label={t("pdfToImages.hdPreview")}
                     >
-                      נ”
+                      &#128269;
                     </button>
                   </div>
                 </article>
@@ -1620,7 +1620,7 @@ export default function PdfToImagesWorkspace() {
                   }}
                   aria-label={t("pdfToImages.cancel")}
                 >
-                  ג•
+                  &#215;
                 </button>
               </div>
 

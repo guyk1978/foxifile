@@ -1812,7 +1812,7 @@ export const dictionaries = {
   "favicon.errorEmpty": "The selected image is empty.",
   "favicon.errorDimensions": "The image dimensions are too large. Maximum: 100 megapixels.",
   "favicon.errorLoad": "The image could not be loaded.",
- 
+
   "favicon.generated": "Favicon files generated successfully.",
   "favicon.errorGenerate": "Could not generate the favicon files.",
   "favicon.errorZip": "Could not create the ZIP package.",
@@ -2031,7 +2031,7 @@ export const dictionaries = {
   "textDiffChecker.unchanged": "Unchanged",
   "tools.text-diff-checker.name": "Text Diff Checker",
   "tools.text-diff-checker.description": "Compare text versions and see what was added, removed, or left unchanged.",
-  
+
   "markdownEditor.placeholderText": "text",
 "markdownEditor.headingPlaceholder": "Heading",
 "markdownEditor.linkTextPlaceholder": "link text",
@@ -2301,7 +2301,7 @@ export const dictionaries = {
   "repairPdf.repairing": "Repairing...",
   "repairPdf.repair": "Repair PDF",
   "repairPdf.note": "Repair attempts to rebuild the PDF structure. Severely damaged or missing content may not be recoverable. Rewriting may invalidate existing digital signatures.",
-  
+
     "annotatePdf.error.pageDisplay": "The PDF page could not be displayed.",
     "annotatePdf.error.renderPage": "Could not render this page.",
     "annotatePdf.error.selectPdf": "Please select a PDF file.",
@@ -2333,8 +2333,8 @@ export const dictionaries = {
     "annotatePdf.next": "Next",
     "annotatePdf.layer": "PDF annotation layer",
     "annotatePdf.dismissError": "Dismiss error",
-    
-    
+
+
 "comparePdf.originalPdf": "Original PDF",
 "comparePdf.updatedPdf": "Updated PDF",
 "comparePdf.uploadOriginal": "Upload Original PDF",
@@ -2378,6 +2378,8 @@ export const dictionaries = {
 
 
 "organizePdf.workspaceLabel": "Organize PDF workspace",
+"organizePdf.positionLabel": "Move to position",
+"organizePdf.applyPosition": "Apply position",
 "organizePdf.dropInstruction": "Drag and drop your PDF here",
 "organizePdf.uploadPdf": "Upload PDF",
 "organizePdf.privacyNotice": "Your files are processed locally in your browser and are not uploaded.",
@@ -6009,7 +6011,7 @@ cancelling: "Cancelling...",
   "textDiffChecker.unchanged": "לא השתנו",
   "tools.text-diff-checker.name": "השוואת טקסטים",
   "tools.text-diff-checker.description": "השווה בין גרסאות טקסט וראה מה נוסף, הוסר או נותר ללא שינוי.",
-  
+
   "markdownEditor.placeholderText": "טקסט",
 "markdownEditor.headingPlaceholder": "כותרת",
 "markdownEditor.linkTextPlaceholder": "טקסט הקישור",
@@ -6357,6 +6359,8 @@ cancelling: "Cancelling...",
 
 
 "organizePdf.workspaceLabel": "סביבת ארגון PDF",
+"organizePdf.positionLabel": "העבר למיקום",
+"organizePdf.applyPosition": "החל מיקום",
 "organizePdf.dropInstruction": "גררו ושחררו את קובץ ה-PDF לכאן",
 "organizePdf.uploadPdf": "העלאת PDF",
 "organizePdf.privacyNotice": "הקבצים מעובדים באופן מקומי בדפדפן ואינם מועלים לשרת.",
@@ -9988,7 +9992,7 @@ cancelling: "מבטל...",
   "textDiffChecker.unchanged": "Sin cambios",
   "tools.text-diff-checker.name": "Comparador de texto",
   "tools.text-diff-checker.description": "Compara versiones de texto y descubre qué se añadió, eliminó o permaneció sin cambios.",
-  
+
   "markdownEditor.placeholderText": "texto",
 "markdownEditor.headingPlaceholder": "Encabezado",
 "markdownEditor.linkTextPlaceholder": "texto del enlace",
@@ -10335,6 +10339,8 @@ cancelling: "מבטל...",
 
 
 "organizePdf.workspaceLabel": "Espacio de organización de PDF",
+"organizePdf.positionLabel": "Mover a la posición",
+"organizePdf.applyPosition": "Aplicar posición",
 "organizePdf.dropInstruction": "Arrastra y suelta tu PDF aquí",
 "organizePdf.uploadPdf": "Subir PDF",
 "organizePdf.privacyNotice": "Tus archivos se procesan localmente en el navegador y no se suben al servidor.",
@@ -14070,7 +14076,7 @@ cancelling: "Cancelando...",
   "textDiffChecker.unchanged": "Inchangées",
   "tools.text-diff-checker.name": "Comparateur de texte",
   "tools.text-diff-checker.description": "Comparez des versions de texte et voyez ce qui a été ajouté, supprimé ou laissé inchangé.",
-  
+
   "markdownEditor.placeholderText": "texte",
 "markdownEditor.headingPlaceholder": "Titre",
 "markdownEditor.linkTextPlaceholder": "texte du lien",
@@ -14418,6 +14424,8 @@ cancelling: "Cancelando...",
 
 
 "organizePdf.workspaceLabel": "Espace d’organisation PDF",
+"organizePdf.positionLabel": "Déplacer à la position",
+"organizePdf.applyPosition": "Appliquer la position",
 "organizePdf.dropInstruction": "Glissez-déposez votre PDF ici",
 "organizePdf.uploadPdf": "Importer un PDF",
 "organizePdf.privacyNotice": "Vos fichiers sont traités localement dans votre navigateur et ne sont pas envoyés au serveur.",
@@ -18151,7 +18159,7 @@ cancelling: "Annulation en cours...",
   "textDiffChecker.unchanged": "Unverändert",
   "tools.text-diff-checker.name": "Textvergleich",
   "tools.text-diff-checker.description": "Vergleiche Textversionen und sieh, was hinzugefügt, entfernt oder unverändert gelassen wurde.",
-  
+
   "markdownEditor.placeholderText": "Text",
 "markdownEditor.headingPlaceholder": "Überschrift",
 "markdownEditor.linkTextPlaceholder": "Linktext",
@@ -18499,6 +18507,8 @@ cancelling: "Annulation en cours...",
 
 
 "organizePdf.workspaceLabel": "PDF-Organisierungsbereich",
+"organizePdf.positionLabel": "An Position verschieben",
+"organizePdf.applyPosition": "Position anwenden",
 "organizePdf.dropInstruction": "Ziehe deine PDF-Datei hierher und lege sie ab",
 "organizePdf.uploadPdf": "PDF hochladen",
 "organizePdf.privacyNotice": "Deine Dateien werden lokal im Browser verarbeitet und nicht auf einen Server hochgeladen.",
@@ -22233,7 +22243,7 @@ cancelling: "Wird abgebrochen...",
   "textDiffChecker.unchanged": "Invariate",
   "tools.text-diff-checker.name": "Confronto testi",
   "tools.text-diff-checker.description": "Confronta le versioni del testo e scopri cosa è stato aggiunto, rimosso o lasciato invariato.",
-  
+
   "markdownEditor.placeholderText": "testo",
 "markdownEditor.headingPlaceholder": "Titolo",
 "markdownEditor.linkTextPlaceholder": "testo del link",
@@ -22580,6 +22590,8 @@ cancelling: "Wird abgebrochen...",
 
 
 "organizePdf.workspaceLabel": "Area di organizzazione PDF",
+"organizePdf.positionLabel": "Sposta alla posizione",
+"organizePdf.applyPosition": "Applica posizione",
 "organizePdf.dropInstruction": "Trascina e rilascia qui il tuo PDF",
 "organizePdf.uploadPdf": "Carica PDF",
 "organizePdf.privacyNotice": "I tuoi file vengono elaborati localmente nel browser e non vengono caricati sul server.",
@@ -26315,7 +26327,7 @@ cancelling: "Annullamento in corso...",
   "textDiffChecker.unchanged": "Inalteradas",
   "tools.text-diff-checker.name": "Comparador de texto",
   "tools.text-diff-checker.description": "Compare versões de texto e veja o que foi adicionado, removido ou permaneceu inalterado.",
-  
+
   "markdownEditor.placeholderText": "texto",
 "markdownEditor.headingPlaceholder": "Título",
 "markdownEditor.linkTextPlaceholder": "texto do link",
@@ -26663,6 +26675,8 @@ cancelling: "Annullamento in corso...",
 
 
 "organizePdf.workspaceLabel": "Área de organização de PDF",
+"organizePdf.positionLabel": "Mover para a posição",
+"organizePdf.applyPosition": "Aplicar posição",
 "organizePdf.dropInstruction": "Arraste e solte seu PDF aqui",
 "organizePdf.uploadPdf": "Enviar PDF",
 "organizePdf.privacyNotice": "Seus arquivos são processados localmente no navegador e não são enviados para o servidor.",
@@ -30399,7 +30413,7 @@ cancelling: "A cancelar...",
   "textDiffChecker.unchanged": "Без изменений",
   "tools.text-diff-checker.name": "Сравнение текстов",
   "tools.text-diff-checker.description": "Сравните версии текста и узнайте, что было добавлено, удалено или оставлено без изменений.",
-  
+
   "markdownEditor.placeholderText": "текст",
 "markdownEditor.headingPlaceholder": "Заголовок",
 "markdownEditor.linkTextPlaceholder": "текст ссылки",
@@ -30748,6 +30762,8 @@ cancelling: "A cancelar...",
 
 
 "organizePdf.workspaceLabel": "Рабочая область организации PDF",
+"organizePdf.positionLabel": "Переместить на позицию",
+"organizePdf.applyPosition": "Применить позицию",
 "organizePdf.dropInstruction": "Перетащите PDF-файл сюда",
 "organizePdf.uploadPdf": "Загрузить PDF",
 "organizePdf.privacyNotice": "Файлы обрабатываются локально в браузере и не загружаются на сервер.",
@@ -32451,7 +32467,7 @@ cancelling: "Отмена...",
     "imageColorPicker.reset": "Очистить историю",
     "imageColorPicker.emptyHistory": "Выбранные цвета появятся здесь.",
     "imageColorPicker.copySuccess": "Значение цвета скопировано.",
-    "imageColorPicker.errorCopy": "Не удалось скопировать. Попробуйте ещё раз."    
+    "imageColorPicker.errorCopy": "Не удалось скопировать. Попробуйте ещё раз."
 
   }
 } as const;

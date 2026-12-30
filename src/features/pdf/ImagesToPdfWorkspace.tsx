@@ -404,7 +404,7 @@ export default function ImagesToPdfWorkspace() {
                       aria-label={t("imagesToPdf.moveUp") + " " + file.name}
                       style={{ flex: 1, padding: "5px", fontSize: "11px", borderRadius: "4px", background: "var(--button-bg, rgba(125,125,125,0.15))", border: "none", color: "var(--text-primary, inherit)", cursor: "pointer" }}
                     >
-                      {t("imagesToPdf.moveUp")} ג†
+                      {t("imagesToPdf.moveUp")} &#8593;
                     </button>
                     <button
                       type="button"
@@ -413,7 +413,7 @@ export default function ImagesToPdfWorkspace() {
                       aria-label={t("imagesToPdf.moveDown") + " " + file.name}
                       style={{ flex: 1, padding: "5px", fontSize: "11px", borderRadius: "4px", background: "var(--button-bg, rgba(125,125,125,0.15))", border: "none", color: "var(--text-primary, inherit)", cursor: "pointer" }}
                     >
-                      {t("imagesToPdf.moveDown")} ג†’
+                      {t("imagesToPdf.moveDown")} ↓
                     </button>
                   </div>
 
@@ -487,7 +487,7 @@ export default function ImagesToPdfWorkspace() {
                 aria-label={t("common.close")}
                 style={{ background: "#ff5722", border: "none", color: "#fff", padding: "6px 14px", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" }}
               >
-                {t("common.close")} ג•
+                {t("common.close")} &#215;
               </button>
             </header>
 
