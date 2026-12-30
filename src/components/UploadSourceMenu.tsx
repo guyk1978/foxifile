@@ -113,6 +113,7 @@ export default function UploadSourceMenu({
   const [isToolbarOpen, setIsToolbarOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const localInputRef = useRef<HTMLInputElement>(null);
   const [menuPosition, setMenuPosition] = useState<
     { mobile: true } | { mobile: false; top: number; left: number } | null
@@ -175,7 +176,7 @@ export default function UploadSourceMenu({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isToolbarOpen || !menuAnchorRef) {
+    if (!isOpen) {
       setMenuPosition(null);
       return;
     }
@@ -186,12 +187,20 @@ export default function UploadSourceMenu({
         return;
       }
 
-      const anchor = menuAnchorRef?.current;
-      if (!anchor) return;
+      const anchor = isToolbarOpen
+        ? menuAnchorRef?.current
+        : triggerRef.current;
 
-      const rect = anchor.getBoundingClientRect();
+      const activeAnchor = anchor ?? menuRef.current;
+
+      if (!activeAnchor) {
+        setMenuPosition({ mobile: true });
+        return;
+      }
+
+      const rect = activeAnchor.getBoundingClientRect();
       const width = Math.min(280, window.innerWidth - 24);
-      const direction = window.getComputedStyle(anchor).direction;
+      const direction = window.getComputedStyle(activeAnchor).direction;
 
       const desiredLeft =
         direction === "rtl" ? rect.right - width : rect.left;
@@ -199,9 +208,20 @@ export default function UploadSourceMenu({
       const maxLeft = Math.max(12, window.innerWidth - width - 12);
       const left = Math.max(12, Math.min(desiredLeft, maxLeft));
 
+      const dropdownHeight =
+        dropdownRef.current?.getBoundingClientRect().height ?? 360;
+
+      const preferredTop = rect.bottom + 7;
+      const availableBottom = window.innerHeight - 12;
+
+      const top =
+        preferredTop + dropdownHeight <= availableBottom
+          ? preferredTop
+          : Math.max(12, rect.top - dropdownHeight - 7);
+
       setMenuPosition({
         mobile: false,
-        top: rect.bottom + 7,
+        top,
         left,
       });
     }
@@ -215,7 +235,7 @@ export default function UploadSourceMenu({
       window.removeEventListener("resize", updateMenuPosition);
       window.removeEventListener("scroll", updateMenuPosition, true);
     };
-  }, [isToolbarOpen, menuAnchorRef]);
+  }, [isOpen, isToolbarOpen, menuAnchorRef]);
   useEffect(() => {
     if (!isOpen) return;
 
@@ -471,6 +491,7 @@ export default function UploadSourceMenu({
           <button
               type="button"
               className="upload-source-primary"
+              ref={triggerRef}
               onClick={() => {
     setIsToolbarOpen(false);
     setIsOpen((current) => !current);
@@ -507,28 +528,53 @@ export default function UploadSourceMenu({
 
         {isOpen && (() => {
           const dropdown = (
+            <div
+              className="upload-source-modal-backdrop"
+              onClick={() => setIsOpen(false)}
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) {
+                  event.preventDefault();
+                }
+              }}
+            >
               <div
                 ref={dropdownRef}
-                className="upload-source-dropdown"
-                role="menu"
-                style={
-                  menuAnchorRef && menuPosition && !menuPosition.mobile
-                    ? {
-                        position: "fixed",
-                        top: menuPosition.top,
-                        left: menuPosition.left,
-                        right: "auto",
-                        width: 280,
-                        minWidth: 280,
-                        maxWidth: "calc(100vw - 24px)",
-                      }
-                    : undefined
-                }
+                className="upload-source-dropdown upload-source-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-label={t("upload.options")}
+                onClick={(event) => event.stopPropagation()}
               >
+                <div className="upload-source-modal-header">
+                  <h2>{t("upload.options")}</h2>
+                  <button
+                    type="button"
+                    className="upload-source-modal-close"
+                    onClick={() => {
+                      setIsOpen(false);
+                      setShowUrlForm(false);
+                      setUrlError("");
+                    }}
+                    aria-label={t("common.cancel")}
+                    title={t("common.cancel")}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m18 6-12 12M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="upload-source-modal-grid">
                 <button
                   type="button"
                   className="upload-source-option"
-                  role="menuitem"
                   onClick={openComputerPicker}
                   disabled={disabled}
                 >
@@ -558,7 +604,6 @@ export default function UploadSourceMenu({
                 <button
                   type="button"
                   className="upload-source-option"
-                  role="menuitem"
                   onClick={handleGoogleDriveClick}
                   disabled={
                     disabled ||
@@ -601,7 +646,6 @@ export default function UploadSourceMenu({
                 <button
                   type="button"
                   className="upload-source-option"
-                  role="menuitem"
                   onClick={handleDropboxClick}
                   disabled={
                     disabled ||
@@ -644,7 +688,6 @@ export default function UploadSourceMenu({
                 <button
                   type="button"
                   className="upload-source-option"
-                  role="menuitem"
                   disabled={disabled || urlLoading}
                   onClick={() => {
                     setShowUrlForm((current) => !current);
@@ -726,15 +769,14 @@ export default function UploadSourceMenu({
                     </div>
                   </form>
                 )}
+                </div>
               </div>
+            </div>
           );
 
-          if (menuAnchorRef && isToolbarOpen) {
-            if (!menuPosition) return null;
-            return createPortal(dropdown, document.body);
-          }
+          if (!menuPosition) return null;
 
-          return dropdown;
+          return createPortal(dropdown, document.body);
         })()}
       </div>
 

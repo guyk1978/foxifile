@@ -100,6 +100,20 @@ function getCompressionErrorMessage(
     return t("compressPdf.passwordProtected");
   }
 
+  const protectedMessages = [
+    t("compressPdf.errorSigned"),
+    t("compressPdf.errorAppearance"),
+    t("compressPdf.errorInvalid"),
+  ];
+
+  const matchedMessage = protectedMessages.find(
+    (knownMessage) => knownMessage && rawMessage.includes(knownMessage),
+  );
+
+  if (matchedMessage) {
+    return matchedMessage;
+  }
+
   return t("compressPdf.genericError");
 }
 function getOutputName(filename: string): string {
@@ -337,11 +351,7 @@ export default function CompressPdfWorkspace() {
 
     processingRef.current = true;
     setBusy(true);
-    setBatchProgress(t("compressPdf.preparingFile", { file: item.file.name }));
-    setPreparing(true);
-    await new Promise((resolve) => setTimeout(resolve, 4000));
-    setPreparing(false);
-    setBatchProgress("");
+
     updateItem(id, {
       status: "processing",
       progress: t("compressPdf.preparingPdf"),
@@ -385,10 +395,7 @@ export default function CompressPdfWorkspace() {
 
     processingRef.current = true;
     setBusy(true);
-    setBatchProgress(t("compressPdf.preparingCompression"));
-    setPreparing(true);
-    await new Promise((resolve) => setTimeout(resolve, 4000));
-    setPreparing(false);
+
 
     let completed = 0;
     let failed = 0;
@@ -519,11 +526,11 @@ export default function CompressPdfWorkspace() {
           xmlns="http://www.w3.org/2000/svg"
           style={{ width: "100%", height: "100%" }}
         >
-          <path d="M14 5H39L51 17V56A4 4 0 0 1 47 60H14A4 4 0 0 1 10 56V9A4 4 0 0 1 14 5Z" fill="none" stroke="#FF713D" strokeWidth="2.2" strokeLinejoin="round" />
-          <path d="M39 5V17H51" stroke="#FF713D" strokeWidth="2.2" strokeLinejoin="round" />
-          <rect x="17" y="23" width="30" height="15" rx="3" fill="#FF5722" />
+          <path d="M14 5H39L51 17V56A4 4 0 0 1 47 60H14A4 4 0 0 1 10 56V9A4 4 0 0 1 14 5Z" fill="none" stroke="#477FE5" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M39 5V17H51" stroke="#477FE5" strokeWidth="2.2" strokeLinejoin="round" />
+          <rect x="17" y="23" width="30" height="15" rx="3" fill="#477FCB" />
           <path d="M21 34V27H23.8A2 2 0 0 1 23.8 31H21M28 34V27H30A3.5 3.5 0 0 1 30 34H28M37 27H34V34M34 30.5H36.5" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M18 45H27M23 41L27 45L23 49M46 45H37M41 41L37 45L41 49" stroke="#FF713D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M18 45H27M23 41L27 45L23 49M46 45H37M41 41L37 45L41 49" stroke="#477FE5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M32 41V51M28 47L32 51L36 47" stroke="#8CC4FF" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
@@ -572,7 +579,7 @@ export default function CompressPdfWorkspace() {
               </button>
               <button
                 type="button"
-                className="compress-pdf-secondary-button"
+                className={completedCount === 0 ? "compress-pdf-primary-button" : "compress-pdf-secondary-button"}
                 onClick={() => void compressAll()}
                 disabled={busy || pendingCount === 0}
                 style={{ padding: "9px 16px", background: "#f3f4f6", border: "1px solid #d1d5db", borderRadius: "6px", cursor: "pointer", fontWeight: "600", color: "#111827", fontSize: "14px" }}
@@ -581,7 +588,7 @@ export default function CompressPdfWorkspace() {
               </button>
               <button
                 type="button"
-                className="compress-pdf-primary-button"
+                className={completedCount > 0 ? "compress-pdf-primary-button" : "compress-pdf-secondary-button"}
                 onClick={() => void downloadAllZip()}
                 disabled={busy || zipBusy || completedCount === 0}
                 style={{ padding: "8px 16px", background: "#2563eb", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" }}
@@ -683,7 +690,7 @@ export default function CompressPdfWorkspace() {
                     ) : (
                       <button
                         type="button"
-                        className="compress-pdf-secondary-button"
+                        className="compress-pdf-primary-button"
                         onClick={() => void compressOne(item.id)}
                         disabled={busy || zipBusy || item.status === "processing"}
                         style={{ width: "100%", padding: "7px", background: "#2563eb", color: "#fff", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "13px" }}

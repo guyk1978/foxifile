@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -18,6 +17,7 @@ type GlobalToolUploadAreaProps = Omit<
   "inputRef"
 > & {
   inputRef?: UploadSourceMenuProps["inputRef"];
+  registerForGlobalHandoff?: boolean;
   onFilesDrop: (files: FileList) => void;
   wrapperClassName?: string;
 };
@@ -27,6 +27,7 @@ export default function GlobalToolUploadArea({
   onFilesDrop,
   disabled = false,
   wrapperClassName,
+  registerForGlobalHandoff = true,
   ...uploadProps
 }: GlobalToolUploadAreaProps) {
   const internalInputRef = useRef<HTMLInputElement>(null);
@@ -36,13 +37,19 @@ export default function GlobalToolUploadArea({
   const openMenuRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (!toolFileState) return;
+    // Hidden replacement inputs are deliberately excluded from global handoff.
+    if (!toolFileState || !registerForGlobalHandoff || uploadProps.showTrigger === false) return;
 
     return toolFileState.registerUploadMenu(
       resolvedInputRef,
       () => openMenuRef.current?.()
     );
-  }, [toolFileState?.registerUploadMenu, resolvedInputRef]);
+  }, [
+    toolFileState?.registerUploadMenu,
+    resolvedInputRef,
+    registerForGlobalHandoff,
+    uploadProps.showTrigger,
+  ]);
 
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();

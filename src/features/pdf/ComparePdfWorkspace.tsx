@@ -555,6 +555,7 @@ return (
             instructionText={t("comparePdf.uploadInstruction")}
             triggerLabel={t("comparePdf.uploadUpdated")}
             showTrigger
+             registerForGlobalHandoff={false}
             showHelper={false}
             disabled={isComparing}
             onChange={(event) => {

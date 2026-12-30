@@ -1,11 +1,12 @@
 import SiteTrustSignals from "@/components/template/SiteTrustSignals";
 import type { Metadata } from "next";
-import Script from "next/script";
 import SiteHeader from "@/components/template/SiteHeader";
 import ScrollToTop from "@/components/template/ScrollToTop";
 import SiteFooter from "@/components/template/SiteFooter";
 import CookieConsent from "@/components/template/CookieConsent";
 import LocalizationProvider from "@/features/localization/LocalizationProvider";
+import GlobalToolUploadProvider from "@/components/tools/GlobalToolUploadProvider";
+import BrowserPreferenceInitializer from "@/components/template/BrowserPreferenceInitializer";
 import "./globals.css";
 import "@/styles/foxifile-design-system.css";
 
@@ -71,18 +72,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
-        <Script
-          id="theme-init"
-          src="/theme-init.js"
-          strategy="beforeInteractive"
-        />
-        <Script
-          id="language-init"
-          src="/language-init.js"
-          strategy="beforeInteractive"
-        />
-        <Script
-          id="structured-data"
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(structuredData),
@@ -90,13 +80,17 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <BrowserPreferenceInitializer />
+
         <LocalizationProvider>
-          <SiteHeader />
-          <ScrollToTop />
-          {children}
-          <SiteTrustSignals />
-          <SiteFooter />
-          <CookieConsent />
+          <GlobalToolUploadProvider>
+            <SiteHeader />
+            <ScrollToTop />
+            {children}
+            <SiteTrustSignals />
+            <SiteFooter />
+            <CookieConsent />
+          </GlobalToolUploadProvider>
         </LocalizationProvider>
       </body>
     </html>
